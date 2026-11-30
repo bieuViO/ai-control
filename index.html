@@ -268,8 +268,8 @@ var TOOLS = [
    fields:[
      {k:"mst", label:"Mã số thuế", type:"text", mode:"numeric", req:true, lookup:true},
      {k:"ten", label:"Tên công ty", type:"text", req:true, sub:"Tự điền khi nhập đủ MST (tra theo dữ liệu Thuế), anh vẫn sửa được"},
-     {k:"dich_vu", label:"Dịch vụ", type:"select", req:true, opts:[["ca_moi","VNPT-CA mua mới"],["ca_gia_han","VNPT-CA gia hạn"],["hoa_don","Hóa đơn điện tử"],["van","VNPT-BHXH / VAN"],["leased_line","Internet Leased Line"],["lms","vnEdu LMS"]]},
-     {k:"goi", label:"Gói VAN", type:"select", when:["dich_vu","van"], opts:[["","Hiện đủ bảng 4 gói"]].concat(DV_VAN)},
+     {k:"dich_vu", label:"Dịch vụ", type:"select", req:true, opts:[["ca_moi","VNPT-CA mua mới"],["ca_gia_han","VNPT-CA gia hạn"],["hoa_don","Hóa đơn điện tử"],["van","VNPT-BHXH / VAN"],["ca_van","VNPT-CA + BHXH (2 dịch vụ)"],["leased_line","Internet Leased Line"],["lms","vnEdu LMS"]]},
+     {k:"goi", label:"Gói VAN", type:"select", when:["dich_vu","van|ca_van"], opts:[["","Hiện đủ bảng 4 gói"]].concat(DV_VAN)},
      {k:"qt", label:"Tốc độ quốc tế (Mbps)", type:"select", req:true, when:["dich_vu","leased_line"], opts:[["200","200"],["300","300"],["400","400"],["500","500"]]},
      {k:"nhom", label:"Nhóm khách hàng", type:"select", req:true, when:["dich_vu","lms"], opts:[["truong","Trường học"],["so","Sở / Phòng giáo dục"]]},
      {k:"ky_han", label:"Kỳ hạn (tháng)", type:"select", when:["dich_vu","lms"], opts:[["","Hiện đủ bảng"],["6","6"],["9","9"],["12","12"],["24","24"],["36","36"]]},
@@ -803,7 +803,7 @@ function openTool(t, prefill, missing){
   var form=el("tf");
   function applyWhen(){
     [].forEach.call(form.querySelectorAll(".fld[data-wk]"),function(d){
-      var cur=form.elements[d.dataset.wk]; d.classList.toggle("hide", !cur || cur.value!==d.dataset.wv);
+      var cur=form.elements[d.dataset.wk]; d.classList.toggle("hide", !cur || d.dataset.wv.split("|").indexOf(cur.value)<0);
     });
   }
   form.addEventListener("change",applyWhen); applyWhen();

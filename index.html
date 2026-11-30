@@ -364,6 +364,10 @@ var TOOLS = [
   {id:"chep_loi", parent:"my_tool", short:"Chép lời video", name:"Chép lời video Facebook", sub:"Dán link, máy tính chép lời thành văn bản", icon:"file", ready:true, risk:"R1",
    desc:"Máy tính tải phần âm thanh của video Facebook rồi chép lời tiếng Việt (chạy bằng CPU, khoảng 3–8 phút cho video 4 phút). Văn bản hiện ở đây để copy, file .txt lưu trong thư mục ban_chep_loi trên máy. Máy tính phải đang bật và chạy chương trình nền. Chỉ dùng để tham khảo, khi in sách phải viết lại bằng lời của mình.",
    fields:[ {k:"link", label:"Link video Facebook", type:"text", req:true, sub:"Dán link facebook.com/watch/?v=… hoặc facebook.com/share/v/… (mỗi lần 1 link)"} ]},
+  /* (30/11/2026) Tải video theo link: dán 1 hoặc nhiều link, máy tính lấy link tải rồi giao IDM tải về D:\\1.ClauDE\\Video. Agent: tool_tai_video.py */
+  {id:"tai_video", parent:"my_tool", short:"Tải video", name:"Tải video bằng IDM", sub:"Dán link, máy tính tải video về thư mục Video", icon:"download", ready:true, risk:"R1",
+   desc:"Máy tính lấy link tải trực tiếp (yt-dlp) rồi giao cho IDM tải vào thư mục D:\\1.ClauDE\\Video, tên file dạng fb_<mã video>. Video đã tải rồi sẽ được bỏ qua. Máy tính phải đang bật, chạy chương trình nền và đã cài IDM. Chỉ tải video công khai để học tập, phân tích; không đăng lại video của người khác.",
+   fields:[ {k:"links", label:"Link video (mỗi dòng 1 link)", type:"textarea", req:true, ph:"https://www.facebook.com/…/videos/123456789\nhttps://fb.watch/abcdEFG/", sub:"Dán link video Facebook (hoặc YouTube, TikTok). Tối đa 30 link mỗi lần."} ]},
   {id:"hop_dong_thang", parent:"hop_dong_web", short:"HĐ hàng tháng", name:"Hợp đồng hàng tháng", sub:"Tải PDF → đóng dấu → sắp xếp vào folder khách", icon:"contract", ready:true, risk:"R2",
    desc:"Làm trọn quy trình trong D:\\1 KHÁCH HÀNG\\1. Hợp Đồng Claude. Bước 1: máy mở hopdong.vnpt.vn, anh bấm tải PDF bằng extension (hợp đồng doanh nghiệp, hai bên đã ký) vào Chưa Đóng dấu\\T.. rồi xác nhận. Bước 2: đóng dấu (chữ ký + mộc), chuyển bản _da ky sang Đã đóng dấu\\T... Bước 3: copy vào folder từng khách. Mỗi bước chạy thử trước, anh xác nhận mới làm thật. Khách chưa có trong danh sách thì dừng, không tự tạo folder.",
    fields:[
@@ -378,7 +382,7 @@ var TOOLS = [
   {id:"hd_word", parent:"hop_dong_web", short:"HĐ Word", name:"Hợp đồng Word thủ công", sub:"MetroNet, HBS, vnEdu, Pharmacy", icon:"word", ready:false},
   /* My Google: lối tắt mở nhanh các dịch vụ Google. ring:"out" = nằm vòng ngoài cùng; ready:true = có đường nối vào tâm AI Control. Thêm lối tắt mới ở mảng links. */
   /* My Tool: sẽ liên kết sau (đổi ready:true khi nối). Vòng ngoài hiện 9 nút, không vẽ đường nối, chấm xanh = đã kết nối. */
-  {id:"my_tool", group:true, short:"My Tool", name:"My Tool", sub:"Hồ sơ chứng thực, Chép lời video, PDF hóa đơn, CA Plugin", icon:"chip", ready:true},
+  {id:"my_tool", group:true, short:"My Tool", name:"My Tool", sub:"Hồ sơ chứng thực, Chép lời video, Tải video, PDF hóa đơn, CA Plugin", icon:"chip", ready:true},
   {id:"my_google", short:"My Google", name:"My Google", sub:"Mở nhanh Drive, Gmail, Lịch, Sheet, Docs, Meet", icon:"globe", ready:true, ring:"out", risk:"R0",
    links:[
     {t:"Bảng khách hàng", sub:"Xem, thêm, sửa Sheet KHÁCH HÀNG 2026, 2025 ngay trong app", icon:"users", act:"khach"},   /* mở sheets.js, không rời app */
@@ -575,6 +579,7 @@ function summary(j){
   if(j.tool==="copy_file") return (p.move?"Di chuyển ":"Copy ")+((p.srcs||[]).length||1)+" mục → "+bn(p.dst);
   if(j.tool==="tao_thu_muc") return p.name||"";
   if(j.tool==="chep_loi") return "Chép lời: "+String(p.link||"").replace(/^https?:\/\/(www\.)?/,"").slice(0,48);
+  if(j.tool==="tai_video") return "Tải video: "+((String(p.links||"").match(/https?:\/\/\S+/g)||[]).length)+" link";
   if(j.tool==="nhan_file") return ((p.files||[]).length)+" file → "+bn(p.dst);
   return "";
 }

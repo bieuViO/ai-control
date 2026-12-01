@@ -951,6 +951,7 @@ function renderJobSheet(first){
   var stale=false; try{ var tt=new Date(String(j.cap_nhat||j.thoi_gian).replace(" ","T")).getTime(); stale=(st==="running"||st==="queued"||st==="confirmed") && tt && (Date.now()-tt>180000); }catch(e){}
   if(stale) h+='<div class="note">Lệnh này đã hơn 3 phút chưa có cập nhật từ máy tính. Có thể máy đang kẹt hoặc đã tắt.</div>';
   if((st==="error"||st==="cancelled"||stale) && j.params && typeof j.params==="object") h+='<button class="btn" id="btnRetry">Chạy lại</button>';
+  if(j.tool==="chep_loi" && (st==="queued"||st==="running")) h+='<button class="btn danger" id="btnStopCL">Hủy việc này</button>';
   h+='<button class="btn sec" id="btnClose2">Đóng</button>';
   var sh=el("sheet");
   if(first || !el("btnClose2")){ openSheet(h); } else { shFill(h); }
@@ -963,6 +964,9 @@ function renderJobSheet(first){
     closeSheet();
   };
   bindFileList(j);
+  if(el("btnStopCL")) el("btnStopCL").onclick=function(){ /* hủy chép lời: máy tính tự dừng trong ~6 giây */
+    api("job.update",{id:j.id, trang_thai:"cancelled", ket_qua:"Đã hủy từ điện thoại"}).then(function(){ toast("Đã hủy, máy tính sẽ dừng ngay"); refreshJobs(); closeSheet(); }).catch(function(){ toast("Không hủy được, thử lại"); });
+  };
   if(el("btnExOpen")) el("btnExOpen").onclick=function(){ var p=j.params||{}; openExplorer(p.trong?{path:p.trong}:(p.path?{path:dirOf(p.path)}:{})); };
   // Chia sẻ file kết quả (Word/PDF) qua Zalo: lấy file từ backend rồi mở bảng chia sẻ của điện thoại
   Array.prototype.forEach.call(document.querySelectorAll(".btnShare"), function(b){

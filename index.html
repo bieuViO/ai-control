@@ -308,7 +308,7 @@ var TOOLS = [
    price:function(v){ return contractPrice(v); },
    build:function(p){ if(p.nhom_dv==="BHXH VAN"){ p.dich_vu="BHXH VAN "+p.van_goi+" - "+p.van_thang+" tháng"; } else { p.dich_vu=p.nhom_dv; } delete p.nhom_dv; delete p.van_goi; delete p.van_thang; return p; }},
   {id:"cong_no", short:"My Data", name:"My Data", sub:"Mở app theo dõi công nợ", icon:"wallet", ready:true, risk:"R0",
-   link:"https://claude.ai/artifact/JXWt6JKKdSF9NmBWHEdgJg"},
+   link:"https://claude.ai/artifact/AxnoHKaKou4nrLoo9XpaoZ"},
   /* Tool Hỗ trợ khách: không qua hàng đợi, mở màn riêng (gửi tool + kết nối RustDesk) */
   {id:"ho_tro", short:"Hỗ trợ", name:"Hỗ trợ khách hàng", sub:"Gửi tool cho khách, kết nối RustDesk", icon:"headset", ready:true, risk:"R0", support:true},
   /* Tìm file trên máy (ổ D, Downloads, Desktop). Bấm vào kết quả để lấy file về điện thoại / gửi Zalo. */

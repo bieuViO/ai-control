@@ -8,7 +8,7 @@
  * ===================================================================== */
 (function () {
   "use strict";
-  var LINK_CN = "https://claude.ai/artifact/JXWt6JKKdSF9NmBWHEdgJg";
+  var LINK_CN = "https://claude.ai/artifact/AxnoHKaKou4nrLoo9XpaoZ";
   var K = { q: null, d: null, run: 0 };
 
   var css = document.createElement("style");

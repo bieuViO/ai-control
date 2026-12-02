@@ -361,7 +361,9 @@ var TOOLS = [
    desc:"Máy tính ghép ảnh CCCD (trước) + PDF giấy tờ (sau) trong thư mục khách, đóng dấu trang 1, lưu hoso_chungthuc_<tên>.pdf vào đúng thư mục đó và gửi file về điện thoại. Anh nhớ đối chiếu tên, ngày sinh, số CCCD.",
    fields:[ {k:"thu_muc", label:"Thư mục khách hàng", type:"text", req:true, sub:"Tên thư mục trong D:\\1 KHÁCH HÀNG (gõ không dấu được, vd: gau dau) hoặc dán đường dẫn đầy đủ"} ]},
   /* (29/11/2026) Chép lời video Facebook: dán 1 link, máy tính tải âm thanh + chép lời bằng Whisper (CPU), trả văn bản về app. Agent: tool_chep_loi.py */
-  {id:"chep_loi", parent:"my_tool", short:"Chép lời video", name:"Chép lời video Facebook", sub:"Dán link, máy tính chép lời thành văn bản", icon:"file", ready:true, risk:"R1",
+  {id:"nghe_am", parent:"my_tool", nghe:true, short:"Nghe âm thanh", name:"Nghe âm thanh", sub:"Danh sách nghe lặp lại, hẹn giờ tắt (cá nhân)", icon:"headset", ready:true, risk:"R1",
+    desc:"Lấy âm thanh từ link Facebook/YouTube về điện thoại để nghe lặp lại nhiều lần, hẹn giờ tắt, chỉ dùng cá nhân. Lần đầu máy tính phải đang bật để tải bài."},
+   {id:"chep_loi", parent:"my_tool", short:"Chép lời video", name:"Chép lời video Facebook", sub:"Dán link, máy tính chép lời thành văn bản", icon:"file", ready:true, risk:"R1",
    desc:"Máy tính tải phần âm thanh của video Facebook rồi chép lời tiếng Việt (chạy bằng CPU, khoảng 3–8 phút cho video 4 phút). Văn bản hiện ở đây để copy, file .txt lưu trong thư mục ban_chep_loi trên máy. Máy tính phải đang bật và chạy chương trình nền. Chỉ dùng để tham khảo, khi in sách phải viết lại bằng lời của mình.",
    fields:[ {k:"link", label:"Link video Facebook", type:"text", req:true, sub:"Dán link facebook.com/watch/?v=… hoặc facebook.com/share/v/… (mỗi lần 1 link)"} ]},
   /* (30/11/2026) Tải video theo link: dán 1 hoặc nhiều link, máy tính lấy link tải rồi giao IDM tải về D:\\1.ClauDE\\Video. Agent: tool_tai_video.py */
@@ -382,7 +384,7 @@ var TOOLS = [
   {id:"hd_word", parent:"hop_dong_web", short:"HĐ Word", name:"Hợp đồng Word thủ công", sub:"MetroNet, HBS, vnEdu, Pharmacy", icon:"word", ready:false},
   /* My Google: lối tắt mở nhanh các dịch vụ Google. ring:"out" = nằm vòng ngoài cùng; ready:true = có đường nối vào tâm AI Control. Thêm lối tắt mới ở mảng links. */
   /* My Tool: sẽ liên kết sau (đổi ready:true khi nối). Vòng ngoài hiện 9 nút, không vẽ đường nối, chấm xanh = đã kết nối. */
-  {id:"my_tool", group:true, short:"My Tool", name:"My Tool", sub:"Hồ sơ chứng thực, Chép lời video, Tải video, PDF hóa đơn, CA Plugin", icon:"chip", ready:true},
+  {id:"my_tool", group:true, short:"My Tool", name:"My Tool", sub:"Hồ sơ chứng thực, Chép lời video, Nghe âm thanh, Tải video, PDF hóa đơn, CA Plugin", icon:"chip", ready:true},
   {id:"my_google", short:"My Google", name:"My Google", sub:"Mở nhanh Drive, Gmail, Lịch, Sheet, Docs, Meet", icon:"globe", ready:true, ring:"out", risk:"R0",
    links:[
     {t:"Bảng khách hàng", sub:"Xem, thêm, sửa Sheet KHÁCH HÀNG 2026, 2025 ngay trong app", icon:"users", act:"khach"},   /* mở sheets.js, không rời app */
@@ -781,6 +783,7 @@ function openTool(t, prefill, missing){
   if(t.id==="vnedu_serial" && !prefill){ openVnedu(t); return; }   // chọn tài khoản admin trường đã lưu
   if(t.support){ openSupport(); return; }
   if(t.autofb){ openAutoFB(); return; }
+  if(t.nghe){ if(typeof openNghe==="function") openNghe(); else toast("Chưa tải được nghe.js, hãy tải lại trang"); return; }   // màn Nghe âm thanh (nghe.js)
   if(t.diemdanh){ if(typeof openDiemDanh==="function") openDiemDanh(); else toast("Chưa tải được diemdanh.js, hãy tải lại trang"); return; }   // màn Điểm danh (diemdanh.js)
   if(t.congno){ if(typeof openCongNo==="function") openCongNo(); else toast("Chưa tải được congno.js, hãy tải lại trang"); return; }   // màn Công nợ theo tháng (congno.js)
   if(t.doanhthu){ if(typeof openDoanhThu==="function") openDoanhThu(); else toast("Chưa tải được doanhthu.js, hãy tải lại trang"); return; }   // màn Doanh thu (doanhthu.js)
@@ -1661,5 +1664,6 @@ document.addEventListener("visibilitychange",function(){ if(!document.hidden){ p
 <script src="myvio.js"></script>
 <script src="khach.js"></script>
 <script src="brain.js"></script>
+<script src="nghe.js"></script>
 </body>
 </html>

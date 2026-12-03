@@ -60,7 +60,7 @@
 
   function detailHtml(d) {
     var link = /^https?:\/\//.test(d.link || "") ? '<a href="' + esc(d.link) + '" target="_blank" rel="noopener">Mở video gốc</a> · ' : "";
-    return '<div class="cl"><h2 style="margin:6px 0 0;color:#0B3D91;font-size:18px;line-height:1.35">' + esc(d.ten || d.vid) + "</h2>" +
+    return '<div class="cl"><h2 class="sh-h" style="margin:6px 0 0;color:#0B3D91;font-size:18px;line-height:1.35">' + esc(d.ten || d.vid) + "</h2>" +
       '<div class="sub">' + link + esc([d.ngay, d.thoi_luong, d.nguon_may].filter(Boolean).join(" · ")) + "</div>" +
       '<div class="tools"><button class="btn ok" onclick="aicCL.copy(\'' + esc(d.vid) + '\',0)">Copy văn bản</button>' +
       '<button class="btn sec" onclick="aicCL.copy(\'' + esc(d.vid) + '\',1)">Copy + tựa đề</button></div>' +
@@ -73,9 +73,9 @@
     reload: function () { var i = el("clQ"); loadList(i ? String(i.value || "").trim() : ""); },
     open: function (vid) {
       if (CACHE[vid]) { openSheet(detailHtml(CACHE[vid])); return; }
-      openSheet('<div class="cl"><div class="empty">Đang tải lời chép…</div></div>');
+      toast("Đang tải lời chép…");                                  // không mở màn chờ riêng để nút ← quay đúng về danh sách
       api("cl.get", { vid: vid }).then(function (d) { CACHE[vid] = d; openSheet(detailHtml(d)); })
-        .catch(function (e) { openSheet('<div class="cl"><div class="empty">Không tải được: ' + esc(e && e.message || "lỗi") + "</div></div>"); });
+        .catch(function (e) { toast("Không tải được: " + (e && e.message || "lỗi")); });
     },
     copy: function (vid, withTitle) { var d = CACHE[vid]; if (d) copy((withTitle ? d.ten + "\n\n" : "") + d.noi_dung); },
     fs: function (dlt) {
@@ -87,7 +87,7 @@
   /** Mở màn Lịch sử chép lời */
   window.openChepLoiLS = function () {
     if (!connected()) { toast("Chưa kết nối máy chủ"); return; }
-    openSheet('<div class="cl"><h2 style="margin:6px 0 0;color:#0B3D91">Lịch sử chép lời</h2>' +
+    openSheet('<div class="cl"><h2 class="sh-h" style="margin:6px 0 0;color:#0B3D91">Lịch sử chép lời</h2>' +
       '<div class="sub">Xem lại các video đã chép, mọi lúc mọi nơi. Chỉ dùng tham khảo, khi viết sách phải viết lại bằng lời của mình.</div>' +
       '<input class="q" id="clQ" type="search" placeholder="Tìm theo tựa đề hoặc nội dung (gõ không dấu cũng được)" oninput="aicCL.q(this.value)">' +
       '<div id="clList"></div><button class="btn sec" onclick="closeSheet()">Đóng</button></div>');

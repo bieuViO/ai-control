@@ -171,6 +171,68 @@
     })();
   }
 
+
+  /* ---- Xuất Excel: đủ cột, 1 tháng đang xem hoặc tất cả các tháng đã lấy ---- */
+  var XH = ["Tháng", "Ngày thu", "Tên khách hàng", "MST", "Mã thuê bao", "Số hóa đơn", "Seri", "Dịch vụ", "Nhóm KM", "Phương thức", "Tiền chưa VAT", "VAT", "Tổng tiền", "Trạng thái"];
+  function nameKey(s) { return noAcc(s).replace(/[^a-z0-9]+/g, " ").trim(); }
+  function mstMap() {   /* MST lấy từ Công nợ (khớp theo tên khách); không có thì để trống */
+    return api("cn.get", { ky: "ALL" }).then(function (r) {
+      var m = {}; (r.rows || []).forEach(function (x) { if (x[2] && x[0]) m[nameKey(x[0])] = String(x[2]); }); return m;
+    }, function () { return {}; });
+  }
+  function loadLib() {
+    return new Promise(function (res) {
+      if (window.XLSX) { res(true); return; }
+      var s = document.createElement("script");
+      s.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+      s.onload = function () { res(!!window.XLSX); }; s.onerror = function () { res(false); };
+      document.head.appendChild(s);
+    });
+  }
+  function saveBlob(blob, name) {
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  }
+  function exportExcel() {
+    if (!connected()) { toast("Chưa kết nối backend"); return; }
+    if (D.busy) return;
+    D.busy = true; el("dtXls").disabled = true; setMsg("Đang chuẩn bị file Excel…");
+    var kys = D.ky === "ALL" ? D.thang.map(function (t) { return t.ky; }).sort() : [D.ky], all = [];
+    function fin(err) { D.busy = false; var b = el("dtXls"); if (b) b.disabled = false; if (err) setMsg("Lỗi xuất Excel: " + err, true); }
+    var i = 0;
+    (function next() {
+      if (i >= kys.length) { build(); return; }
+      var ky = kys[i++];
+      if (ky === D.ky && D.rows.length) { all.push([ky, D.rows]); next(); return; }
+      api("dt.get", { ky: ky }).then(function (r) { all.push([ky, r.rows || []]); next(); }, function (e) { fin(e.message); });
+    })();
+    function build() {
+      Promise.all([mstMap(), loadLib()]).then(function (v) {
+        var mst = v[0], lib = v[1], aoa = [XH], tien = 0, vat = 0, tong = 0;
+        all.forEach(function (p) { p[1].forEach(function (r) {
+          aoa.push([kyVN(p[0]), r[0], r[1], mst[nameKey(r[1])] || "", r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[10], r[11]]);
+          tien += r[8]; vat += r[9]; tong += r[10];
+        }); });
+        if (aoa.length < 2) { fin("Chưa có dữ liệu để xuất"); setMsg("Chưa có dữ liệu để xuất. Hãy bấm “Lấy báo cáo mới nhất” trước.", true); return; }
+        aoa.push(["TỔNG", "", "", "", "", "", "", "", "", "", tien, vat, tong, ""]);
+        var nm = "DoanhThu_" + (D.ky === "ALL" ? "TatCaThang" : D.ky.replace("-", "_")), n = aoa.length - 2;
+        if (lib) {
+          var ws = XLSX.utils.aoa_to_sheet(aoa);
+          ws["!cols"] = [8, 12, 34, 14, 16, 14, 10, 26, 16, 14, 14, 12, 14, 14].map(function (w) { return { wch: w }; });
+          ws["!freeze"] = { xSplit: 0, ySplit: 1 }; ws["!autofilter"] = { ref: "A1:N" + (aoa.length - 1) };
+          var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Doanh thu");
+          var out = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+          saveBlob(new Blob([out], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), nm + ".xlsx");
+        } else {   /* không tải được thư viện → CSV (mở bằng Excel được) */
+          var csv = "﻿" + aoa.map(function (r) { return r.map(function (c) { c = String(c == null ? "" : c); return /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(","); }).join("\r\n");
+          saveBlob(new Blob([csv], { type: "text/csv;charset=utf-8" }), nm + ".csv");
+        }
+        fin(); setMsg(""); toast("Đã xuất " + n + " dòng" + (lib ? " (Excel)" : " (CSV)"));
+      }, function (e) { fin(e.message); });
+    }
+  }
+
   window.openDoanhThu = function () {
     D.q = ""; D.open = {}; D.busy = false;
     openSheet('<div id="dtBox"><div class="sh-h"><span class="ic">' + svg("chart") + '</span><div><b>Doanh thu</b></div></div>' +
@@ -179,12 +241,14 @@
       '<div class="dtsum" id="dtSum"><small>Đang tải…</small></div>' +
       '<button class="btn" id="dtGet" style="margin-top:10px">Lấy báo cáo mới nhất</button>' +
       '<button class="btn sec" id="dtAll" style="margin-top:8px">Lấy tất cả các tháng (từ tháng 1)</button>' +
+      '<button class="btn sec" id="dtXls" style="margin-top:8px">Xuất Excel (đủ cột)</button>' +
       '<div class="dtmsg" id="dtMsg"></div>' +
       '<input class="dtq" id="dtQ" type="search" placeholder="Tìm tên khách, mã thuê bao, số hóa đơn…" autocomplete="off">' +
       '<div id="dtList"></div><button class="btn sec" id="dtClose">Đóng</button></div>');
     el("dtClose").onclick = closeSheet;
     el("dtGet").onclick = fetchNew;
     el("dtAll").onclick = fetchAll;
+    el("dtXls").onclick = exportExcel;
     el("dtKy").onchange = function () { D.ky = this.value; D.open = {}; load(D.ky); };
     el("dtQ").oninput = function () { D.q = this.value; if (D.ky === "ALL") renderAll(); else renderList(); };
     renderMonths(); load("");

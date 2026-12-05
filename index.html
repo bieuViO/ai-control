@@ -334,7 +334,12 @@ var TOOLS = [
      {k:"act", label:"Việc cần làm", type:"select", req:true, opts:[["tinh_hinh","Xem tình hình"],["gui_mail","Gửi mail nhắc nợ"],["gui_lai","Gửi lại mail (khách đã gửi)"]]},
      {k:"nhom", label:"Nhóm khách", type:"select", opts:[["all","Tất cả"],["DN","Doanh nghiệp"],["CN","Cá nhân"]]}
    ]},
-  {id:"onebss", short:"OneBSS", name:"OneBSS", sub:"Upload hồ sơ, gia hạn CA/SmartCA", icon:"upload", ready:false},
+  {id:"onebss", short:"OneBSS", name:"OneBSS", sub:"Upload hồ sơ, gia hạn CA/SmartCA", icon:"upload", ready:true, risk:"R2",
+   desc:"Máy tính mở OneBSS và điền sẵn mã thuê bao vào tool VNPT OneBSS. Chỉ CHUẨN BỊ: anh tự bấm Điền phiếu, Thanh toán, Giao phiếu, RA trên máy tính. Cần extension VNPT OneBSS v2.9+ (đã nhập Kết nối AI Control) và Chrome đang mở.",
+   fields:[
+     {k:"ma_tb", label:"Mã thuê bao", type:"text", req:true},
+     {k:"chuc_nang", label:"Chức năng", type:"select", req:true, opts:[["gia_han","Gia hạn CA/SmartCA"],["upload","Upload hồ sơ"]]}
+   ]},
   {id:"vnedu_admin", group:true, short:"Admin vnEdu", name:"Admin vnEdu", sub:"Công cụ quản trị vnEdu", icon:"users", ready:true},
   {id:"vnedu_serial", parent:"vnedu_admin", short:"Serial vnEdu", name:"vnEdu – Serial", sub:"Cập nhật serial SmartCA giáo viên", icon:"users", ready:true, risk:"R2",
    desc:"Máy tính mở trang đăng nhập vnEdu. Anh nhập tài khoản admin trường cần làm, tool tự quét serial giáo viên rồi báo về đây. Chỉ ghi lên vnEdu sau khi anh bấm Xác nhận.",

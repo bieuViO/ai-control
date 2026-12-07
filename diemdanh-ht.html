@@ -215,6 +215,15 @@ api(LG||{}).then(function(D){
 },function(){el0("hero").textContent="Chưa tải được số liệu. Kiểm tra mạng rồi mở lại trang.";});
 /* Quay lại trang sau hơn 5 phút: tải lại để có số mới */
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&Date.now()-LOADED>300000)location.reload();});
+/* Tự làm mới mỗi 3 phút (khớp lịch quét nhanh giờ điểm danh) khi đang xem ngày mới nhất.
+   Không làm mới khi: chưa đăng nhập, đang đổi mã, đang xem ngày cũ, BGH đang mở danh sách tên một lớp. */
+setInterval(function(){
+  if(document.hidden||!LG)return;
+  if(document.body.classList.contains("need-login")||document.querySelector("#fDoi"))return;
+  if(window.__ddLatest===false)return;
+  if(!window.__ddOne&&document.querySelector('.lop[aria-expanded="true"]'))return;
+  location.reload();
+},180000);
 
 function start(DD,HS0){
 function el(i){return document.getElementById(i);}
@@ -296,6 +305,7 @@ function dateBar(){
 
 function render(){
   if(ONE)open[ONE]=true;
+  window.__ddLatest=(cur.d===DAYS[DAYS.length-1]);window.__ddOne=!!ONE;
   dateBar();
   var A=DB[cur.d+cur.b],L=[],si=0,n=0,ph=0;
   ORDER.forEach(function(l,i){L.push({lop:l,si:SISO[i],n:A[i][0],ph:A[i][1]});si+=SISO[i];n+=A[i][0];ph+=A[i][1];});

@@ -243,12 +243,12 @@
       function (e) { el("ddBody").innerHTML = ""; setMsg(/Action không hợp lệ|không hỗ trợ|unknown|Không biết/i.test(e.message) ? "Backend chưa có DiemDanh.gs (cần dán vào Apps Script và triển khai lại)." : "Không tải được: " + e.message); });
   }
 
-  /* Nút "Lấy báo cáo mới nhất": gửi lệnh cho extension vnEdu trên máy tính (như Doanh thu). Chờ tối đa ~8 phút; xong thì tự tải lại và nhảy tới buổi mới nhất. */
+  /* Nút "Lấy báo cáo mới nhất": gửi lệnh cho extension vnEdu trên máy tính (như Doanh thu). 07/12/2026: chỉ quét NGÀY HÔM NAY (days "1") – ngày nào quét ngày đó, không quét lại ngày đã qua. Chờ tối đa ~8 phút; xong thì tự tải lại và nhảy tới buổi mới nhất. */
   function refresh() {
     if (D.busy) return; if (!connected()) { toast("Chưa kết nối backend"); return; }
     D.busy = true; var bt = el("ddRef"); if (bt) { bt.disabled = true; bt.textContent = "Đang gửi lệnh cho máy tính…"; }
     var done = function (msg, err) { D.busy = false; if (bt) { bt.disabled = false; bt.textContent = "🔄 Lấy báo cáo mới nhất"; } if (msg) { if (err) setMsg(msg); else toast(msg); } };
-    api("job.enqueue", { tool: "vnedu_serial", params: { act: "dd_scan", tk: "", truong: "", days: "14" } }).then(function (r) {
+    api("job.enqueue", { tool: "vnedu_serial", params: { act: "dd_scan", tk: "", truong: "", days: "1" } }).then(function (r) {
       var id = r.id, n = 0;
       (function poll() {
         api("job.get", { id: id }).then(function (g) {

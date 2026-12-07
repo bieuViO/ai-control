@@ -83,6 +83,20 @@ footer{margin:22px 2px 0;font-size:12px;color:var(--mute);line-height:1.5}
 .err{color:var(--bad);font-size:13px;margin-top:6px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#14233B;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:9;max-width:90vw}
 .cpbox{width:100%;height:160px;margin-top:8px;font:13px var(--font)}
+/* Đăng nhập theo vai trò (BGH / GVCN từng lớp) */
+.need-login #app,.need-login #who{display:none}
+#login{display:none}.need-login #login{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:16px}
+.card h2{margin:0 0 6px}
+.card label{display:block;font-size:13px;font-weight:600;margin:12px 0 6px;color:var(--mute)}
+.card select,.card input{width:100%;height:46px;border:1px solid var(--line);border-radius:11px;padding:0 12px;font:600 16px var(--font);background:var(--bg);color:var(--ink)}
+.card input[type=password]{letter-spacing:4px}
+.card .btn{margin-top:14px}
+.who{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 0;font-size:14px}
+.who b{flex:1;min-width:160px}
+.who button{height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--brand);font:600 13px var(--font);cursor:pointer}
+.warnbox{background:var(--warn-bg);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:13.5px;margin-top:10px;line-height:1.45}
+.ok-msg{color:var(--good);font-size:13px;margin-top:6px}
 </style>
 
 </head>
@@ -92,6 +106,9 @@ footer{margin:22px 2px 0;font-size:12px;color:var(--mute);line-height:1.5}
   <p id="cap">Số liệu vnEdu</p>
 </div></header>
 <main class="wrap">
+  <section id="login"></section>
+  <div id="who"></div>
+  <div id="app">
   <div class="dates" id="dates"></div>
   <div class="seg" role="group" aria-label="Chọn buổi">
     <button id="bS" type="button" aria-pressed="true">Buổi sáng</button>
@@ -100,10 +117,10 @@ footer{margin:22px 2px 0;font-size:12px;color:var(--mute);line-height:1.5}
   <section class="hero" id="hero"></section>
   <p class="note" id="note"></p>
 
-  <h2>Theo khối</h2>
+  <h2 id="hKhoi">Theo khối</h2>
   <div class="khoi" id="khoi"></div>
 
-  <h2>Theo lớp (thấp nhất lên đầu, bấm lớp để xem tên)</h2>
+  <h2 id="hLop">Theo lớp (thấp nhất lên đầu, bấm lớp để xem tên)</h2>
   <div class="lops" id="lops"></div>
 
   <h2>Số em chưa điểm danh buổi sáng, theo ngày</h2>
@@ -111,25 +128,90 @@ footer{margin:22px 2px 0;font-size:12px;color:var(--mute);line-height:1.5}
   <p class="note">Cột đỏ là số chưa rõ lý do, cột vàng nhạt là số có phép. Ngày đang xem được tô nền. Bấm vào cột để xem ngày đó.</p>
 
   <footer>
-    "Chưa điểm danh" là học sinh có tên trong báo cáo vnEdu "Thống kê học sinh chưa điểm danh", gồm cả em đã được giáo viên ghi phép. Ngưỡng màu: dưới 85% đỏ, dưới 95% vàng. Trang hiện 14 ngày gần nhất và tự cập nhật lúc 7:00, 7:15, 13:45, 14:15 các ngày từ thứ Hai đến thứ Bảy. Danh sách tên học sinh được bảo vệ bằng mã PIN, chỉ dành cho Ban giám hiệu và người được giao.
+    "Chưa điểm danh" là học sinh có tên trong báo cáo vnEdu "Thống kê học sinh chưa điểm danh", gồm cả em đã được giáo viên ghi phép. Ngưỡng màu: dưới 85% đỏ, dưới 95% vàng. Trang hiện 14 ngày gần nhất và tự cập nhật lúc 7:00, 7:15, 13:45, 14:15 các ngày từ thứ Hai đến thứ Bảy. Ban giám hiệu và quản lý xem mọi lớp; giáo viên chủ nhiệm chỉ xem lớp mình (mỗi lớp một mã riêng, tự đổi được). Quên mã: liên hệ anh Biểu (VNPT Chơn Thành).
   </footer>
+  </div>
 </main>
 <script>
 (function(){
-/* Đọc số liệu trực tiếp từ Google Sheet (Apps Script route dd.pub). Tên học sinh chỉ trả về khi đúng PIN (kiểm tra ở máy chủ). */
+/* Đọc số liệu trực tiếp từ Google Sheet (Apps Script route dd.pub). Máy chủ kiểm tra mã theo vai trò:
+   BGH/quản lý xem mọi lớp; GVCN chỉ nhận dữ liệu + tên học sinh của đúng lớp mình. */
 var API="https://script.google.com/macros/s/AKfycbyN2eQVgbUqQbsd0TO9zqnwCcnoJN1I7OOONHoIl-hSR3FQVgtKcUMfSmqGJfdbnPwDpw/exec";
-function api(pin){
-  var body={action:"dd.pub"};if(pin)body.pin=pin;
-  return fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)})
+function api(b){
+  return fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({action:"dd.pub"},b||{}))})
     .then(function(r){return r.json();}).then(function(j){if(!j||!j.ok)throw new Error((j&&j.error)||"Lỗi máy chủ");return j;});
 }
 function el0(i){return document.getElementById(i);}
-var LOADED=Date.now();
+function esc0(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function lsSet(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){}}
+var LOADED=Date.now(), LG=null;
+try{LG=JSON.parse(lsGet("dd_login")||"null");}catch(e){LG=null;}
+if(!LG&&lsGet("dd_pin"))LG={vai:"bgh",pin:lsGet("dd_pin")};   /* máy đã nhập mã BGH ở bản trước: giữ đăng nhập */
+lsSet("dd_pin",null);
+function saveLG(){lsSet("dd_login",LG?JSON.stringify(LG):null);if(LG)lsSet("dd_vai",LG.vai);}
+
+function showLogin(D,msg){
+  document.body.classList.add("need-login");
+  el0("cap").textContent="Đăng nhập để xem báo cáo";
+  var last=lsGet("dd_vai")||"";
+  var opts='<option value="">— Chọn —</option><option value="bgh"'+(last==="bgh"?" selected":"")+'>Ban giám hiệu / Quản lý (tất cả lớp)</option>'+
+    (D.lops||[]).map(function(l){return '<option value="'+esc0(l)+'"'+(last===l?" selected":"")+'>GVCN lớp '+esc0(l)+'</option>';}).join("");
+  el0("login").innerHTML='<form class="card" id="fLogin" autocomplete="off"><h2>Xem báo cáo điểm danh</h2>'+
+    '<label for="lVai">Anh/chị là</label><select id="lVai">'+opts+'</select>'+
+    '<label for="lPin">Mã PIN</label><input id="lPin" type="password" inputmode="numeric" maxlength="8" autocomplete="off">'+
+    '<button class="btn" type="submit" id="lGo">Xem báo cáo</button><div class="err" id="lErr">'+esc0(msg||"")+'</div></form>';
+  el0("fLogin").onsubmit=function(e){
+    e.preventDefault();
+    var vai=el0("lVai").value,pin=el0("lPin").value.trim(),bt=el0("lGo");
+    if(!vai){el0("lErr").textContent="Chọn Ban giám hiệu hoặc lớp của anh/chị.";return;}
+    if(!pin){el0("lErr").textContent="Nhập mã PIN.";return;}
+    bt.disabled=true;bt.textContent="Đang kiểm tra…";
+    api({vai:vai,pin:pin}).then(function(R){
+      if(R.pin==="ok"){LG={vai:vai,pin:pin};saveLG();showApp(R);return;}
+      bt.disabled=false;bt.textContent="Xem báo cáo";
+      el0("lErr").textContent=R.pin==="locked"?"Nhập sai nhiều lần, thử lại sau 15 phút.":"Mã không đúng. Quên mã: liên hệ anh Biểu (VNPT Chơn Thành) để đặt lại.";
+    },function(){bt.disabled=false;bt.textContent="Xem báo cáo";el0("lErr").textContent="Không kết nối được, kiểm tra mạng rồi thử lại.";});
+  };
+}
+
+function showApp(D){
+  document.body.classList.remove("need-login");
+  var one=D.vai&&D.vai!=="bgh";
+  el0("who").innerHTML='<div class="who"><b>'+(one?"Lớp "+esc0(D.vai)+(D.ten?" · GVCN "+esc0(D.ten):""):"Tất cả lớp · "+esc0(D.ten||"Ban giám hiệu"))+'</b>'+
+    '<button type="button" id="wDoi">Đổi mã</button><button type="button" id="wOut">Đăng xuất</button></div>'+
+    (D.mac_dinh?'<div class="warnbox">Anh/chị đang dùng <b>mã mặc định</b>. Hãy bấm <b>Đổi mã</b> để người khác không xem được báo cáo'+(one?" của lớp":"")+'.</div>':"")+
+    '<div id="doiBox"></div>';
+  el0("wOut").onclick=function(){LG=null;saveLG();location.reload();};
+  el0("wDoi").onclick=function(){
+    var bx=el0("doiBox");if(bx.innerHTML){bx.innerHTML="";return;}
+    bx.innerHTML='<form class="card" id="fDoi" autocomplete="off"><h2>Đổi mã PIN</h2><label for="dNew">Mã mới (6–8 chữ số)</label><input id="dNew" type="password" inputmode="numeric" maxlength="8">'+
+      '<label for="dNew2">Nhập lại mã mới</label><input id="dNew2" type="password" inputmode="numeric" maxlength="8"><button class="btn" type="submit" id="dGo">Lưu mã mới</button><div class="err" id="dErr"></div></form>';
+    el0("dNew").focus();
+    el0("fDoi").onsubmit=function(e){
+      e.preventDefault();
+      var a=el0("dNew").value.trim(),b=el0("dNew2").value.trim(),bt=el0("dGo");
+      if(!/^\d{6,8}$/.test(a)){el0("dErr").textContent="Mã mới phải gồm 6–8 chữ số.";return;}
+      if(a!==b){el0("dErr").textContent="Hai lần nhập không khớp.";return;}
+      bt.disabled=true;bt.textContent="Đang lưu…";
+      api({vai:LG.vai,pin:LG.pin,pin_moi:a}).then(function(R){
+        bt.disabled=false;bt.textContent="Lưu mã mới";
+        if(R.pin!=="ok"){el0("dErr").textContent="Mã hiện tại không còn đúng, hãy đăng xuất rồi đăng nhập lại.";return;}
+        if(R.doi!=="ok"){el0("dErr").textContent=R.doi||"Không đổi được mã.";return;}
+        LG.pin=a;saveLG();el0("doiBox").innerHTML='<p class="ok-msg">Đã đổi mã. Lần sau đăng nhập bằng mã mới.</p>';
+        var w=document.querySelector(".warnbox");if(w)w.remove();
+      },function(){bt.disabled=false;bt.textContent="Lưu mã mới";el0("dErr").textContent="Không kết nối được, thử lại.";});
+    };
+  };
+  if(D.loi){el0("hero").textContent=D.loi;return;}
+  start(D,D.hs||[]);
+}
+
 el0("hero").textContent="Đang tải số liệu mới nhất…";
-var savedPin=null;try{savedPin=localStorage.getItem("dd_pin");}catch(e){}
-api(savedPin).then(function(DD){
-  if(savedPin&&DD.pin!=="ok"){try{localStorage.removeItem("dd_pin");}catch(e){}}
-  start(DD,DD.pin==="ok"?DD.hs:null);
+api(LG||{}).then(function(D){
+  if(D.pin==="ok"){showApp(D);return;}
+  var msg=LG?(D.pin==="locked"?"Nhập sai nhiều lần, thử lại sau 15 phút.":"Mã đã được đổi hoặc không còn đúng, vui lòng đăng nhập lại."):"";
+  LG=null;saveLG();showLogin(D,msg);
 },function(){el0("hero").textContent="Chưa tải được số liệu. Kiểm tra mạng rồi mở lại trang.";});
 /* Quay lại trang sau hơn 5 phút: tải lại để có số mới */
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&Date.now()-LOADED>300000)location.reload();});
@@ -151,6 +233,9 @@ DAYS.sort();
 var CAP=String(DD.cap||"");
 el("cap").textContent="Số liệu vnEdu, cập nhật "+CAP.slice(11,16)+" ngày "+CAP.slice(8,10)+"/"+CAP.slice(5,7)+"/"+CAP.slice(0,4);
 var cur={d:DAYS[DAYS.length-1],b:"s"}, open={};
+var ONE=(DD.vai&&DD.vai!=="bgh")?ORDER[0]:"";   /* GVCN: chỉ có 1 lớp → luôn mở sẵn danh sách tên */
+el("hKhoi").style.display=el("khoi").style.display=ONE?"none":"";
+if(ONE)el("hLop").textContent="Học sinh chưa điểm danh lớp "+ONE;
 if(!DB[cur.d+"s"])cur.b="c"; else if(DB[cur.d+"c"])cur.b="c";   /* ngày mới nhất: ưu tiên buổi muộn nhất */
 if(DB[cur.d+"s"]&&DB[cur.d+"c"]&&CAP.slice(11,13)<"13")cur.b="s";
 
@@ -167,10 +252,10 @@ function toast(t){var x=document.createElement("div");x.className="toast";x.text
 /* ---- Mã PIN: gửi lên máy chủ kiểm tra, đúng thì máy chủ trả danh sách tên ---- */
 var HS=HS0||null;
 function unlock(pin){
-  return api(pin).then(function(j){
+  return api({vai:"bgh",pin:pin}).then(function(j){
     if(j.pin==="locked")throw new Error("Nhập sai nhiều lần, thử lại sau 15 phút");
     if(j.pin!=="ok"||!j.hs)throw new Error("Sai mã PIN");
-    HS=j.hs;try{localStorage.setItem("dd_pin",pin);}catch(e){}return HS;
+    HS=j.hs;return HS;
   });
 }
 function namesOf(lop,id){
@@ -210,6 +295,7 @@ function dateBar(){
 }
 
 function render(){
+  if(ONE)open[ONE]=true;
   dateBar();
   var A=DB[cur.d+cur.b],L=[],si=0,n=0,ph=0;
   ORDER.forEach(function(l,i){L.push({lop:l,si:SISO[i],n:A[i][0],ph:A[i][1]});si+=SISO[i];n+=A[i][0];ph+=A[i][1];});
@@ -245,9 +331,10 @@ el("bC").onclick=function(){if(has(cur.d,"c")){cur.b="c";open={};render();}};
 function chart(){
   var rows=DAYS.filter(function(d){return has(d,"s");}).map(function(d){var n=0,ph=0;DB[d+"s"].forEach(function(c){n+=c[0];ph+=c[1];});return{d:d,n:n,ph:ph};});
   var W=Math.max(rows.length*26+40,320),H=170,pl=30,pb=26,pt=10,MAX=60,ih=H-pb-pt,bw=16;
+  if(ONE){var mx=0;rows.forEach(function(r){if(r.n>mx)mx=r.n;});MAX=Math.max(6,Math.ceil(mx/3)*3);}   /* 1 lớp: thang co theo số liệu */
   function y(v){return pt+ih-Math.min(v,MAX)/MAX*ih;}
   var g="";
-  [0,20,40,60].forEach(function(t){g+='<line x1="'+pl+'" x2="'+W+'" y1="'+y(t)+'" y2="'+y(t)+'" stroke="var(--line)" stroke-width="1"/><text x="'+(pl-6)+'" y="'+(y(t)+4)+'" text-anchor="end">'+t+'</text>';});
+  [0,MAX/3,MAX*2/3,MAX].forEach(function(t){g+='<line x1="'+pl+'" x2="'+W+'" y1="'+y(t)+'" y2="'+y(t)+'" stroke="var(--line)" stroke-width="1"/><text x="'+(pl-6)+'" y="'+(y(t)+4)+'" text-anchor="end">'+t+'</text>';});
   rows.forEach(function(r,i){
     var x=pl+8+i*26,np=r.n-r.ph,sel=r.d===cur.d;
     if(sel)g+='<rect x="'+(x-4)+'" y="'+pt+'" width="'+(bw+8)+'" height="'+(ih+pb-6)+'" rx="4" fill="var(--bg)"/>';

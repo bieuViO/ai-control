@@ -26,7 +26,7 @@
     var s = null;
     try { s = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
     if (!s || !s.tracks || !s.tracks.length) {
-      s = { mode: "one", tracks: PRESET.map(function (p) { return { id: p.id, ten: p.ten, link: p.link, st: "moi" }; }) };
+      s = { mode: "one", tracks: [] };           // 3 bài có sẵn chỉ thêm khi chưa có gì trên máy chủ (xem sync)
     }
     if (MODES.indexOf(s.mode) < 0) s.mode = "one";
     return s;
@@ -70,6 +70,37 @@
     });
   }
 
+  /* ---------- đồng bộ danh sách giữa các thiết bị (tab NGHE_AM trong Sheet; file âm thanh nằm trên Drive nên máy nào cũng phát được) ---------- */
+  function cloudPut(t) {
+    if (!t.fid || !connected()) return;
+    api("ng.put", { id: t.id, ten: t.ten, link: t.link, fid: t.fid, mime: t.mime || "", size: t.size || 0 })
+      .then(function () { t.synced = true; save(); }).catch(function () {});
+  }
+  function seedPresets() {
+    if (S.tracks.length) return;
+    S.tracks = PRESET.map(function (p) { return { id: p.id, ten: p.ten, link: p.link, st: "moi" }; }); save();
+  }
+  function sync() {
+    if (!connected()) { seedPresets(); return Promise.resolve(); }
+    return api("ng.list", {}).then(function (r) {
+      var C = r.ds || [], byId = {}, byLink = {}, have = {};
+      C.forEach(function (c) { byId[c.id] = c; byLink[c.link] = c; });
+      S.tracks = S.tracks.filter(function (t) { return !(t.synced && t.fid && !byId[t.id]); });      // bài đã xóa ở thiết bị khác
+      S.tracks.forEach(function (t) {
+        var c = byId[t.id] || (!t.fid && byLink[t.link]);
+        if (c) {                                                    // cùng bài đã có trên máy chủ: nhận file, không tải lại
+          t.id = c.id; have[c.id] = 1; t.synced = true;
+          if (!t.fid) { t.fid = c.fid; t.mime = c.mime; t.size = c.size; t.st = "san"; t.msg = ""; t.ten = c.ten || t.ten; }
+        } else if (t.st === "san" && t.fid) cloudPut(t);            // bài có trên máy này mà máy chủ chưa có: đẩy lên
+      });
+      C.forEach(function (c) {                                      // bài thêm từ thiết bị khác
+        if (!have[c.id]) S.tracks.push({ id: c.id, ten: c.ten, link: c.link, fid: c.fid, mime: c.mime, size: c.size, st: "san", synced: true });
+      });
+      if (!S.tracks.length && !C.length) seedPresets();
+      save();
+    }).catch(function () { seedPresets(); });
+  }
+
   /* ---------- giao việc cho máy tính + theo dõi kết quả ---------- */
   function enqueue(t) {
     if (!connected()) { toast("Chưa kết nối máy chủ"); return; }
@@ -91,7 +122,7 @@
           if (st === "done") {
             var m = /§AUDIO§(\{[\s\S]*\})/.exec(String(j.ket_qua || ""));
             var d = null; try { d = m && JSON.parse(m[1]); } catch (e) {}
-            if (d && d.fid) { t.fid = d.fid; t.mime = d.mime; t.size = d.size; t.st = "san"; t.msg = ""; toast("Đã tải: " + t.ten); }
+            if (d && d.fid) { t.fid = d.fid; t.mime = d.mime; t.size = d.size; t.st = "san"; t.msg = ""; toast("Đã tải: " + t.ten); cloudPut(t); }
             else { t.st = "loi"; t.msg = "Kết quả không đọc được"; }
             save(); render();
           } else if (st === "error" || st === "cancelled") {
@@ -257,6 +288,7 @@
     if (i === cur) stop();
     if (i < cur) cur--;
     if (t.fid) { idbDel(t.fid); delete urls[t.fid]; }
+    if ((t.synced || t.fid) && connected()) api("ng.del", { id: t.id }).catch(function () {});
     S.tracks.splice(i, 1); save(); render();
   }
   function saveFile() {
@@ -287,9 +319,12 @@
   /** Mở màn Nghe âm thanh. Bài chưa tải (3 bài có sẵn, bài mới) tự giao máy tính tải lần đầu. */
   window.openNghe = function () {
     openSheet(html()); wire(); au.ontimeupdate();
-    var todo = S.tracks.filter(function (t) { return t.st === "moi"; });
-    if (todo.length && connected()) { toast("Đang nhờ máy tính tải " + todo.length + " bài…"); todo.forEach(enqueue); }
-    poll(true);
+    sync().then(function () {                          // lấy danh sách chung trước, rồi mới nhờ máy tính tải bài còn thiếu
+      render();
+      var todo = S.tracks.filter(function (t) { return t.st === "moi"; });
+      if (todo.length && connected()) { toast("Đang nhờ máy tính tải " + todo.length + " bài…"); todo.forEach(enqueue); }
+      poll(true);
+    });
   };
   poll(false);
 })();

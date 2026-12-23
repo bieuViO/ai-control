@@ -332,12 +332,13 @@ function abhOpenLead(row) {
 /* ---------- số vàng trên nút = khách NÓNG chưa gọi ---------- */
 function abhPaintBadge() {
   var nd = el("nd_ai_ban_hang"); if (!nd) return;
-  var b = nd.querySelector(".abh-badge"), n = ABH.hot > 0 ? ABH.hot : 0;
+  var don = typeof DA !== "undefined" && DA.moi || 0;   // đơn áo mới (donao.js)
+  var b = nd.querySelector(".abh-badge"), n = (ABH.hot > 0 ? ABH.hot : 0) + don;
   nd.classList.toggle("abh-hot", n > 0);
   if (!n) { if (b) b.remove(); return; }
   if (!b) { b = document.createElement("span"); b.className = "abh-badge"; b.setAttribute("aria-hidden", "true"); nd.appendChild(b); }
   b.textContent = n > 99 ? "99+" : n;
-  nd.setAttribute("aria-label", "AI Bán Hàng – " + n + " khách nóng chưa gọi");
+  nd.setAttribute("aria-label", "AI Bán Hàng – " + n + " khách nóng và đơn áo mới");
 }
 function abhBadgeRefresh() {
   if (!connected() || document.hidden) return;

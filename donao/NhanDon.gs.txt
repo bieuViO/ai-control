@@ -1,0 +1,128 @@
+/**
+ * NHẬN ĐƠN ÁO GIA ĐÌNH - VB
+ * Trang đặt áo gửi đơn tới đây -> cấp mã đơn (VB2412-01) -> lưu ảnh vào Drive -> ghi tab DonHang -> gửi email báo anh Biểu.
+ * Chỉ NHẬN đơn, không trả dữ liệu khách ra ngoài.
+ *
+ * Cài đặt 1 lần: chọn hàm CAI_DAT rồi bấm Chạy để cấp quyền. Sau đó:
+ * Triển khai -> Tùy chọn triển khai mới -> Ứng dụng web -> Thực thi bằng: Tôi | Ai có quyền truy cập: Bất kỳ ai.
+ */
+var SHEET_ID = '1Tp4_mP3j4lIONRc8BbwCGkSpf8963YvO0yhwgwIWY8k';
+var TAB = 'DonHang';
+var TZ = 'Asia/Ho_Chi_Minh';
+var THU_MUC_ANH = 'Ảnh đơn áo gia đình - VB';
+var TRAN_MOI_NGAY = 150;      // chống spam: tối đa số đơn mỗi ngày
+var TRAN_MOI_SDT = 5;         // tối đa số đơn mỗi SĐT trong 1 giờ
+
+function doGet() { return json_({ ok: true, name: 'nhan-don-ao-vb' }); }
+
+function doPost(e) {
+  try {
+    var raw = (e && e.postData && e.postData.contents) || '';
+    if (raw.length > 6000000) return json_({ ok: false, error: 'qua_lon' });
+    var d = kiemTra_(JSON.parse(raw || '{}'));
+    if (d.loi) return json_({ ok: false, error: d.loi });
+    var cache = CacheService.getScriptCache();
+    var cu = cache.get('req_' + d.reqId);
+    if (cu) return json_({ ok: true, code: cu, lap: true });          // khách bấm 2 lần hoặc mạng gửi lại
+    var kp = 'sdt_' + d.sdt, n = Number(cache.get(kp) || 0) + 1;
+    if (n > TRAN_MOI_SDT) return json_({ ok: false, error: 'nhieu_don' });
+
+    var lock = LockService.getScriptLock(), ma, dong, sh;
+    lock.waitLock(20000);
+    try {
+      cu = cache.get('req_' + d.reqId);
+      if (cu) return json_({ ok: true, code: cu, lap: true });
+      sh = SpreadsheetApp.openById(SHEET_ID).getSheetByName(TAB);
+      ma = capMa_();
+      if (!ma) return json_({ ok: false, error: 'nhieu_don' });
+      dong = dongTrong_(sh);
+      sh.getRange(dong, 1, 1, 21).setValues([[
+        ma, Utilities.formatDate(new Date(), TZ, 'dd/MM/yyyy HH:mm'), sach_(d.ten), "'" + d.sdt, sach_(d.diaChi), sach_(d.mau), sach_(d.vai),
+        d.soBo, sach_(d.danhSach), d.tong, 0, '', '', '', 0, '', '', 'Mới', '', sach_(d.ghiChu), sach_(d.noiDung)
+      ]]);
+      sh.getRange(dong, 12).setFormula('=J' + dong + '-K' + dong);
+      sh.getRange(dong, 22).setFormula('=(J' + dong + '-N' + dong + ')*(N' + dong + '>0)');
+      SpreadsheetApp.flush();
+      cache.put('req_' + d.reqId, ma, 21600);
+      cache.put(kp, String(n), 3600);
+    } finally { lock.releaseLock(); }
+
+    // Ảnh và email lỗi thì đơn vẫn đã được ghi
+    var link = '';
+    try { link = luuAnh_(ma, d.anh); if (link) sh.getRange(timDong_(sh, ma) || dong, 19).setValue(link); } catch (x) { console.warn('Ảnh: ' + x); }
+    try { baoEmail_(ma, d, link); } catch (x) { console.warn('Email: ' + x); }
+    return json_({ ok: true, code: ma });
+  } catch (err) {
+    console.error(err && err.stack || err);
+    return json_({ ok: false, error: 'server' });
+  }
+}
+
+/** Kiểm tra + cắt gọn dữ liệu khách gửi. */
+function kiemTra_(p) {
+  var c = p.customer || {}, s = function (v, n) { return String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, n); };
+  var sdt = s(c.phone, 20).replace(/\D/g, ''), rows = (Array.isArray(p.rows) ? p.rows : []).slice(0, 60);
+  var d = { reqId: s(p.reqId, 64).replace(/[^A-Za-z0-9_-]/g, ''), ten: s(c.name, 80), sdt: sdt, diaChi: s(c.address, 250), ghiChu: s(c.note, 300) };
+  if (s(p.website, 50)) return { loi: 'tu_choi' };                   // ô bẫy robot
+  if (d.reqId.length < 8) return { loi: 'thieu_ma' };
+  if (!d.ten) return { loi: 'thieu_ten' };
+  if (!/^0\d{9}$/.test(sdt)) return { loi: 'sai_sdt' };
+  if (d.diaChi.length < 5) return { loi: 'thieu_dia_chi' };
+  if (!rows.length) return { loi: 'thieu_size' };
+  d.soBo = 0;
+  d.danhSach = rows.map(function (r) {
+    var q = Math.max(1, Math.min(99, parseInt(r.qty, 10) || 1)); d.soBo += q;
+    return [s(r.note, 30), r.no ? 'số ' + s(r.no, 3) : '', 'size ' + s(r.size, 20), q > 1 ? 'x' + q : ''].filter(String).join(', ');
+  }).join('\n');
+  d.mau = s(p.shirtType, 120); d.vai = s(p.fabric, 40);
+  d.tong = Math.max(0, Math.min(200000000, Math.round(Number(p.total) || 0)));
+  d.noiDung = s(p.spec, 6000);
+  var im = p.images || {}; d.anh = [im.front, im.back].filter(function (u) { return /^data:image\/(png|jpeg);base64,/.test(u || ''); });
+  return d;
+}
+
+/** Chặn công thức lạ trong ô (=, +, -, @). */
+function sach_(v) { v = String(v == null ? '' : v); return /^[=+\-@]/.test(v) ? "'" + v : v; }
+
+function capMa_() {
+  var pr = PropertiesService.getScriptProperties(), ngay = Utilities.formatDate(new Date(), TZ, 'ddMM'), nam = Utilities.formatDate(new Date(), TZ, 'yyyyMMdd');
+  var luu = String(pr.getProperty('DEM') || '').split('|'), so = luu[0] === nam ? Number(luu[1]) + 1 : 1;
+  if (so > TRAN_MOI_NGAY) return '';
+  pr.setProperty('DEM', nam + '|' + so);
+  return 'VB' + ngay + '-' + (so < 10 ? '0' : '') + so;
+}
+function dongTrong_(sh) {
+  var a = sh.getRange(1, 1, sh.getMaxRows(), 1).getValues(), i = a.length;
+  while (i > 0 && String(a[i - 1][0]) === '') i--;
+  if (i + 1 > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), 200);
+  return Math.max(2, i + 1);
+}
+function timDong_(sh, ma) {
+  var a = sh.getRange(1, 1, sh.getMaxRows(), 1).getValues();
+  for (var i = a.length - 1; i > 0; i--) if (a[i][0] === ma) return i + 1;
+  return 0;
+}
+function luuAnh_(ma, ds) {
+  if (!ds || !ds.length) return '';
+  var it = DriveApp.getFoldersByName(THU_MUC_ANH), tm = it.hasNext() ? it.next() : DriveApp.createFolder(THU_MUC_ANH), dau = '';
+  ds.forEach(function (u, i) {
+    var png = u.indexOf('data:image/png') === 0, b = Utilities.base64Decode(u.slice(u.indexOf(',') + 1));
+    var f = tm.createFile(Utilities.newBlob(b, png ? 'image/png' : 'image/jpeg', ma + (ds.length > 1 ? (i ? '_sau' : '_truoc') : '') + (png ? '.png' : '.jpg')));
+    if (!i) dau = f.getUrl();
+  });
+  return dau;
+}
+function baoEmail_(ma, d, link) {
+  var tien = String(d.tong).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ';
+  MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'Đơn áo mới ' + ma + ' - ' + tien,
+    'Khách: ' + d.ten + '\nSĐT/Zalo: ' + d.sdt + '\nĐịa chỉ: ' + d.diaChi + '\nMẫu: ' + d.mau + '\nVải: ' + d.vai + '\nSố bộ: ' + d.soBo + '\n' + d.danhSach +
+    '\nTổng: ' + tien + (d.ghiChu ? '\nGhi chú: ' + d.ghiChu : '') + (link ? '\nẢnh: ' + link : '') + '\n\nMở AI Control > AI Bán Hàng > Đơn áo để xử lý.');
+}
+function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+/** Chạy 1 lần để cấp quyền và kiểm tra kết nối. */
+function CAI_DAT() {
+  var sh = SpreadsheetApp.openById(SHEET_ID).getSheetByName(TAB);
+  var it = DriveApp.getFoldersByName(THU_MUC_ANH); if (!it.hasNext()) DriveApp.createFolder(THU_MUC_ANH);
+  console.log('Kết nối tốt: ' + sh.getName() + '. Email báo đơn: ' + Session.getEffectiveUser().getEmail() + '. Còn gửi được ' + MailApp.getRemainingDailyQuota() + ' email hôm nay.');
+}

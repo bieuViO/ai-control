@@ -377,6 +377,13 @@ var TOOLS = [
   {id:"tai_video", parent:"my_tool", short:"Tải video", name:"Tải video bằng IDM", sub:"Dán link, máy tính tải video về thư mục Video", icon:"download", ready:true, risk:"R1",
    desc:"Máy tính lấy link tải trực tiếp (yt-dlp) rồi giao cho IDM tải vào thư mục D:\\1.ClauDE\\Video, tên file dạng fb_<mã video>. Video đã tải rồi sẽ được bỏ qua. Máy tính phải đang bật, chạy chương trình nền và đã cài IDM. Chỉ tải video công khai để học tập, phân tích; không đăng lại video của người khác.",
    fields:[ {k:"links", label:"Link video (mỗi dòng 1 link)", type:"textarea", req:true, ph:"https://www.facebook.com/…/videos/123456789\nhttps://fb.watch/abcdEFG/", sub:"Dán link video Facebook (hoặc YouTube, TikTok). Tối đa 30 link mỗi lần."} ]},
+  /* (24/12/2026) Cẩm nang MC: lối tắt mở nhanh bộ cẩm nang MC & chuyện hài (trang tổng, app Gemini, tài liệu Claude). Thêm lối tắt: copy 1 dòng, đổi tên và link. */
+  {id:"cam_nang_mc", parent:"my_tool", short:"Cẩm nang MC", name:"Cẩm nang MC hài hước", sub:"Lời dẫn, chuyện hài, mẹo dẫn chương trình", icon:"mic", ready:true, risk:"R0",
+   links:[
+    {t:"Trang tổng Cẩm nang MC", sub:"Mở nhanh cả 2 bản + 3 nguyên tắc vàng, 5 phong cách dẫn", icon:"mic", u:"https://claude.ai/artifact/F4pyBHsEfTWvemD5gScLHD"},
+    {t:"Ứng dụng tra cứu (Gemini)", sub:"80 mục, tìm nhanh, lọc bối cảnh, bốc ngẫu nhiên", icon:"globe", u:"https://gemini.google.com/share/930453eb09200c7b8f7f20e676b8de57?skid=447e53a5-3597-4d00-ac2d-2ec2d07040a9"},
+    {t:"Tài liệu cẩm nang (Claude)", sub:"12 tình huống, kịch bản kể chuyện, có mục lục", icon:"file", u:"https://claude.ai/artifact/BiC796uqE6hXBV4w42EgkK"}
+   ]},
   {id:"hop_dong_thang", parent:"hop_dong_web", short:"HĐ hàng tháng", name:"Hợp đồng hàng tháng", sub:"Tải PDF → đóng dấu → sắp xếp vào folder khách", icon:"contract", ready:true, risk:"R2",
    desc:"Làm trọn quy trình trong D:\\1 KHÁCH HÀNG\\1. Hợp Đồng Claude. Bước 1: máy mở hopdong.vnpt.vn, anh bấm tải PDF bằng extension (hợp đồng doanh nghiệp, hai bên đã ký) vào Chưa Đóng dấu\\T.. rồi xác nhận. Bước 2: đóng dấu (chữ ký + mộc), chuyển bản _da ky sang Đã đóng dấu\\T... Bước 3: copy vào folder từng khách. Mỗi bước chạy thử trước, anh xác nhận mới làm thật. Khách chưa có trong danh sách thì dừng, không tự tạo folder.",
    fields:[
@@ -391,7 +398,7 @@ var TOOLS = [
   {id:"hd_word", parent:"hop_dong_web", short:"HĐ Word", name:"Hợp đồng Word thủ công", sub:"MetroNet, HBS, vnEdu, Pharmacy", icon:"word", ready:false},
   /* My Google: lối tắt mở nhanh các dịch vụ Google. ring:"out" = nằm vòng ngoài cùng; ready:true = có đường nối vào tâm AI Control. Thêm lối tắt mới ở mảng links. */
   /* My Tool: sẽ liên kết sau (đổi ready:true khi nối). Vòng ngoài hiện 9 nút, không vẽ đường nối, chấm xanh = đã kết nối. */
-  {id:"my_tool", group:true, short:"My Tool", name:"My Tool", sub:"Hồ sơ chứng thực, Chép lời video, Nghe âm thanh, Tải video, PDF hóa đơn, CA Plugin", icon:"chip", ready:true},
+  {id:"my_tool", group:true, short:"My Tool", name:"My Tool", sub:"Hồ sơ chứng thực, Chép lời video, Nghe âm thanh, Tải video, Cẩm nang MC, PDF hóa đơn, CA Plugin", icon:"chip", ready:true},
   {id:"my_google", short:"My Google", name:"My Google", sub:"Mở nhanh Drive, Gmail, Lịch, Sheet, Docs, Meet", icon:"globe", ready:true, ring:"out", risk:"R0",
    links:[
     {t:"Bảng khách hàng", sub:"Xem, thêm, sửa Sheet KHÁCH HÀNG 2026, 2025 ngay trong app", icon:"users", act:"khach"},   /* mở sheets.js, không rời app */

@@ -68,7 +68,7 @@ function daLoad() {
   return Promise.all([daRead(DA.TAB, 300, "desc"), daRead("Xuong", 50).catch(function () { return []; })]).then(function (a) {
     DA.ds = a[0].filter(function (r) { return /^VB/i.test(String((r.cells || [])[0] || "")); }).map(daOf).sort(function (x, y) { return y.row - x.row; });
     DA.xuong = a[1].filter(function (r) { return String((r.cells || [])[0] || "").trim() && abhNorm(r.cells[0]) !== "ten xuong"; }).map(function (r) {
-      var c = r.cells; return { ten: String(c[0]).trim(), zalo: abhPhone(c[1]), meau: abhNum(c[2]), airflow: abhNum(c[3]), inan: abhNum(c[4]), nhan: !/^(khong|het|tam)/.test(abhNorm(c[7])) };
+      var c = r.cells; return { ten: String(c[0]).trim(), zalo: abhPhone(c[1]), meau: abhNum(c[2]), airflow: abhNum(c[3]), inan: abhNum(c[4]), coIn: String(c[4] == null ? "" : c[4]).trim() !== "", nhan: !/^(khong|het|tam)/.test(abhNorm(c[7])) };
     });
     daDem(); return DA.ds;
   });
@@ -133,9 +133,15 @@ function daVeDs() {
 }
 
 /* ---------- soạn tin ---------- */
+/* Bảng size của shop, trùng SIZE_INFO trong ao/index.html: sửa thì sửa cả 2 nơi */
+var DA_SIZE = { "Bé 3-5 tuổi": "12-18kg, 95-110cm", "Bé 6-8 tuổi": "18-25kg, 110-128cm", "Bé 9-11 tuổi": "25-35kg, 128-145cm", "Bé 12-14 tuổi": "35-45kg, 145-158cm", "S": "45-52kg, 150-158cm", "M": "52-60kg, 158-165cm", "L": "60-68kg, 165-172cm", "XL": "68-76kg, 170-176cm", "2XL": "76-84kg, 174-180cm", "3XL": "84-92kg, 176-185cm" };
+function daSizeDon(d) {
+  var co = []; (d.ds + "\n" + d.nd).split("\n").forEach(function (x) { var m = x.match(/size\s+(Bé \d+-\d+ tuổi|3XL|2XL|XL|L|M|S)(?=\s*(,|x\d|$))/); if (m && co.indexOf(m[1]) < 0) co.push(m[1]); });
+  return co.length ? "\n\nMay theo bảng size của shop:\n" + Object.keys(DA_SIZE).filter(function (k) { return co.indexOf(k) >= 0; }).map(function (k) { return "- " + k + ": " + DA_SIZE[k]; }).join("\n") : "";
+}
 function daTinXuong(d, coDiaChi) {
   var spec = d.nd.split("\n").filter(function (x) { return !/^(Người nhận|Địa chỉ|Ghi chú:|Mã đơn|Tổng )/.test(x.trim()); }).join("\n").replace(/\n{3,}/g, "\n\n").trim();
-  return "ĐƠN MAY " + d.ma + "\n" + (spec || ("Mẫu: " + d.mau + "\nLoại vải: " + d.vai + "\n" + d.ds)) + "\nTổng: " + d.bo + " bộ" +
+  return "ĐƠN MAY " + d.ma + "\n" + (spec || ("Mẫu: " + d.mau + "\nLoại vải: " + d.vai + "\n" + d.ds)) + "\nTổng: " + d.bo + " bộ" + daSizeDon(d) +
     (coDiaChi ? "\n\nGiao cho: " + d.ten + " - " + d.sdt + "\nĐịa chỉ: " + d.dc + "\nNgười gửi ghi: VB, 0918 203 603" : "") + "\n\nXưởng báo giúp: nhận được không, ngày xong, tổng tiền.";
 }
 function daTinKhach(d) {
@@ -178,7 +184,7 @@ function daMo(row) {
   nhom("daX", "data-x", function (t) {
     xu = t; var x = DA.xuong.filter(function (y) { return y.ten === t; })[0]; if (!x) return;
     var gia = /airflow/.test(abhNorm(d.vai)) ? x.airflow : (/me au/.test(abhNorm(d.vai)) ? x.meau : 0);
-    if (gia && (!v("daVon") || xu !== d.xuong)) { el("daVon").value = (gia + x.inan) * (abhNum(d.bo) || 0); tinh(); toast("Đã điền giá vốn theo bảng giá " + t + (x.inan ? "" : ", chưa gồm phí in")); }
+    if (gia && (!v("daVon") || xu !== d.xuong)) { el("daVon").value = (gia + x.inan) * (abhNum(d.bo) || 0); tinh(); toast("Đã điền giá vốn theo bảng giá " + t + (x.coIn ? "" : ", chưa gồm phí in")); }
     if (/KH\d{4}/.test(d.mau) && abhNorm(t) !== "makan") toast("Mẫu mã KH là của Makan, anh hỏi Makan trước khi đưa xưởng khác");
   });
   nhom("daT", "data-s", function (s) { tt = s; });

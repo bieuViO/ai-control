@@ -646,7 +646,7 @@ function sizeTable(){
 }
 /* Nơi nhận đơn: Apps Script "Nhận đơn áo - VB", ghi vào Google Sheet "Đơn áo gia đình - VB".
    Chỉ chạy khi trang nằm trên GitHub Pages; bản trên Claude không gửi ra ngoài được nên dùng cách dán vào Zalo. */
-var NHAN_DON='__NHAN_DON__';
+var NHAN_DON='https://script.google.com/macros/s/AKfycbzl0yRDAPSaf-qzGMD9KDXcNf2w0bfx9MumWpz43QT8LHA-HALZHqjOHmESayNp3sKe/exec';
 var WEBHOOK_URL=/(^|\.)github\.io$/.test(location.hostname)&&NHAN_DON.indexOf('https://')===0?NHAN_DON:'';
 var COC=.7; /* tỷ lệ đặt cọc */
 function tienCoc(t){return Math.ceil(t*COC/1000)*1000;}

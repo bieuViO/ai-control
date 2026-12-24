@@ -1097,7 +1097,7 @@ function ctlThem(){
 var PATN={};PATS.forEach(function(p){PATN[p[0]]=p[1];});
 function specText(){
   var T=TYPES[state.type],L=[];
-  if(MK()){var m=MK(),cu0=state.cust;L.push('ĐƠN ĐẶT MẪU CÓ SẴN');L.push('Mẫu: '+m.name+' | Mã xưởng: '+(m.fc||m.code)+' (bộ áo + quần)');L.push('Loại vải: '+mkVai().n+' ('+mkVai().t.toLowerCase()+')');L.push('Màu: '+(state.mkHue||!mkEdDesc().length?mkToneDesc():'theo mẫu gốc, có sửa')+' (gửi kèm ảnh xem trước)');mkEdDesc().forEach(function(q){L.push(q);});if(m.l)L.push('Logo: VB lục giác xanh bạc (file logo của shop) ở góc dưới gần gấu áo và ống quần như ảnh, thay logo W');L.push('');L.push('Danh sách ('+totalQty()+' bộ):');state.rows.forEach(function(r,i){L.push('- Dòng '+(i+1)+': size '+r.size+', số lượng '+r.qty+', tên in: '+((r.note||'').trim()?r.note.trim().toUpperCase():'không in')+', số in: '+(r.no||'không in'));});L.push(totalText());L.push('');L.push('Người nhận: '+(cu0.name||'[điền]')+' | SĐT: '+(cu0.phone||'[điền]'));L.push('Địa chỉ: '+(fullAddr()||'[điền]'));if(cu0.note)L.push('Ghi chú: '+cu0.note);L.push('Mã đơn: '+orderCode());return L.join('\n');}
+  if(MK()){var m=MK(),cu0=state.cust;L.push('ĐƠN ĐẶT MẪU CÓ SẴN');L.push('Mẫu: '+m.name+' | Mã xưởng: '+(m.fc||m.code)+' (bộ áo + quần)');L.push('Loại vải: '+mkVai().n+' ('+mkVai().t.toLowerCase()+')');L.push('Màu: '+(state.mkHue||!mkEdDesc().length?mkToneDesc():'theo mẫu gốc, có sửa')+' (gửi kèm ảnh xem trước)');mkEdDesc().forEach(function(q){L.push(q);});if(m.l)L.push('Logo: VB lục giác xanh bạc (file logo của shop) ở góc dưới gần gấu áo và ống quần như ảnh, thay logo W');L.push('');L.push('Danh sách ('+totalQty()+' bộ):');state.rows.forEach(function(r,i){L.push('- Dòng '+(i+1)+': size '+r.size+', số lượng '+r.qty+', tên in: '+((r.note||'').trim()?r.note.trim().toUpperCase():'không in')+', số in: '+(r.no||'không in'));});L.push(totalText());L.push('');L.push('Người nhận: '+(cu0.name||'[điền]')+' | SĐT: '+(cu0.phone||'[điền]'));L.push('Địa chỉ: '+(fullAddr()||'[điền]'));if(cu0.note)L.push('Ghi chú: '+cu0.note);if(!WEBHOOK_URL||state.sent||state.zfb)L.push('Mã đơn: '+(state.sent||orderCode()));return L.join('\n');}
   L.push('ĐƠN THIẾT KẾ ÁO TỰ CHỌN');
   L.push('Kiểu áo: '+T.name);L.push('Loại vải: '+FABRICS[state.fabric].n+' ('+FABRICS[state.fabric].d+')');
   L.push('');L.push('Các mảnh:');
@@ -1117,7 +1117,7 @@ function specText(){
   state.rows.forEach(function(r,i){L.push('- Dòng '+(i+1)+': size '+r.size+', số lượng '+r.qty+(r.note?', ghi chú: '+r.note:''));});
   L.push(totalText());
   L.push('');L.push('Người nhận: '+(cu.name||'[điền]')+' | SĐT: '+(cu.phone||'[điền]'));L.push('Địa chỉ: '+(fullAddr()||cu.addr||'[điền]'));if(cu.note)L.push('Ghi chú: '+cu.note);
-  if(!WEBHOOK_URL||state.sent)L.push('Mã đơn: '+(state.sent||orderCode()));
+  if(!WEBHOOK_URL||state.sent||state.zfb)L.push('Mã đơn: '+(state.sent||orderCode()));
   return L.join('\n');
 }
 function payText(){var q=totalQty();if(MK())return (mkTotal()?'Tiền áo: '+money(mkTotal())+', chưa gồm phí ship.'+cocText(mkTotal())+' ':'')+'Bên mình xác nhận đơn và phí ship qua Zalo trước. Sau khi bạn đồng ý, quét mã QR để chuyển khoản ('+PAY.bank+'), chủ tài khoản '+PAY.owner+'. Nội dung chuyển khoản: '+maCK()+'.';return 'Quét mã QR để chuyển khoản ('+PAY.bank+'), chủ tài khoản '+PAY.owner+(PAY.acc?', STK '+PAY.acc:'')+'. Nội dung chuyển khoản: '+maCK()+'. Số tiền: '+money(unitPrice()*q)+'.'+cocText(unitPrice()*q);}
@@ -1168,7 +1168,7 @@ function sendOrder(){
   if(!cu.prov)err.push('tỉnh/thành phố');if(!cu.ward)err.push('phường/xã');if(cu.street.trim().length<3)err.push('số nhà, tên đường');
   if(q<minQ())err.push('tổng số lượng tối thiểu '+minQ()+(MK()?' bộ':' áo'));
   if(err.length){msg.textContent='Bạn cần nhập: '+err.join(', ')+'.';return;}
-  state.sent=null;msg.textContent='Đang chuẩn bị ảnh thiết kế...';
+  state.sent=null;state.zfb=false;msg.textContent='Đang chuẩn bị ảnh thiết kế...';
   var sendImgs=function(imgs){
     var payload={orderCode:orderCode(),createdAt:new Date().toISOString(),customer:{name:cu.name.trim(),phone:ph,address:fullAddr(),province:cu.prov,ward:cu.ward,street:cu.street.trim(),note:cu.note.trim()},shirtType:(MK()?(MK().fc||MK().code)+' - '+MK().name:TYPES[state.type].name),rows:state.rows,totalQty:q,fabric:(MK()?mkVai().n:FABRICS[state.fabric].n),unitPrice:(MK()?null:unitPrice()),total:(MK()?mkTotal():unitPrice()*q),design:(MK()?{mode:'makan',code:MK().code,name:MK().name,hue:state.mkHue||0,tone:mkToneName(),backName:state.mkName,backNo:state.mkNo}:{type:state.type,panels:state.panels,items:state.items}),spec:specText(),payment:payText(),images:imgs};
     if(!WEBHOOK_URL){zaloOrder(msg,imgs&&imgs.front);return;}
@@ -1188,7 +1188,7 @@ function sendOrder(){
       msg.innerHTML='<span class="okbox"><b>Đã nhận đơn của bạn</b><span class="ma">'+esc(j.code)+'</span>'+(payload.total?'Tiền áo '+money(payload.total)+', chưa gồm phí ship. ':'')+'Bên mình nhắn Zalo số '+esc(ph)+' để gửi mẫu cho bạn duyệt và báo phí ship. Khi chuyển khoản, bạn ghi nội dung là mã đơn.<span class="row" style="margin-top:8px"><a class="btn gold" href="https://zalo.me/0918203603" target="_blank" rel="noopener">Nhắn Zalo 0918 203 603</a></span></span>';
       if(bt){bt.disabled=false;bt.textContent='Gửi thêm đơn khác';}
       msg.scrollIntoView({behavior:'smooth',block:'nearest'});
-    }).catch(function(){clearTimeout(tm);if(bt){bt.disabled=false;bt.textContent='Gửi lại đơn';}zaloOrder(msg,imgs&&imgs.front);});
+    }).catch(function(){clearTimeout(tm);if(bt){bt.disabled=false;bt.textContent='Gửi lại đơn';}state.zfb=true;zaloOrder(msg,imgs&&imgs.front);});
   };
   if(MK()){mkClean();var cv=$('#mkview'),u=null;try{u=cv?cv.toDataURL('image/jpeg',0.86):null;}catch(e){}sendImgs({front:u,back:null});return;}
   makeImages(sendImgs);

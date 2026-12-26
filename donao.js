@@ -225,7 +225,7 @@ function daTinXuong(d) {   // không kèm tên, SĐT, địa chỉ khách
   if (d.ds) { spec = spec.split("\n").filter(function (x) { return !/^- Dòng \d+:/.test(x); }).join("\n").replace(/^(Danh sách[^\n]*)$/m, function (x) { xong = true; return x + "\n" + daDsMay(d); }); if (spec && !xong) spec += "\n\n" + daDsMay(d); }
   return "ĐƠN MAY " + d.ma + "\n" + (spec || ("Mẫu: " + d.mau + "\nLoại vải: " + d.vai + "\n" + d.ds)) + "\nTổng: " + d.bo + " bộ" + daSizeDon(d) + "\n\nMAY XONG GỬI THẲNG CHO KHÁCH\n" + daGiaoTxt(d) + "\n\nXưởng báo giúp: nhận được không, ngày xong. Gửi hàng rồi thì báo shop mã vận đơn.";
 }
-function daDsMay(d) { return d.ds.split("\n").map(function (x) { var i = x.search(/(^|, )(số \d|size )/); return "- " + (i > 0 ? "in tên " + x.slice(0, i).toUpperCase() + x.slice(i) : x); }).join("\n"); }
+function daDsMay(d) { return d.ds.split("\n").map(function (x) { var i = x.search(/(^|, )(số \d|size )/); return "- " + (i > 0 ? "in tên " + (/viết hoa chữ đầu/.test(d.nd) ? x.slice(0, i).replace(/(^|\s)(\S)/g, function (a, b, c) { return b + c.toUpperCase(); }) : x.slice(0, i).toUpperCase()) + x.slice(i) : x); }).join("\n"); }
 function daGiaoTxt(d) {
   var con = Math.max(0, d.con);
   return "Người nhận: " + d.ten + " - " + d.sdt + "\nĐịa chỉ: " + d.dc + "\nNgười gửi trên vận đơn ghi: VB, 0918 203 603 (không ghi tên xưởng, không bỏ phiếu giá vào gói)" +

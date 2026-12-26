@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tự thiết kế áo gia đình</title>
-<meta name="description" content="Chọn mẫu, đổi màu, in tên và số cho cả nhà. May xong trong 5 ngày, giao tận nhà.">
+<meta name="description" content="Áo thể thao, áo thun cotton cho cả nhà. Chọn mẫu, đổi màu, in tên. May xong trong 5 ngày, giao tận nhà.">
 <meta property="og:title" content="Tự thiết kế áo gia đình">
-<meta property="og:description" content="Chọn mẫu, đổi màu, in tên và số cho cả nhà. May xong trong 5 ngày, giao tận nhà.">
+<meta property="og:description" content="Áo thể thao, áo thun cotton cho cả nhà. Chọn mẫu, đổi màu, in tên. May xong trong 5 ngày, giao tận nhà.">
 <meta property="og:image" content="https://bieuvio.github.io/ai-control/ao/makan/KH2282.jpg">
 <meta property="og:url" content="https://bieuvio.github.io/ai-control/ao/">
 <meta name="claude:search" content="Công cụ tự thiết kế áo bằng các mảnh ghép. Chọn kiểu áo, đổi màu và họa tiết từng mảnh, thêm chữ và hình dán, xem mặt trước, mặt sau và xoay 3D, rồi sao chép thông số để đặt may. Màu đỏ, vàng, nâu theo phong cách áo gia đình dịp Tết. Còn gọi là custom shirt designer, áo thiết kế riêng.">
@@ -297,7 +297,13 @@ h3.editing span{color:#C9D6EA;font-weight:600}
 .tetbar{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;padding:9px 16px;background:#F6E7BD;color:#14254d;font-size:14px;text-align:center}.tetbar b{font-weight:800}.tetbar span{color:#7A1420;font-weight:600}
 .okbox{display:block;border:1.5px solid #1F8F5F;background:#F1FAF5;border-radius:12px;padding:14px;color:#12326B}.okbox>b{display:block;font-size:16px;color:#0E6B4C}.okbox .ma{display:block;font-size:28px;font-weight:800;letter-spacing:.02em;margin:4px 0 6px;color:#14254d;user-select:all}
 .mkfil{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.mkchip{font:inherit;font-size:13px;font-weight:700;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--navy);cursor:pointer;white-space:nowrap}.mkchip i{font-style:normal;font-weight:500;color:#5B6B86}.mkchip.on{background:var(--navy);color:#fff;border-color:var(--navy)}.mkchip.on i{color:#C9D6EA}
-#galFil{flex:0 0 auto;flex-wrap:nowrap;overflow-x:auto;margin:8px 0 0;padding-bottom:4px}#galFil .mkchip{flex:0 0 auto;min-height:32px;font-size:12px;padding:0 10px}
+.mkfil[hidden]{display:none!important}.mkchip u{display:none}
+#galFil{flex:0 0 auto;flex-wrap:wrap;gap:4px;margin:10px 0 2px;align-items:center}#galFil .mkchip{min-height:28px;font-size:12px;padding:0 9px}#galFil .mkchip:not(:first-child){width:28px;height:28px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fff;border:0}#galFil .mkchip:not(:first-child) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#galFil .mkchip:not(:first-child) u{display:block;width:22px;height:22px;border-radius:50%;box-shadow:0 0 0 1px #A9B8D0}#galFil .mkchip.on:not(:first-child){box-shadow:0 0 0 2px var(--navy)}.m-do{background:#D01C24}.m-xd{background:#1C55C8}.m-xl{background:#1F8F3F}.m-tr{background:linear-gradient(135deg,#fff 50%,#F2E3C2 50%)}.m-de{background:#17181A}.m-ho{background:linear-gradient(135deg,#E8559A 50%,#6C37B8 50%)}.m-va{background:#FFD200}
+.loai{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px;max-width:560px}.loai button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:62px;padding:8px 10px;border:2px solid var(--line);border-radius:16px;background:#fff;color:var(--navy);font:inherit;font-size:17px;font-weight:800;text-align:left;line-height:1.2;cursor:pointer}.loai i{font-style:normal;font-size:24px;line-height:1}.loai small{display:block;margin-top:2px;font-size:13px;font-weight:600;color:#4A5A75}.loai .on{background:var(--navy);border-color:var(--navy);color:#fff}.loai .on small{color:#E6CB86}
+.galcol .loai{flex:none;gap:6px;margin:10px 0 0}.galcol .loai button{min-height:54px;padding:6px 4px;border-radius:12px;font-size:13.5px;text-align:center}.galcol .loai i{display:none}.galcol .loai small{font-size:12px}@media (max-width:480px){.loai{gap:8px}.loai button{font-size:15px;gap:7px;padding:8px 6px}.loai i{font-size:20px}}
+.cot{grid-column:1/-1;display:grid;grid-template-columns:1.2fr 1fr;align-items:center;border:1px solid #E3D6BF;border-radius:18px;background:#FBF6EC;overflow:hidden}.cot img{width:100%;height:100%;object-fit:cover;display:block}.cot>div{padding:22px}.cot b{display:block;font-family:'Playfair Display',Georgia,serif;font-size:26px;color:var(--navy)}.cot p{margin:8px 0 0;font-size:16px;line-height:1.5;color:#33415C}.cot .cot-t{display:flex;flex-wrap:wrap;gap:6px}.cot-t span{padding:4px 11px;border-radius:999px;background:#EFE4CF;color:#5C4520;font-size:13.5px;font-weight:700}.cot .cot-s{font-weight:700;color:#7A4E00}.cot .btn{margin-top:14px;white-space:normal;text-align:center}
+.galcol .cot,.cot.doc{grid-template-columns:1fr;flex:none;margin-top:4px}.galcol .cot>div{padding:12px}.galcol .cot b{font-size:20px}.galcol .cot p{font-size:14px}.galcol .cot .btn{width:100%;padding:0 8px;font-size:14px}@media (max-width:700px){.cot{grid-template-columns:1fr}.cot>div{padding:16px}.cot .btn{width:100%}}
+.gal{scrollbar-width:thin;scrollbar-color:#B9C8E0 transparent}
 .mkmoreb{display:block;margin:16px auto 0;min-height:44px}.mkmoreb[hidden]{display:none}
 .mkc{background:#fff;border:1px solid #e5e5e5;border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
 .mkc img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;cursor:zoom-in;display:block}
@@ -538,7 +544,7 @@ body[data-bk] .stephead{display:none}
 <div class="tetbar" id="tetBar"><b>Nhận may quanh năm, may xong trong 5 ngày</b><span id="tetCon">Áo Tết: chốt đơn chậm nhất 27/1 (20 tháng Chạp)</span></div>
 
 <section class="gt" aria-label="Giới thiệu"><div class="gt-in">
-  <div class="gt-txt"><span class="eyebrow">Áo gia đình thiết kế riêng</span><h1>Mỗi nhà một mẫu áo, <em>không trùng ai</em></h1><p>Chọn mẫu, đổi màu, điền tên và size từng người<span class="dai">, đặt cọc là xong. Áo may trong 5 ngày, giao tận nhà</span>.</p>
+  <div class="gt-txt"><span class="eyebrow">Áo gia đình thiết kế riêng</span><h1>Mỗi nhà một mẫu áo, <em>không trùng ai</em></h1><p>Áo thể thao và áo thun cotton cho cả nhà. Chọn mẫu, đổi màu, điền tên, size<span class="dai">, đặt cọc là xong. Áo may trong 5 ngày, giao tận nhà</span>.</p>
     <div class="gt-n"><button type="button" class="btn gold" data-act="thietke">Thiết kế ngay</button><button type="button" class="lnk" data-act="tuve">Tự thiết kế từ áo trắng</button></div></div>
   <div class="fam" aria-label="Áo gia đình mẫu"><figure><img src="models/hero_nam.jpg" alt="Bố mặc áo mẫu thể thao trắng cam" width="300" height="482"><figcaption>Bố</figcaption></figure><figure><img src="models/hero_betrai.jpg" alt="Bé trai mặc áo mẫu thể thao trắng cam" width="300" height="482"><figcaption>Bé trai</figcaption></figure><figure><img src="models/hero_begai.jpg" alt="Bé gái mặc áo mẫu thể thao trắng cam" width="300" height="482"><figcaption>Bé gái</figcaption></figure><figure><img src="models/hero_nu.jpg" alt="Mẹ mặc áo mẫu thể thao trắng cam" width="300" height="482"><figcaption>Mẹ</figcaption></figure></div>
   <div class="gt-b"><div class="steps"><span><i>1</i>Thiết kế online trong 3 phút</span><span><i>2</i>Đặt hàng, theo dõi đơn ngay trên web</span><span><i>3</i>Xưởng may, giao tận nhà toàn quốc</span></div>
@@ -557,10 +563,11 @@ body[data-bk] .stephead{display:none}
     </div>
   </div>
 </div></section>
-<section class="mk" id="mau-co-san" aria-label="Mẫu bóng đá có sẵn">
+<section class="mk" id="mau-co-san" aria-label="Chọn loại áo và mẫu">
   <ol class="bkp" id="bkp0" aria-label="Các bước đặt áo"></ol>
-  <h2>Chọn một mẫu để sửa</h2>
-  <p>Mẫu nào cũng đổi được màu áo, màu quần, tên và số. Mỗi bộ gồm áo và quần, đặt từ 3 bộ.</p>
+  <h2>Chọn loại áo, rồi chọn mẫu</h2>
+  <p id="mkMoTa"></p>
+  <div id="mkLoai" class="loai" role="group" aria-label="Loại áo"></div>
   <div id="mkFil" class="mkfil" role="group" aria-label="Lọc mẫu theo màu"></div>
   <div class="mkg" id="mkGrid"></div>
   <button type="button" class="btn ghost mkmoreb" id="mkMore" data-act="mkmore" hidden>Xem thêm</button>
@@ -571,6 +578,7 @@ body[data-bk] .stephead{display:none}
   <aside class="galcol" aria-label="Mẫu gợi ý">
     <div class="galhead"><b id="galTitle">Mẫu gợi ý</b><span>Bấm một mẫu để sửa màu, tên, số</span></div>
     <details class="fromimg"><summary>📷 Tạo mẫu từ ảnh áo bạn thích</summary><p>Tải ảnh hoặc ảnh chụp màn hình một chiếc áo (chụp thẳng mặt trước). Trang tự lấy màu từng vùng để tạo mẫu, không lấy logo hay hình in.</p><label class="lbl" for="fiType">Kiểu áo gần giống nhất</label><select id="fiType" aria-label="Kiểu áo"></select><div class="row fibtns"><label class="btn gold fibtn">Chọn ảnh áo<input type="file" accept="image/png,image/jpeg,image/webp" data-in="fromimg" hidden></label><button type="button" class="btn ghost" data-act="pasteimg">📋 Dán ảnh đã chụp</button></div><p class="pastetip">Mẹo: chụp màn hình áo (Windows: <b>Win+Shift+S</b>) rồi bấm <b>Ctrl+V</b> ngay trên trang.</p><p class="fimsg" id="fiMsg" role="status"></p></details>
+    <div id="galLoai" class="loai" role="group" aria-label="Loại áo"></div>
     <div id="galFil" class="mkfil" role="group" aria-label="Lọc mẫu theo màu"></div>
     <div id="gal" class="gal"></div>
     <div id="galAdmin" hidden></div>
@@ -1842,7 +1850,13 @@ function mkHang(m){var i=MKGHIM.indexOf(m.code);if(i>=0)return i;i=MKDEP.indexOf
 function mkIdx(){var r=[];MAKAN.forEach(function(m,i){if(!mkF||m.g===mkF)r.push(i);});return r.sort(function(a,b){return mkHang(MAKAN[a])-mkHang(MAKAN[b])||a-b;});}
 function mkGhimTai(){if(!WEBHOOK_URL)return;fetch(WEBHOOK_URL+'?mau=1').then(function(r){return r.json();}).then(function(j){if(!j.ok||!Array.isArray(j.ghim))return;var g=j.ghim.filter(function(c){return /^KH\d{4}$/.test(c);}),t=JSON.stringify(g);if(t===JSON.stringify(MKGHIM))return;MKGHIM=g;try{localStorage.setItem('mau_ghim',t);}catch(e){}
   if(!mkF&&mkN<=12){renderGal();renderMkGrid();}},function(){});}
-function mkChips(){return MKG.map(function(g){var n=g[0]?MAKAN.filter(function(m){return m.g===g[0];}).length:MAKAN.length;return n?'<button type="button" class="mkchip'+(mkF===g[0]?' on':'')+'" aria-pressed="'+(mkF===g[0])+'" data-act="mkfil" data-v="'+g[0]+'">'+g[1]+' <i>'+n+'</i></button>':'';}).join('');}
+/* Hai dòng hàng: tt = áo thể thao (MAKAN), ct = áo thun cotton. Chưa có mẫu, giá cotton nên mục này chỉ giới thiệu, chưa nhận đơn trên web. */
+var LOAI='tt',LOAI_N={tt:['⚽','Áo thể thao'],ct:['👕','Áo thun cotton']};
+function loaiHtml(){return Object.keys(LOAI_N).map(function(k){return '<button type="button" data-act="loai" data-v="'+k+'" class="'+(LOAI===k?'on':'')+'" aria-pressed="'+(LOAI===k)+'"><i aria-hidden="true">'+LOAI_N[k][0]+'</i><span>'+LOAI_N[k][1]+'<small>'+(k==='tt'?MAKAN.length+' mẫu':'Sắp có mẫu')+'</small></span></button>';}).join('');}
+function cottonHtml(){return '<div class="cot"><img src="cotton.jpg" alt="Ba áo thun cotton trơn: xanh navy, kem và nâu" width="1200" height="750" loading="lazy" decoding="async"><div><b>Áo thun cotton</b><p>Vải cotton mềm, kiểu dáng gọn, sang. Mặc nhà hay đi chơi đều hợp.</p><p class="cot-t"><span>Mặc nhà</span><span>Đi chơi</span><span>Áo đôi, cả nhà</span></p><p class="cot-s">Shop đang chọn mẫu đẹp, sẽ lên trang sớm.</p><a class="btn gold" href="https://zalo.me/0918203603" target="_blank" rel="noopener">Hỏi mẫu cotton qua Zalo</a></div></div>';}
+function loaiVe(){['#mkLoai','#galLoai'].forEach(function(q){var e=$(q);if(e)e.innerHTML=loaiHtml();});var ct=LOAI==='ct';['#mkFil','#galFil'].forEach(function(q){var e=$(q);if(e)e.hidden=ct;});
+  var m=$('#mkMoTa');if(m)m.textContent=ct?'Áo thun cotton cho cả nhà, tự thiết kế theo ý thích.':'Mẫu nào cũng đổi được màu áo, màu quần, tên và số. Mỗi bộ gồm áo và quần, đặt từ 3 bộ.';}
+function mkChips(){return MKG.map(function(g){var n=g[0]?MAKAN.filter(function(m){return m.g===g[0];}).length:MAKAN.length;return n?'<button type="button" class="mkchip'+(mkF===g[0]?' on':'')+'" aria-pressed="'+(mkF===g[0])+'" data-act="mkfil" data-v="'+g[0]+'" title="'+g[1]+'"><u class="m-'+(g[0]||'all')+'"></u><span>'+g[1]+' <i>'+n+'</i></span></button>':'';}).join('');}
 function mkFilter(v){mkF=v;mkN=12;renderGal();renderMkGrid();var g=$('#gal');if(g){g.scrollTop=0;g.scrollLeft=0;}}
 function MK(){return state.mk!=null?MAKAN[state.mk]:null;}
 mkPriceFill();
@@ -1857,6 +1871,7 @@ function useMk(i){if(!MAKAN[i])return;state.mk=i;TPL_SEL=null;state.tab='dat';do
 function mkOff(){state.mk=null;document.body.classList.remove('mkmode');state.tab='kieu';renderAll();renderGal();renderMkGrid();}
 function renderMkGrid(){
   var el=$('#mkGrid');if(!el)return;
+  loaiVe();if(LOAI==='ct'){el.innerHTML=cottonHtml();var mc=$('#mkMore');if(mc)mc.hidden=true;return;}
   var L=mkIdx(),fc=$('#mkFil');if(fc)fc.innerHTML=mkChips();
   el.innerHTML=L.slice(0,mkN).map(function(i){var m=MAKAN[i];
     var on=state.mk===i;
@@ -1867,6 +1882,7 @@ function renderMkGrid(){
 function renderGal(){
   var g=$('#gal');if(!g)return;
   if(!SHOW_OLD_TPL){
+    loaiVe();if(LOAI==='ct'){g.innerHTML=cottonHtml();return;}
     var gf=$('#galFil');if(gf)gf.innerHTML=mkChips();
     g.innerHTML=mkIdx().map(function(i){var m=MAKAN[i],on=state.mk===i;return '<button type="button" class="gcard'+(on?' on':'')+'" data-act="mk" data-v="'+i+'">'+(on?'<span class="tag">Đang sửa</span>':'')+'<img class="mkth" src="makan/'+m.code+'.jpg" alt="Mẫu '+esc(m.name)+'" loading="lazy" decoding="async" width="800" height="800"><div><b>'+esc(m.name)+'</b><small>Bộ áo + quần · từ 3 bộ</small><span class="use">'+(on?'Đang sửa':'Sửa mẫu này')+'</span></div></button>';}).join('')
      +'<button type="button" class="gcard'+(state.mk==null?' on':'')+'" data-act="mkoff"><div><b>Thiết kế từ áo trắng</b><small>Không theo mẫu có sẵn: tự chọn kiểu áo, phối màu từ đầu</small><span class="use">Bắt đầu</span></div></button>';
@@ -1928,6 +1944,7 @@ document.addEventListener('click',function(e){
   if(a==='thietke'){var dt=document.body.classList.contains('vtool')?$('#tool'):$('.hero');dt.scrollIntoView({behavior:'smooth',block:'start'});return;}
   if(a==='thusua'){thuGiu();useMk(thuI());return;}
   if(a==='mk'){useMk(+v);return;}
+  if(a==='loai'){if(LOAI===v)return;LOAI=v;mkFilter('');var lf=document.querySelector((b.closest('#galLoai')?'#galLoai':'#mkLoai')+' [data-v='+v+']');if(lf)lf.focus({preventScroll:true});return;}
   if(a==='mkfil'){mkFilter(v);return;}
   if(a==='mkmore'){mkN+=12;renderMkGrid();return;}
   if(a==='xemmau'){e.preventDefault();$('#mau-co-san').scrollIntoView({behavior:'smooth',block:'start'});return;}

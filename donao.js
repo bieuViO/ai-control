@@ -69,7 +69,7 @@ function daOf(r) {
   ["ma", "tg", "ten", "dc", "mau", "vai", "bo", "ds", "xuong", "vd", "tt", "anh", "ghi", "nd"].forEach(function (k) { o[k] = g(k); });
   ["tong", "nhan", "von", "tra", "ship"].forEach(function (k) { o[k] = abhNum(g(k)); });
   o.sdt = abhPhone(g("sdt")); if (/^\d{9}$/.test(o.sdt)) o.sdt = "0" + o.sdt;
-  o.tt = o.tt || "Mới"; o.con = o.tong - o.nhan; o.lai = o.von > 0 ? o.tong - o.von : null; o.huy = abhNorm(o.tt) === "huy";
+  o.tt = o.tt || "Mới"; o.con = o.tong - o.nhan; o.lai = o.von > 0 ? o.tong - o.ship - o.von : null; o.huy = abhNorm(o.tt) === "huy";
   return o;
 }
 function daLoad() {
@@ -166,7 +166,7 @@ function daDsMay(d) { return d.ds.split("\n").map(function (x) { var i = x.searc
 function daTinGiao(d) {
   var con = Math.max(0, d.con);
   return "GIAO ĐƠN " + d.ma + "\n" + d.mau + ", " + d.bo + " bộ:\n" + d.ds + "\n\nNgười nhận: " + d.ten + " - " + d.sdt + "\nĐịa chỉ: " + d.dc + "\nNgười gửi: VB, 0918 203 603" +
-    (con ? "\nThu hộ: " + daTien(con) + " tiền áo, tiền về shop VB" : "\nKhông thu hộ, khách đã trả đủ tiền áo") + (d.vd ? "\nMã vận đơn: " + d.vd : "");
+    (con ? "\nThu hộ: " + daTien(con) + (d.ship ? " (đã gồm phí ship)" : " tiền áo") + ", tiền về shop VB" : "\nKhông thu hộ, khách đã trả đủ") + (d.vd ? "\nMã vận đơn: " + d.vd : "");
 }
 function daChep(t, m) {
   var cu = function () { var a = document.createElement("textarea"); a.value = t; a.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(a); a.select(); var ok = false; try { ok = document.execCommand("copy"); } catch (e) {} a.remove(); toast(ok ? m : "Không chép được, anh thử lại"); };
@@ -203,7 +203,7 @@ function daMo(row, xem) {
   var nutAnh = anh ? '<a class="btn sec" style="display:block;text-align:center;text-decoration:none" href="' + esc(d.anh) + '" target="_blank" rel="noopener">Xem ảnh mẫu áo</a>' : '';
   var bang = function (ds) { return '<dl class="abh-dl">' + ds.filter(function (x) { return x[1]; }).map(function (x) { return '<dt>' + esc(x[0]) + '</dt><dd class="da-pre">' + esc(x[1]) + '</dd>'; }).join("") + '</dl>'; };
   var nut = function (id, t) { return '<button class="btn" type="button" id="' + id + '">' + t + '</button>'; };
-  var cocV = Math.ceil(d.tong * DA.COC / 1000) * 1000, con = Math.max(0, d.con);
+  var cocV = Math.ceil((d.tong - d.ship) * DA.COC / 1000) * 1000   /* cọc tính trên tiền áo, đơn đã gồm ship trong Tổng tiền */, con = Math.max(0, d.con);
   var tens = DA.xuong.map(function (x) { return x.ten; }); if (d.xuong && tens.indexOf(d.xuong) < 0) tens.push(d.xuong);
 
   /* tự chọn xưởng: mẫu KH là của Makan; nếu chỉ còn 1 xưởng đang nhận thì chọn xưởng đó */
@@ -214,7 +214,7 @@ function daMo(row, xem) {
   var than = {
     1: function () { return '<p class="da-hd">Chỉ ghi khi tiền đã vào tài khoản. Nội dung chuyển khoản: <b>' + esc(d.ma) + '</b></p>' +
       '<div class="abh-st"><button type="button" id="daCoc">Cọc 70%: ' + daTien(cocV) + '</button><button type="button" id="daDu">Trả hết: ' + daTien(d.tong) + '</button></div>' +
-      '<div class="abh-two">' + so("daNhan", '<b class="da-sao">*</b> Số tiền đã nhận', d.nhan) + so("daShip", "Phí ship khách trả", d.ship) + '</div><div class="da-lai" id="daLai" role="status"></div>' + nut("daN2", "Đã nhận tiền") +
+      '<div class="abh-two">' + so("daNhan", '<b class="da-sao">*</b> Số tiền đã nhận', d.nhan) + '</div>' + (d.ship ? '<div class="sub">Tổng ' + daTien(d.tong) + ' đã gồm phí ship ' + daTien(d.ship) + '.</div>' : '') + '<div class="da-lai" id="daLai" role="status"></div>' + nut("daN2", "Đã nhận tiền") +
       '<button type="button" class="da-lk" id="daSau">Khách quen, may trước thu sau</button>'; },
     2: function () { return '<p class="da-hd">' + (xuTu && !d.xuong ? 'Đã chọn sẵn <b>' + esc(xuTu) + '</b>. Bấm xưởng khác nếu muốn đổi.' : '<b class="da-sao">*</b> Bấm chọn 1 xưởng nhận may:') + '</p>' +
       '<div class="da-xs" id="daX" role="group" aria-label="Chọn xưởng">' + (tens.length ? tens.map(function (t) { var x = daXuong(t), g = daGiaXuong(d, x); return '<button type="button" data-x="' + esc(t) + '" aria-pressed="' + (t === xuTu) + '"' + (t === xuTu ? ' class="on"' : '') + '><i></i><span><b>' + esc(t) + '</b><small>' + (x && !x.nhan ? "Đang tạm ngưng nhận" : (g ? daTien(g) + " cho " + esc(d.bo) + " bộ" + (x.coIn ? "" : ", chưa gồm phí in") : "Chưa có giá cho vải này")) + '</small></span></button>'; }).join("") : '') + '</div>' +
@@ -222,10 +222,10 @@ function daMo(row, xem) {
       '<div class="abh-two">' + so("daVon", "Tiền trả xưởng", d.von || daGiaXuong(d, daXuong(xuTu))) + '</div>' + bang([["Mẫu áo", d.mau], ["Tên, số, size", d.ds]]) +
       '<div class="sub">Bấm nút dưới là khóa đơn: khách hết tự sửa, app chép sẵn đơn may.</div>' + nut("daN3", "Giao xưởng, chép đơn may"); },
     3: function () {
-      if (!giao) return '<div class="da-lai"><b>1. Gửi đơn may cho ' + esc(d.xuong || "xưởng") + '</b><div class="abh-row2"><button type="button" class="btn sec" id="daMay">Chép đơn may</button>' + (xz ? '<a class="btn sec" href="https://zalo.me/' + esc(xz) + '" target="_blank" rel="noopener">Mở Zalo xưởng</a>' : '') + '</div>' + nutAnh + '<button type="button" class="da-lk" id="daDoi">Xưởng không nhận? Đổi xưởng khác</button></div><p class="da-hd"><b>2. May xong thì gửi hàng</b></p>' + (con ? '<div class="note">Khi giao còn thu <b>' + daTien(con) + '</b>' + (d.ship ? ' và phí ship ' + daTien(d.ship) : '') + '. Tạo vận đơn bằng tài khoản của anh để tiền thu hộ về anh.</div>' : '<div class="note info">Khách đã trả đủ tiền áo.</div>') +
+      if (!giao) return '<div class="da-lai"><b>1. Gửi đơn may cho ' + esc(d.xuong || "xưởng") + '</b><div class="abh-row2"><button type="button" class="btn sec" id="daMay">Chép đơn may</button>' + (xz ? '<a class="btn sec" href="https://zalo.me/' + esc(xz) + '" target="_blank" rel="noopener">Mở Zalo xưởng</a>' : '') + '</div>' + nutAnh + '<button type="button" class="da-lk" id="daDoi">Xưởng không nhận? Đổi xưởng khác</button></div><p class="da-hd"><b>2. May xong thì gửi hàng</b></p>' + (con ? '<div class="note">Khi giao còn thu <b>' + daTien(con) + '</b>' + (d.ship ? ' (đã gồm ship)' : '') + '. Tạo vận đơn bằng tài khoản của anh để tiền thu hộ về anh.</div>' : '<div class="note info">Khách đã trả đủ.</div>') +
         '<button type="button" class="btn sec" id="daGiao">Chép thông tin giao cho xưởng</button><label for="daVd">Mã vận đơn</label><input id="daVd" type="text" autocomplete="off" value="' + esc(d.vd) + '">' +
         '<div class="abh-two">' + so("daTra", "Đã trả xưởng", d.tra) + '</div>' + (d.von > d.tra ? '<div class="abh-st"><button type="button" id="daTraDu">Trả đủ xưởng: ' + daTien(d.von) + '</button></div>' : '') + nut("daN4", "Đã gửi hàng");
-      return '<p class="da-hd">Hàng đang trên đường' + (d.vd ? ", vận đơn <b>" + esc(d.vd) + "</b>" : "") + '.</p>' + (con ? '<div class="note">Còn phải thu <b>' + daTien(con) + '</b>. Tiền về rồi mới bấm hoàn tất.</div>' : '<div class="note info">Khách đã trả đủ tiền áo.</div>') +
+      return '<p class="da-hd">Hàng đang trên đường' + (d.vd ? ", vận đơn <b>" + esc(d.vd) + "</b>" : "") + '.</p>' + (con ? '<div class="note">Còn phải thu <b>' + daTien(con) + '</b>. Tiền về rồi mới bấm hoàn tất.</div>' : '<div class="note info">Khách đã trả đủ.</div>') +
         (d.von > d.tra ? '<div class="note">Còn phải trả xưởng <b>' + daTien(d.von - d.tra) + '</b>.</div><div class="abh-two">' + so("daTra", "Đã trả xưởng", d.tra) + '</div><div class="abh-st"><button type="button" id="daTraDu">Trả đủ xưởng: ' + daTien(d.von) + '</button></div>' : '') +
         nut("daN5", con ? "Khách đã nhận, thu đủ " + daTien(con) : "Khách đã nhận hàng, hoàn tất"); }
   };
@@ -241,7 +241,7 @@ function daMo(row, xem) {
     (moi.length ? '' : daKhungTin(tin, moi)) +
     '<div class="abh-row2"><a class="btn sec" href="tel:' + esc(d.sdt) + '">Gọi khách</a><a class="btn sec" href="https://zalo.me/' + esc(d.sdt) + '" target="_blank" rel="noopener">Zalo khách</a></div>' +
     '<details class="da-sua"' + (xem ? ' open' : '') + '><summary>Xem đủ thông tin, sửa tay, hủy đơn</summary>' + bang([["Địa chỉ", d.dc], ["Mẫu áo", d.mau], ["Vải", d.vai], ["Số bộ", d.bo], ["Tên, số, size", d.ds], ["Đặt lúc", d.tg], ["Xưởng", d.xuong], ["Mã vận đơn", d.vd]]) + nutAnh +
-    '<div class="abh-two">' + so("sNhan", "Khách đã trả", d.nhan) + so("sShip", "Phí ship", d.ship) + so("sVon", "Giá vốn xưởng", d.von) + so("sTra", "Đã trả xưởng", d.tra) + '</div>' +
+    '<div class="abh-two">' + so("sTong", "Tổng tiền (gồm ship)", d.tong) + so("sNhan", "Khách đã trả", d.nhan) + so("sShip", "Trong đó phí ship", d.ship) + so("sVon", "Giá vốn xưởng", d.von) + so("sTra", "Đã trả xưởng", d.tra) + '</div>' +
     '<label for="sDs">Tên, số, size (mỗi người 1 dòng)</label><textarea id="sDs">' + esc(d.ds) + '</textarea><label for="sDc">Địa chỉ</label><input id="sDc" type="text" value="' + esc(d.dc) + '"><label for="sXuong">Xưởng</label><select id="sXuong"><option value="">Chưa chọn</option>' + tens.map(function (t) { return '<option' + (t === d.xuong ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join("") + '</select>' +
     '<label for="sVd">Mã vận đơn</label><input id="sVd" type="text" autocomplete="off" value="' + esc(d.vd) + '"><label for="sGhi">Ghi chú</label><input id="sGhi" type="text" value="' + esc(d.ghi) + '">' +
     '<label for="sTt">Trạng thái</label><select id="sTt">' + DA_ST.map(function (s) { return '<option' + (s === d.tt ? ' selected' : '') + '>' + s + '</option>'; }).join("") + '</select>' +
@@ -256,7 +256,7 @@ function daMo(row, xem) {
     var n = el(nutId), cu = n.textContent; n.disabled = true; n.textContent = "Đang lưu…";
     abhApi("sheet.update", { file: DA.file, tab: DA.TAB, row: d.row, check: { col: 1, value: d.ma }, changes: ch }).then(function () {
       DA.lan = (DA.lan || 0) + 1; var m = DA.ds.filter(function (x) { return x.row === d.row; })[0]; if (m && m !== d) { if (DA.mo === d) DA.mo = m; d = m; }
-      Object.keys(o).forEach(function (k) { d[k] = o[k]; }); d.con = d.tong - d.nhan; d.lai = d.von > 0 ? d.tong - d.von : null; d.huy = abhNorm(d.tt) === "huy"; daDem();
+      Object.keys(o).forEach(function (k) { d[k] = o[k]; }); d.con = d.tong - d.nhan; d.lai = d.von > 0 ? d.tong - d.ship - d.von : null; d.huy = abhNorm(d.tt) === "huy"; daDem();
       toast(d.ma + ": " + loi); if (tiep) return tiep(); if (DA.mo === d) { daMo(d.row); var s = document.querySelector(".da-bc .nay"); if (s) s.scrollIntoView({ block: "nearest" }); }
     }).catch(function (e) { n.disabled = false; n.textContent = cu; toast("Không lưu được: " + e.message); });
   };
@@ -265,7 +265,7 @@ function daMo(row, xem) {
     el("daNhan").oninput = tinh; tinh();
     on("daCoc", function () { el("daNhan").value = cocV; tinh(); }); on("daDu", function () { el("daNhan").value = d.tong; tinh(); });
     on("daN2", function () { var n = v("daNhan"); if (!n) { toast("Nhập số tiền khách đã chuyển"); el("daNhan").focus(); return; }
-      if (n > d.tong + v("daShip") && !confirm("Số tiền " + daTien(n) + " lớn hơn giá trị đơn. Vẫn lưu?")) return; luu({ nhan: n, ship: v("daShip"), tt: "Đã xác nhận" }, "daN2", "đã ghi " + daTien(n)); });
+      if (n > d.tong && !confirm("Số tiền " + daTien(n) + " lớn hơn giá trị đơn. Vẫn lưu?")) return; luu({ nhan: n, tt: "Đã xác nhận" }, "daN2", "đã ghi " + daTien(n)); });
     on("daSau", function () { if (confirm("Cho đơn " + d.ma + " may trước, chưa thu tiền?")) luu({ ghi: (d.ghi + " [Thu sau]").trim(), tt: "Đã xác nhận" }, "daSau", "khách trả sau"); });
   }
   if (el("daX")) {
@@ -297,7 +297,7 @@ function daMo(row, xem) {
   on("daN5", function () { var tr = el("daTra") ? v("daTra") : d.tra; if (d.con > 0 && !confirm("Đã nhận đủ " + daTien(d.con) + " còn lại của " + d.ma + "?")) return; if (d.von > tr && !confirm("Còn nợ xưởng " + daTien(d.von - tr) + ". Vẫn hoàn tất?")) return;
     luu({ nhan: Math.max(d.nhan, d.tong), tra: tr, tt: "Hoàn tất" }, "daN5", "hoàn tất"); });
   on("sLuu", function () { var tt = el("sTt").value; if (tt === "Hủy" && tt !== d.tt && !confirm("Hủy đơn " + d.ma + "?")) return;
-    luu({ ds: el("sDs").value.trim(), dc: el("sDc").value.trim(), nhan: v("sNhan"), ship: v("sShip"), von: v("sVon"), tra: v("sTra"), xuong: el("sXuong").value, vd: el("sVd").value.trim(), ghi: el("sGhi").value.trim(), tt: tt }, "sLuu", "đã lưu"); });
+    luu({ ds: el("sDs").value.trim(), dc: el("sDc").value.trim(), tong: v("sTong"), nhan: v("sNhan"), ship: v("sShip"), von: v("sVon"), tra: v("sTra"), xuong: el("sXuong").value, vd: el("sVd").value.trim(), ghi: el("sGhi").value.trim(), tt: tt }, "sLuu", "đã lưu"); });
   el("daLui").onclick = function () { DA.mo = null; openDonAo(); };
 }
 /* khung tin nhắn: khách nhắn từ trang Tra cứu đơn, shop trả lời hiện lại ở đó */

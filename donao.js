@@ -32,14 +32,19 @@ var DA_C = { ma: 1, tg: 2, ten: 3, sdt: 4, dc: 5, mau: 6, vai: 7, bo: 8, ds: 9, 
     ".da-xs button{display:flex;gap:12px;align-items:center;width:100%;min-height:60px;margin-top:8px;padding:10px 14px;text-align:left;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-family:inherit;color:inherit}.da-xs i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #98A2B3}.da-xs b{font-size:16px}.da-xs small{display:block;font-size:13px;color:#475467;margin-top:2px}.da-xs .on{border-color:var(--blue);background:var(--blue-soft)}.da-xs .on i{border:7px solid var(--blue)}",
     ".da-lk{display:block;width:100%;min-height:44px;padding:12px 0;border:0;background:none;color:var(--blue);font:600 14px inherit;font-family:inherit;text-align:center;text-decoration:underline}.da-sua{margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:0 12px}.da-sua summary{min-height:48px;display:flex;align-items:center;font-weight:700;font-size:14px;color:var(--blue);cursor:pointer}.da-sua[open]{padding-bottom:12px}.da-sua select{width:100%}",
     ".da-card .da-tb{background:#FFF4DC;color:#5C3B00;border-radius:10px;padding:8px 10px;font-weight:600;margin-top:8px}.da-tn{border:2px solid #F59E0B;border-radius:14px;padding:12px;margin-top:12px;background:#FFFCF5}.da-tn.r{border:1px solid var(--line);background:#fff}.da-tn>b{font-size:15px}.da-tn p{margin:8px 0 0;padding:9px 11px;border-radius:11px;background:#F2F4F7;font-size:14px;white-space:pre-line;overflow-wrap:anywhere}.da-tn p small{display:block;color:#475467;font-size:12px}.da-tn p.shop{background:var(--blue-soft)}.da-tn p.moi{background:#FFE9B8}.da-tn textarea,.da-sua textarea{width:100%;min-height:72px;border:1px solid #98A2B3;border-radius:12px;padding:11px 12px;font:inherit;font-size:16px;margin-top:8px}",
-    ".da-pre{white-space:pre-line}", ".da-lai{border-radius:12px;padding:10px 12px;margin-top:10px;background:#F8FAFD;border:1px solid var(--line);font-size:13.5px}.da-lai b{font-size:16px}"
+    ".da-pre{white-space:pre-line}",
+    /* tin khách chưa trả lời: đỏ, luôn nằm trên cùng */
+    ".da-bn{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;margin-top:12px;padding:10px 14px;border:0;border-radius:14px;background:#C62828;color:#fff;text-align:left;font-family:inherit;box-shadow:0 6px 16px rgba(198,40,40,.28)}.da-bn i{flex:none;min-width:34px;height:34px;padding:0 6px;border-radius:999px;background:#fff;color:#C62828;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:17px}.da-bn b{display:block;font-size:16px}.da-bn small{font-size:13px}",
+    ".da-loc button.do{background:#C62828;border-color:#C62828;color:#fff}.da-loc button.do.on{outline:3px solid #F3B4B4;outline-offset:-1px}.da-seg i.do{background:#C62828;color:#fff}.node .abh-badge.do{background:#C62828;color:#fff}",
+    ".da-card.co-tin{border:2px solid #C62828;padding-top:0;overflow:hidden}.da-card .da-tk{display:block;margin:0 -12px 12px;padding:11px 12px;background:#C62828;color:#fff}.da-card .da-tk small{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:700}.da-card .da-tk span{display:block;margin-top:4px;font-size:16px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}",
+    ".da-tn.gap{border:2px solid #C62828;background:#FFF6F5;padding-top:0;overflow:hidden}.da-tn.gap>b{display:block;margin:0 -12px 4px;padding:11px 12px;background:#C62828;color:#fff;font-size:16px}.da-tn.gap p.moi{background:#fff;border:1.5px solid #E7A6A2;font-size:16.5px;font-weight:600}.da-tn.gap p.moi small{font-weight:400}", ".da-lai{border-radius:12px;padding:10px 12px;margin-top:10px;background:#F8FAFD;border:1px solid var(--line);font-size:13.5px}.da-lai b{font-size:16px}"
   ].join("\n");
   document.head.appendChild(st);
 })();
 function daTien(n) { return (n < 0 ? "-" : "") + String(Math.abs(Math.round(n || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "đ"; }
 function daSeg(cur) {
   return '<div class="da-seg" role="group" aria-label="Chọn mục"><button type="button" data-da="vnpt"' + (cur === "vnpt" ? ' class="on"' : '') + ' aria-pressed="' + (cur === "vnpt") + '">Khách VNPT</button>' +
-    '<button type="button" data-da="ao"' + (cur === "ao" ? ' class="on"' : '') + ' aria-pressed="' + (cur === "ao") + '">Đơn áo' + (DA.moi ? '<i>' + DA.moi + '</i>' : '') + '</button></div>';
+    '<button type="button" data-da="ao"' + (cur === "ao" ? ' class="on"' : '') + ' aria-pressed="' + (cur === "ao") + '">Đơn áo' + (DA.moi ? '<i' + (DA.nhan ? ' class="do"' : '') + '>' + DA.moi + '</i>' : '') + '</button></div>';
 }
 /* gắn nút chuyển mục vào đầu màn AI Bán Hàng */
 (function () {
@@ -85,7 +90,13 @@ function daLoad() {
     daDem(); return DA.ds;
   });
 }
-function daDem() { DA.moi = (DA.ds || []).filter(function (d) { var b = daBuoc(d); return b === 1 || b === 2 || daChuaDoc(d).length; }).length; abhPaintBadge(); }
+function daDem() { DA.moi = (DA.ds || []).filter(function (d) { var b = daBuoc(d); return b === 1 || b === 2 || daChuaDoc(d).length; }).length; DA.nhan = (DA.ds || []).filter(function (d) { return daChuaDoc(d).length; }).length; abhPaintBadge(); daBaoTin(); }
+/* có tin khách mới trong lúc app đang mở: rung + hiện thông báo (không báo lại tin cũ) */
+function daBaoTin() {
+  var m = DA.tin.filter(function (t) { return abhNorm(t.ai) === "khach" && !t.xong; }).reduce(function (a, t) { return Math.max(a, t.row); }, 0), cu = DA.tinCuoi;
+  DA.tinCuoi = Math.max(m, cu || 0); if (cu == null || m <= cu) return;
+  var t = DA.tin.filter(function (x) { return x.row === m; })[0]; toast("Khách nhắn đơn " + t.ma + ": " + t.nd.slice(0, 60)); try { navigator.vibrate && navigator.vibrate([120, 80, 120]); } catch (e) {}
+}
 function daTinCua(d) { return DA.tin.filter(function (t) { return t.ma === d.ma; }); }
 function daChuaDoc(d) { return DA.tin.filter(function (t) { return t.ma === d.ma && abhNorm(t.ai) === "khach" && !t.xong; }); }
 
@@ -110,8 +121,8 @@ function openDonAo(reload) {
   });
 }
 var DA_LOC = [
-  { k: "moi", n: "Cần làm", f: function (d) { var b = daBuoc(d); return b === 1 || b === 2 || daChuaDoc(d).length > 0; } },
   { k: "tin", n: "Khách nhắn", f: function (d) { return daChuaDoc(d).length > 0; } },
+  { k: "moi", n: "Cần làm", f: function (d) { var b = daBuoc(d); return b === 1 || b === 2 || daChuaDoc(d).length > 0; } },
   { k: "lam", n: "Đang may, giao", f: function (d) { return daBuoc(d) === 3; } },
   { k: "xuong", n: "Cần chuyển xưởng", f: function (d) { return !d.huy && daLech(d) > 0; } },
   { k: "all", n: "Tất cả", f: function () { return true; } }
@@ -125,24 +136,28 @@ function daLoc() {
 function daThe(d) {
   var b = daBuoc(d), cls = d.huy ? "" : (b === 4 ? "ok" : (b < 3 ? "hot" : "warm")), i, vach = "";
   if (b) for (i = 1; i <= 3; i++) vach += '<i class="' + (i < b ? "x" : (i === b ? "n" : "")) + '"></i>';
-  return '<button type="button" class="da-card" data-dmo="' + d.row + '"><span class="t"><b>' + esc(d.ma) + '</b><span class="abh-tag ' + cls + '">' + esc(d.tt) + '</span></span>' +
+  var cd = daChuaDoc(d);
+  return '<button type="button" class="da-card' + (cd.length ? ' co-tin' : '') + '" data-dmo="' + d.row + '">' +
+    (cd.length ? '<span class="da-tk"><small><em style="font-style:normal">Khách nhắn ' + cd.length + ' tin</em><em style="font-style:normal">Bấm để trả lời ›</em></small>' + cd.slice(-2).map(function (t) { return '<span>' + esc(t.nd.slice(0, 120)) + '</span>'; }).join("") + '</span>' : '') + '<span class="t"><b>' + esc(d.ma) + '</b><span class="abh-tag ' + cls + '">' + esc(d.tt) + '</span></span>' +
     '<p>' + esc([d.ten, d.sdt].filter(Boolean).join(" · ")) + '</p><p>' + esc([d.mau, d.vai, d.bo ? d.bo + " bộ" : ""].filter(Boolean).join(" · ")) + '</p>' +
     '<span class="m"><span>' + daTien(d.tong) + '</span><span class="' + (b === 1 ? "da-no" : "da-du") + '">' + (b === 1 ? "Chờ cọc " + daTien(Math.max(0, daTienCoc(d) - d.nhan)) : (d.nhan > 0 ? "Đã cọc " + daTien(d.nhan) : "Chưa cọc")) + '</span></span>' +
     '<p>' + esc(d.xuong ? "Xưởng: " + d.xuong : "Chưa chọn xưởng") + '</p>' + (vach ? '<span class="da-v">' + vach + '</span>' : '') +
-    '<p class="da-bt">' + esc(daTenBuoc(d)) + (daTre(d) ? ' <span class="da-no">· đặt ' + daNgay(d) + ' ngày trước</span>' : '') + '</p>' + (daChuaDoc(d).length ? '<p class="da-tb">Khách nhắn: ' + esc(daChuaDoc(d).slice(-1)[0].nd.slice(0, 90)) + '</p>' : '') + '</button>';
+    '<p class="da-bt">' + esc(daTenBuoc(d)) + (daTre(d) ? ' <span class="da-no">· đặt ' + daNgay(d) + ' ngày trước</span>' : '') + '</p>' + '</button>';
 }
 function daVe() {
   var ok = DA.ds.filter(function (d) { return !d.huy; }), tong = function (f) { return ok.reduce(function (a, d) { return a + f(d); }, 0); };
   if (!DA.q && DA.loc === "moi" && !DA.moi) DA.loc = "all";
   openSheet(daHead() + daSeg("ao") +
+    (DA.nhan ? '<button type="button" class="da-bn" id="daBn"><i>' + DA.nhan + '</i><span><b>' + DA.nhan + ' khách đang chờ trả lời</b><small>Bấm để xem và trả lời ngay</small></span></button>' : '') +
     '<div class="abh-kpi">' + abhKpi("Cần làm ngay", String(DA.moi), DA.moi > 0) + abhKpi("Đang may, giao", String(DA.ds.filter(function (d) { return daBuoc(d) === 3; }).length)) +
     abhKpi("Cần chuyển xưởng", daTien(tong(function (d) { return Math.max(0, daLech(d)); }))) + abhKpi("Lãi tạm tính", daTien(tong(function (d) { return d.lai || 0; }) - DA.ds.reduce(function (a, d) { return a + daDen(d); }, 0))) + '</div>' +
     '<div class="da-q"><input id="daQ" type="search" placeholder="Tìm mã đơn, SĐT, tên, xưởng" aria-label="Tìm đơn" value="' + esc(DA.q) + '"></div><div class="da-loc" id="daLoc"></div><div id="daList"></div>' + daFoot());
   daBind(); daVeDs();
+  if (el("daBn")) el("daBn").onclick = function () { var x = DA.ds.filter(function (d) { return daChuaDoc(d).length; }); if (x.length === 1) { daMo(x[0].row); return; } DA.loc = "tin"; DA.q = ""; el("daQ").value = ""; daVeDs(); el("daLoc").scrollIntoView({ block: "start", behavior: "smooth" }); };
   el("daQ").oninput = function () { DA.q = this.value.trim(); daVeDs(); };
 }
 function daVeDs() {
-  el("daLoc").innerHTML = DA_LOC.map(function (l) { return '<button type="button" data-k="' + l.k + '"' + (!DA.q && DA.loc === l.k ? ' class="on"' : '') + '>' + l.n + ' ' + DA.ds.filter(l.f).length + '</button>'; }).join("");
+  el("daLoc").innerHTML = DA_LOC.map(function (l) { return '<button type="button" data-k="' + l.k + '" class="' + (!DA.q && DA.loc === l.k ? 'on' : '') + (l.k === "tin" && DA.nhan ? ' do' : '') + '">' + l.n + ' ' + DA.ds.filter(l.f).length + '</button>'; }).join("");
   Array.prototype.forEach.call(el("daLoc").querySelectorAll("button"), function (b) { b.onclick = function () { DA.loc = b.getAttribute("data-k"); DA.q = ""; el("daQ").value = ""; daVeDs(); }; });
   var ds = daLoc();
   el("daList").innerHTML = ds.length ? ds.slice(0, 60).map(daThe).join("") : '<div class="note info">' + (DA.q ? "Không tìm thấy đơn nào khớp." : (DA.ds.length ? "Không có đơn nào ở mục này." : "Chưa có đơn. Khi khách bấm Gửi đơn trên trang áo, đơn hiện ở đây.")) + '</div>';
@@ -309,6 +324,7 @@ function daMo(row, xem) {
       }); });
   }
   on("daMay", function () { daGui(daTinXuong(d), "Đã chép đơn. Mở Zalo xưởng rồi dán"); daGhiGui(d); daMo(d.row); });
+  on("tnLink", function () { daGui("Chào " + d.ten + ", đây là link theo dõi đơn áo " + d.ma + " của bạn:\nhttps://bieuvio.github.io/ai-control/ao/?don=" + encodeURIComponent(d.ma) + "\nBạn nhập số điện thoại đã đặt hàng để xem tiến độ và nhắn tin với shop.", "Đã chép link. Mở Zalo khách rồi dán"); });
   on("daRoi", function () { daGhiGui(d); daMo(d.row); });
   on("daDoi", function () { if (confirm("Rút đơn " + d.ma + " khỏi " + d.xuong + " để chọn xưởng khác?")) luu({ xuong: "", von: 0, tt: "Đã xác nhận" }, "daDoi", "chọn lại xưởng"); });
   on("tnGui", function () { var t = el("tnNd").value.trim(); if (!t) { toast("Nhập nội dung trả lời"); return; } var n = el("tnGui"); n.disabled = true; n.textContent = "Đang gửi…";
@@ -326,9 +342,9 @@ function daMo(row, xem) {
 }
 /* khung tin nhắn: khách nhắn từ trang Tra cứu đơn, shop trả lời hiện lại ở đó */
 function daKhungTin(tin, moi) {
-  return '<div class="da-tn' + (moi.length ? '' : ' r') + '"><b>' + (moi.length ? 'Khách nhắn ' + moi.length + ' tin chưa trả lời' : 'Tin nhắn với khách') + '</b>' +
+  return '<div class="da-tn' + (moi.length ? ' gap' : ' r') + '"><b>' + (moi.length ? 'Khách nhắn ' + moi.length + ' tin, chưa trả lời' : 'Tin nhắn với khách') + '</b>' +
     tin.slice(-8).map(function (t) { var a = abhNorm(t.ai); return '<p class="' + (a === "shop" ? "shop" : (moi.indexOf(t) >= 0 ? "moi" : "")) + '"><small>' + esc(a === "he thong" ? "Tự động" : t.ai) + ' · ' + esc(t.tg) + '</small>' + esc(t.nd) + '</p>'; }).join("") +
-    '<textarea id="tnNd" aria-label="Trả lời khách" placeholder="Trả lời khách, hiện trong mục Tra cứu đơn"></textarea><button type="button" class="btn sec" id="tnGui">Gửi trả lời</button>' + (moi.length ? '<button type="button" class="da-lk" id="tnXong">Đã xử lý, không cần trả lời</button>' : '') + '</div>';
+    '<textarea id="tnNd" aria-label="Trả lời khách" placeholder="Trả lời khách, hiện trong mục Tra cứu đơn"></textarea><button type="button" class="btn' + (moi.length ? '' : ' sec') + '" id="tnGui">Gửi trả lời</button>' + (moi.length ? '<button type="button" class="da-lk" id="tnXong">Đã xử lý, không cần trả lời</button>' : '') + '<button type="button" class="da-lk" id="tnLink">Gửi link đơn cho khách qua Zalo</button></div>';
 }
 function daDaDoc(ds) {
   return ds.reduce(function (p, t) { return p.then(function () { return abhApi("sheet.update", { file: DA.file, tab: "TinNhan", row: t.row, check: { col: 2, value: t.ma }, changes: [{ col: 5, value: "x" }] }).then(function () { t.xong = true; }); }); }, Promise.resolve());

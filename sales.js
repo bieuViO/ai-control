@@ -337,7 +337,7 @@ function abhPaintBadge() {
   nd.classList.toggle("abh-hot", n > 0);
   if (!n) { if (b) b.remove(); return; }
   if (!b) { b = document.createElement("span"); b.className = "abh-badge"; b.setAttribute("aria-hidden", "true"); nd.appendChild(b); }
-  b.textContent = n > 99 ? "99+" : n;
+  b.textContent = n > 99 ? "99+" : n; b.classList.toggle("do", !!(typeof DA !== "undefined" && DA.nhan));   // đỏ = có khách áo đang chờ trả lời
   nd.setAttribute("aria-label", "AI Bán Hàng – " + n + " khách nóng và đơn áo mới");
 }
 function abhBadgeRefresh() {

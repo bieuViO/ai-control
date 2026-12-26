@@ -1670,7 +1670,7 @@ if("serviceWorker" in navigator){
     if(!swCu||swBao) return; swBao=true;
     if(Date.now()-T0<15000 && !el("sheet").classList.contains("open")){ location.reload(); return; }
     var b=document.createElement("button"); b.type="button"; b.id="banMoi"; b.textContent="Có bản mới. Bấm để cập nhật";
-    b.style.cssText="position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:9999;min-height:48px;border:0;border-radius:14px;background:#B42318;color:#fff;font:700 15px inherit;font-family:inherit;box-shadow:0 6px 20px rgba(0,0,0,.25)";
+    b.style.cssText="position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:9999;min-height:48px;border:0;border-radius:14px;background:#B42318;color:#fff;font-weight:700;font-size:15px;font-family:inherit;box-shadow:0 6px 20px rgba(0,0,0,.25)";
     b.onclick=function(){ location.reload(); }; document.body.appendChild(b);
   });
 }

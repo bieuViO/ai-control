@@ -76,7 +76,11 @@ function docTien_(t) {
 function duCoc_(nhan, tong) { return nhan > 0 && nhan >= tong * MUC_COC; }
 function tienVe_(raw) {
   var a = raw.split('|'), khoa = PropertiesService.getScriptProperties().getProperty('KHOA_TIEN'), nd = a.slice(2).join('|').slice(0, 600);
-  if (!khoa || a[1].trim() !== khoa) return { ok: false, error: 'tu_choi' };
+  if (!khoa || a[1].trim() !== khoa) {                                  // có người gửi báo tiền sai khóa: chặn, báo anh tối đa 1 email mỗi giờ
+    var ck = CacheService.getScriptCache();
+    if (khoa && !ck.get('sai_khoa')) { ck.put('sai_khoa', '1', 3600); try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'CẢNH BÁO: có báo tiền sai khóa', 'Hệ thống đã chặn 1 lần báo tiền dùng khóa sai, không ghi vào đơn nào.\nNếu anh đang cài điện thoại thì kiểm tra lại dòng khóa. Nếu không phải anh, chỉ cần đối chiếu MoMo trước khi may.'); } catch (x) {} }
+    return { ok: false, error: 'tu_choi' };
+  }
   var t = docTien_(nd); if (!t.so || !t.vao) return { ok: true, bo_qua: true };
   var toi = Session.getEffectiveUser().getEmail(), cache = CacheService.getScriptCache(), kc = 'mm_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, nd, Utilities.Charset.UTF_8));
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
@@ -91,7 +95,7 @@ function tienVe_(raw) {
     cache.put(kc, '1', 300);
   } finally { lock.releaseLock(); }
   try {
-    if (h) MailApp.sendEmail(toi, 'Đã nhận ' + tien_(t.so) + ' cho đơn ' + h.ma, h.ten + ' - ' + h.sdt + '\nTổng đơn: ' + tien_(h.tong) + ', đã nhận: ' + tien_(h.nhan + t.so) + '\n\nMở AI Control > AI Bán Hàng > Đơn áo ' + (duCoc_(h.nhan + t.so, h.tong) || h.tt !== 'Mới' ? 'để giao xưởng.' : 'để xem: khách CHƯA chuyển đủ cọc, chưa nên may.'));
+    if (h) MailApp.sendEmail(toi, 'Đã nhận ' + tien_(t.so) + ' cho đơn ' + h.ma, h.ten + ' - ' + h.sdt + '\nTổng đơn: ' + tien_(h.tong) + ', đã nhận: ' + tien_(h.nhan + t.so) + (h.nhan + t.so > h.tong ? '\nCHÚ Ý: đã nhận nhiều hơn tổng đơn, anh kiểm tra lại MoMo.' : '') + '\n\nMở AI Control > AI Bán Hàng > Đơn áo ' + (duCoc_(h.nhan + t.so, h.tong) || h.tt !== 'Mới' ? 'để giao xưởng.' : 'để xem: khách CHƯA chuyển đủ cọc, chưa nên may.'));
     else MailApp.sendEmail(toi, 'Tiền về ' + tien_(t.so) + ' chưa rõ đơn nào', 'Nội dung thông báo:\n' + nd + '\n\nKhông thấy mã đơn hợp lệ. Anh kiểm tra MoMo rồi ghi tiền vào đơn trong AI Control.');
   } catch (x) { console.warn('Email: ' + x); }
   return { ok: true, don: h ? h.ma : '' };
@@ -194,12 +198,28 @@ function kiemTra_(p) {
     return [s(r.note, 30).replace(/[,\n]/g, ' ').trim(), r.no ? 'số ' + s(r.no, 3) : '', 'size ' + s(r.size, 20), q > 1 ? 'x' + q : ''].filter(String).join(', ');
   }).join('\n');
   d.mau = s(p.shirtType, 120); d.vai = s(p.fabric, 40);
-  d.tong = Math.max(0, Math.min(200000000, Math.round(Number(p.total) || 0)));
+  if (rows.some(function (r) { return !nhomSize_(s(r.size, 20)); })) return { loi: 'thieu_size' };
+  /* máy chủ tự tính giá, không tin số tiền trang web gửi lên */
+  var bao = Math.max(0, Math.min(200000000, Math.round(Number(p.total) || 0)));
+  d.tong = tinhGia_(rows, d.mau, d.vai);
+  if (d.tong < 0) return { loi: 'thieu_size' };
+  if (bao !== d.tong) d.ghiChu = ('[Giá web gửi lên ' + tien_(bao) + ' khác giá đúng ' + tien_(d.tong) + '] ' + d.ghiChu).slice(0, 380);
   d.noiDung = s(p.spec, 6000);
   var im = p.images || {}; d.anh = [im.front, im.back].filter(function (u) { return /^data:image\/(png|jpeg);base64,/.test(u || ''); });
   return d;
 }
 
+/* Bảng giá bán, trùng MKP / MKVAI / FABRICS / MIN_QTY trong ao/index.html: đổi giá thì đổi cả 2 nơi */
+var GIA_BO = { combo: 699000, lon: 230000, be: 200000, vai: { 'Mè Âu': 0, 'Airflow': 40000 } };
+var GIA_AO = { 'Standard': [249000, 239000], 'Luxury': [259000, 249000], 'Premium': [269000, 259000], 'Ultimate': [289000, 279000] };
+/** Trả tiền áo đúng theo bảng giá; -1 nếu đơn không hợp lệ (loại vải lạ, dưới số lượng tối thiểu). */
+function tinhGia_(rows, mau, vai) {
+  var L = 0, B = 0; rows.forEach(function (r) { var q = Math.max(1, Math.min(99, parseInt(r.qty, 10) || 1)); if (nhomSize_(String(r.size).trim()) === 'be') B += q; else L += q; });
+  var n = L + B, co = function (o) { return Object.prototype.hasOwnProperty.call(o, vai); };
+  if (co(GIA_BO.vai)) return n < 3 ? -1 : GIA_BO.combo + (L - 2) * GIA_BO.lon + (B - 1) * GIA_BO.be + n * GIA_BO.vai[vai];
+  if (co(GIA_AO) && !/^KH/i.test(mau)) return n < 2 ? -1 : n * GIA_AO[vai][n >= 3 ? 1 : 0];
+  return -1;
+}
 /** Chặn công thức lạ trong ô (=, +, -, @). */
 function sach_(v) { v = String(v == null ? '' : v); return /^[=+\-@]/.test(v) ? "'" + v : v; }
 

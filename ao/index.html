@@ -369,8 +369,8 @@ h3.editing span{color:#C9D6EA;font-weight:600}
 .mkmore summary{cursor:pointer;font-weight:700;color:var(--navy);font-size:14px;min-height:28px}
 @media (max-width:999px){.mkmode .stagecol{position:sticky;top:0;z-index:30}.mkmode .mkbar{padding:6px 10px;flex-wrap:nowrap}.mkmode .mkbar-info small{display:none}.mkmode .mkbar-info b{font-size:15px}.mkmode .mkbar-acts{flex-wrap:nowrap}.mkmode .mkbar-acts .btn{min-height:34px;padding:0 9px;font-size:12px}.mkmode .mkview{width:min(100%,46vh);margin:0 auto}.mkmode .mkbar-acts .btn{white-space:nowrap}.mkmode #ctl input,.mkmode #ctl select{scroll-margin-top:52vh}.mkmode:has(#ctl .form :focus) .stagecol{position:static}.mkmode:has(#ctl input[type=text]:focus) .mkview{width:30vh}#mkZones,#mkPal{scroll-margin-top:56vh}}
 .mkbox{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;z-index:1100;cursor:zoom-out;padding:16px;flex-direction:column;gap:10px}
-.mkbox.on{display:flex}.mkbox img{max-width:95vw;max-height:86vh;border-radius:10px;background:#fff;box-shadow:0 14px 40px rgba(0,0,0,.5)}
-.mkbox small{color:#E9EEF7;font-size:13px}
+.mkbox.on{display:flex}.mkbox img{max-width:95vw;max-height:calc(100vh - 150px);border-radius:10px;background:#fff;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+.mkbox small{color:#E9EEF7;font-size:14px;text-align:center}.mkbox img{cursor:default}.mkbox-x{position:absolute;top:12px;right:12px;z-index:1;min-height:46px;padding:0 18px;border:0;border-radius:999px;background:#fff;color:var(--navy);font:inherit;font-size:16px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.4);cursor:pointer}
 @media (max-width:600px){.mkg{grid-template-columns:repeat(2,1fr);gap:10px}.mkc b{font-size:14px}.mkc div{padding:8px}.mkbar-acts .btn{font-size:12px;padding:0 10px}}
 /* ===== Tra cứu đơn hàng ===== */
 .tcbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1.5px solid rgba(255,255,255,.75);border-radius:999px;background:transparent;color:#fff;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
@@ -1752,8 +1752,9 @@ function mkCtl(){var m=MK(),h=state.mkHue||0,o=m&&MKC[m.code],bh=(o&&o.ok)?o.bas
   +'<p class="note" id="mkMsg" role="status">'+noteTxt+'</p>'
   ;}
 function mkHueSet(v){state.mkHue=normHue(v);mkEd().h=state.mkHue;mkPaint();mkSyncSwatches();syncOrder();}
-function mkOpenBox(src,alt){var box=$('#mkbox'),im=$('#mkboxImg');if(!box||!im||!src)return;vLop();im.src=src;im.alt=alt||'Ảnh mẫu áo phóng to';box.classList.add('on');}
-function mkCloseBox(tuBack){var box=$('#mkbox');if(!box||!box.classList.contains('on'))return;box.classList.remove('on');if(tuBack!==1)vBoLop();}
+var mkTruoc=null;
+function mkOpenBox(src,alt){var box=$('#mkbox'),im=$('#mkboxImg');if(!box||!im||!src)return;vLop();im.src=src;im.alt=alt||'Ảnh mẫu áo phóng to';box.classList.add('on');mkTruoc=document.activeElement;$('#mkboxX').focus({preventScroll:true});}
+function mkCloseBox(tuBack){var box=$('#mkbox');if(!box||!box.classList.contains('on'))return;box.classList.remove('on');if(mkTruoc&&mkTruoc.focus)mkTruoc.focus({preventScroll:true});mkTruoc=null;if(tuBack!==1)vBoLop();}
 function mkClean(){state.mkItem=null;state.mkFlash=null;mkPaint();mkUI();}
 function mkZoomCurrent(){var m=MK();if(!m)return;mkClean();var cv=$('#mkview');try{if(cv&&MKC[m.code]&&MKC[m.code].ok){mkOpenBox(cv.toDataURL('image/jpeg',0.92),'Mẫu '+m.name);return;}}catch(e){}mkOpenBox('makan/'+m.code+'.jpg','Mẫu '+m.name);}
 var SHOW_OLD_TPL=false; /* true: hiện lại 14 mẫu gợi ý cũ */
@@ -2284,7 +2285,11 @@ scene.addEventListener('pointercancel',function(){rd=null;});
 function tick(){if(!auto||state.mode!=='3d')return;angle+=0.6;applyAngle();requestAnimationFrame(tick);}
 
 document.addEventListener('focusin',function(e){var r=e.target.closest&&e.target.closest('.orow.mk5');if(!r)return;var i=+r.dataset.r;document.querySelectorAll('.orow.mk5').forEach(function(q){q.classList.toggle('on',q===r);});if(state.mkRow!==i){state.mkRow=i;mkPaint();}});
-(function(){var cv=document.getElementById('mkview');var bx=document.getElementById('mkbox');if(bx)bx.addEventListener('click',function(){mkCloseBox();});})();
+/* khung ảnh lớn nằm sau đoạn script này nên phải bắt sự kiện ở document. Bấm vào ảnh thì không đóng, để khách lưu ảnh. */
+/* bấm vùng tối ngoài bảng thì đóng; đang sửa đơn hoặc đang gõ tin thì giữ lại để khỏi mất chữ */
+var ngoaiX=null;document.addEventListener('pointerdown',function(e){ngoaiX=e.target;});
+document.addEventListener('click',function(e){var t=e.target;if(t!==ngoaiX)return;if(t.id==='chon')chonDong();else if(t.id==='tc'){var go=[].some.call(t.querySelectorAll('textarea'),function(x){return x.value.trim();});if(!TC.smo&&!go)tcDong();}});
+document.addEventListener('click',function(e){var bx=e.target.closest&&e.target.closest('#mkbox');if(bx&&e.target.id!=='mkboxImg')mkCloseBox();});
 /* ===== Tra cứu đơn hàng, tự sửa khi chưa may, nhắn shop. Chỉ chạy khi có link nhận đơn (GitHub Pages). ===== */
 var TC={mo:{},d:null,ma:'',sdt:'',nhap:'',ban:false};
 var TC_B=['Đã nhận đơn','Đã nhận tiền cọc','Đã giao xưởng may','Đang giao hàng','Đã nhận hàng'];
@@ -2439,7 +2444,7 @@ document.addEventListener('DOMContentLoaded',function(){var m=location.search.ma
 </script>
 <div class="chon" id="chon" hidden role="dialog" aria-modal="true" aria-labelledby="chonT"><div class="chon-in"><div class="chon-h"><b id="chonT"></b><button type="button" id="chonX" aria-label="Đóng">✕</button></div><input type="search" id="chonQ" autocomplete="off" aria-label="Gõ để tìm"><div class="chon-l" id="chonL"></div></div></div>
 <div class="tc" id="tc" role="dialog" aria-modal="true" aria-labelledby="tcT" hidden><div class="tc-in" id="tcIn"></div></div>
-<div class="mkbox" id="mkbox" role="dialog" aria-modal="true" aria-label="Xem ảnh lớn"><img id="mkboxImg" alt="Ảnh mẫu áo phóng to"><small>Nhấn giữ hoặc bấm chuột phải vào ảnh để lưu. Bấm ra ngoài hoặc phím Esc để đóng.</small></div>
+<div class="mkbox" id="mkbox" role="dialog" aria-modal="true" aria-label="Xem ảnh lớn"><button type="button" class="mkbox-x" id="mkboxX">✕ Đóng</button><img id="mkboxImg" alt="Ảnh mẫu áo phóng to"><small>Nhấn giữ hoặc bấm chuột phải vào ảnh để lưu.</small></div>
 <div id="tour" class="tour" hidden><div class="tspot" id="tSpot"></div><div class="tbub" id="tBub" role="dialog" aria-live="polite"><div class="tstep" id="tStep"></div><b id="tTitle"></b><p id="tText"></p><div class="tnav"><button type="button" class="tskip" data-act="tourskip">Bỏ qua</button><button type="button" class="tprev" data-act="tourprev">Quay lại</button><button type="button" class="tnext" data-act="tournext">Tiếp</button></div></div></div>
 </body>
 </html>

@@ -1,7 +1,7 @@
 /**
  * NHẬN ĐƠN ÁO GIA ĐÌNH - VB
  * Trang đặt áo gửi đơn tới đây -> cấp mã đơn (VB2412-01) -> lưu ảnh vào Drive -> ghi tab DonHang -> gửi email báo anh Biểu.
- * Chỉ NHẬN đơn, không trả dữ liệu khách ra ngoài.
+ * Khách tra cứu, tự sửa đơn khi chưa may, nhắn shop: phải nhập đúng CẢ mã đơn và SĐT đặt hàng. Địa chỉ trả về có che số nhà.
  *
  * Cài đặt 1 lần: chọn hàm CAI_DAT rồi bấm Chạy để cấp quyền. Sau đó:
  * Triển khai -> Tùy chọn triển khai mới -> Ứng dụng web -> Thực thi bằng: Tôi | Ai có quyền truy cập: Bất kỳ ai.
@@ -12,6 +12,10 @@ var TZ = 'Asia/Ho_Chi_Minh';
 var THU_MUC_ANH = 'Ảnh đơn áo gia đình - VB';
 var TRAN_MOI_NGAY = 150;      // chống spam: tối đa số đơn mỗi ngày
 var TRAN_MOI_SDT = 5;         // tối đa số đơn mỗi SĐT trong 1 giờ
+var TAB_TIN = 'TinNhan';
+var TRAN_SAI = 8;             // tối đa số lần nhập sai SĐT cho 1 mã đơn trong 1 giờ
+var TRAN_TIN = 10;            // tối đa số tin nhắn + lần sửa của 1 đơn trong 1 giờ
+var SIZE_BE = ['Bé 3-5 tuổi', 'Bé 6-8 tuổi', 'Bé 9-11 tuổi', 'Bé 12-14 tuổi'], SIZE_LON = ['S', 'M', 'L', 'XL', '2XL', '3XL'];
 
 function doGet() { return json_({ ok: true, name: 'nhan-don-ao-vb' }); }
 
@@ -19,7 +23,9 @@ function doPost(e) {
   try {
     var raw = (e && e.postData && e.postData.contents) || '';
     if (raw.length > 6000000) return json_({ ok: false, error: 'qua_lon' });
-    var d = kiemTra_(JSON.parse(raw || '{}'));
+    var p = JSON.parse(raw || '{}');
+    if (p.action) return json_(raw.length > 20000 ? { ok: false, error: 'qua_lon' } : khach_(p));
+    var d = kiemTra_(p);
     if (d.loi) return json_({ ok: false, error: d.loi });
     var cache = CacheService.getScriptCache();
     var cu = cache.get('req_' + d.reqId);
@@ -58,6 +64,86 @@ function doPost(e) {
   }
 }
 
+/* ===== Khách tra cứu / sửa đơn / nhắn shop ===== */
+function khach_(p) {
+  var s = function (v, n) { return String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, n); };
+  var ma = s(p.ma, 20).toUpperCase(), sdt = s(p.sdt, 20).replace(/\D/g, ''), cache = CacheService.getScriptCache();
+  if (!/^VB\d{4}-[A-Z0-9]{1,6}$/.test(ma) || !/^0\d{9}$/.test(sdt)) return { ok: false, error: 'khong_thay' };
+  var ks = 'sai_' + ma, sai = Number(cache.get(ks) || 0);
+  if (sai >= TRAN_SAI) return { ok: false, error: 'thu_lai_sau' };
+  var ss = SpreadsheetApp.openById(SHEET_ID), sh = ss.getSheetByName(TAB), dong = timDong_(sh, ma), h = dong ? docDong_(sh, dong) : null;
+  if (!h || h.sdt !== sdt) { cache.put(ks, String(sai + 1), 3600); return { ok: false, error: 'khong_thay' }; }
+  var tin = ss.getSheetByName(TAB_TIN);
+  if (p.action === 'tracuu') return traDon_(h, tin);
+  if (p.action !== 'sua' && p.action !== 'nhan') return { ok: false, error: 'tu_choi' };
+
+  var kt = 'tin_' + ma, n = Number(cache.get(kt) || 0) + 1;
+  if (n > TRAN_TIN) return { ok: false, error: 'nhieu_tin' };
+  var lock = LockService.getScriptLock(), bao = '';
+  lock.waitLock(20000);
+  try {
+    dong = timDong_(sh, ma); h = docDong_(sh, dong);                  // đọc lại sau khi khóa
+    if (p.action === 'nhan') {
+      var nd = s(p.nd, 500); if (nd.length < 2) return { ok: false, error: 'thieu_nd' };
+      ghiTin_(tin, ma, 'Khách', nd, ''); bao = nd;
+    } else {
+      if (!duocSua_(h.tt)) return { ok: false, error: 'dang_may' };
+      var kq = suaDon_(h, p, s); if (kq.loi) return { ok: false, error: kq.loi };
+      if (!kq.doi.length) return { ok: false, error: 'khong_doi' };
+      if (kq.ds) sh.getRange(dong, 9).setValue(sach_(kq.ds));
+      if (kq.dc) sh.getRange(dong, 5).setValue(sach_(kq.dc));
+      bao = 'Khách tự sửa:\n' + kq.doi.join('\n'); ghiTin_(tin, ma, 'Hệ thống', bao, 'x');
+    }
+    SpreadsheetApp.flush(); cache.put(kt, String(n), 3600);
+    h = docDong_(sh, dong);
+  } finally { lock.releaseLock(); }
+  try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), (p.action === 'nhan' ? 'Khách nhắn đơn ' : 'Khách sửa đơn ') + ma, h.ten + ' - ' + h.sdt + '\n\n' + bao + '\n\nMở AI Control > AI Bán Hàng > Đơn áo để xem.'); } catch (x) { console.warn('Email: ' + x); }
+  return traDon_(h, tin);
+}
+function docDong_(sh, dong) {
+  var a = sh.getRange(dong, 1, 1, 18).getDisplayValues()[0], so = function (v) { return Number(String(v).replace(/[^\d]/g, '')) || 0; };
+  var sdt = String(a[3]).replace(/\D/g, ''); if (sdt.length === 9) sdt = '0' + sdt;
+  return { ma: a[0], tg: a[1], ten: a[2], sdt: sdt, dc: a[4], mau: a[5], vai: a[6], bo: so(a[7]), ds: a[8], tong: so(a[9]), nhan: so(a[10]), ship: so(a[15]), vd: a[16], tt: String(a[17]).trim() || 'Mới' };
+}
+function duocSua_(tt) { return tt === 'Mới' || tt === 'Đã xác nhận'; }
+/** "Bố, số 10, size L, x2" -> {ten, so, size, sl} */
+function tachDs_(ds) {
+  return String(ds).split('\n').map(function (x) {
+    var a = x.split(', '), sl = 1, m, z, so = '';
+    if (a.length > 1 && (m = a[a.length - 1].match(/^x(\d+)$/))) { sl = Number(m[1]); a.pop(); }
+    z = (a.pop() || '').match(/^size (.+)$/); if (!z) return null;
+    if (a.length && (m = a[a.length - 1].match(/^số (\d{1,3})$/))) { so = m[1]; a.pop(); }
+    return { ten: a.join(' '), so: so, size: z[1], sl: sl };
+  }).filter(Boolean);
+}
+function ghepDs_(rs) { return rs.map(function (r) { return [r.ten, r.so ? 'số ' + r.so : '', 'size ' + r.size, r.sl > 1 ? 'x' + r.sl : ''].filter(String).join(', '); }).join('\n'); }
+function nhomSize_(z) { return SIZE_BE.indexOf(z) >= 0 ? 'be' : (SIZE_LON.indexOf(z) >= 0 ? 'lon' : ''); }
+function suaDon_(h, p, s) {
+  var cu = tachDs_(h.ds), doi = [], kq = { doi: doi }, moi = Array.isArray(p.rows) ? p.rows : null;
+  if (moi) {
+    if (!cu.length || moi.length !== cu.length) return { loi: 'sai_dong' };
+    var ra = [];
+    for (var i = 0; i < cu.length; i++) {
+      var c = cu[i], m = moi[i] || {}, o = { ten: s(m.ten, 30).replace(/[,\n]/g, ' ').trim(), so: s(m.so, 3).replace(/\D/g, ''), size: s(m.size, 20), sl: c.sl };
+      if (o.size !== c.size && (!nhomSize_(o.size) || nhomSize_(o.size) !== nhomSize_(c.size))) return { loi: 'doi_nhom_size' };   // bé <-> lớn làm đổi giá
+      var x = ghepDs_([c]), y = ghepDs_([o]); if (x !== y) doi.push('- ' + x + ' → ' + y);
+      ra.push(o);
+    }
+    if (doi.length) kq.ds = ghepDs_(ra);
+  }
+  var dc = s(p.dc, 250); if (dc && dc !== h.dc) { if (dc.length < 8) return { loi: 'thieu_dia_chi' }; kq.dc = dc; doi.push('- Địa chỉ mới: ' + dc); }
+  return kq;
+}
+function ghiTin_(tin, ma, ai, nd, xong) { tin.appendRow([Utilities.formatDate(new Date(), TZ, 'dd/MM/yyyy HH:mm'), ma, ai, sach_(nd), xong]); }
+/** Chỉ trả những gì khách cần: không có tên xưởng, giá vốn, ghi chú nội bộ, SĐT, số nhà. */
+function traDon_(h, tin) {
+  var n = tin.getLastRow(), ds = n > 1 ? tin.getRange(2, 1, n - 1, 4).getDisplayValues().filter(function (r) { return r[1] === h.ma; }).slice(-30) : [];
+  var dc = h.dc.split(','), xem = dc.length > 1 ? '***,' + dc.slice(1).join(',') : '***';
+  var buoc = h.tt === 'Hủy' ? 0 : h.tt === 'Hoàn tất' ? 5 : h.tt === 'Đang giao' ? 4 : h.tt === 'Đang may' ? 3 : h.nhan > 0 ? 2 : 1;
+  return { ok: true, don: { ma: h.ma, tg: h.tg, buoc: buoc, mau: h.mau.replace(/^KH\d+\s*-\s*/, ''), vai: h.vai, bo: h.bo, rows: tachDs_(h.ds), dc: xem, tong: h.tong, nhan: h.nhan, con: Math.max(0, h.tong - h.nhan), ship: h.ship, vd: h.vd, sua: duocSua_(h.tt),
+    tin: ds.map(function (r) { return { tg: r[0], ai: r[2] === 'Khách' ? 'ban' : (r[2] === 'Shop' ? 'shop' : 'he'), nd: r[3] }; }) } };
+}
+
 /** Kiểm tra + cắt gọn dữ liệu khách gửi. */
 function kiemTra_(p) {
   var c = p.customer || {}, s = function (v, n) { return String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, n); };
@@ -72,7 +158,7 @@ function kiemTra_(p) {
   d.soBo = 0;
   d.danhSach = rows.map(function (r) {
     var q = Math.max(1, Math.min(99, parseInt(r.qty, 10) || 1)); d.soBo += q;
-    return [s(r.note, 30), r.no ? 'số ' + s(r.no, 3) : '', 'size ' + s(r.size, 20), q > 1 ? 'x' + q : ''].filter(String).join(', ');
+    return [s(r.note, 30).replace(/[,\n]/g, ' ').trim(), r.no ? 'số ' + s(r.no, 3) : '', 'size ' + s(r.size, 20), q > 1 ? 'x' + q : ''].filter(String).join(', ');
   }).join('\n');
   d.mau = s(p.shirtType, 120); d.vai = s(p.fabric, 40);
   d.tong = Math.max(0, Math.min(200000000, Math.round(Number(p.total) || 0)));
@@ -124,5 +210,6 @@ function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).se
 function CAI_DAT() {
   var sh = SpreadsheetApp.openById(SHEET_ID).getSheetByName(TAB);
   var it = DriveApp.getFoldersByName(THU_MUC_ANH); if (!it.hasNext()) DriveApp.createFolder(THU_MUC_ANH);
+  if (!SpreadsheetApp.openById(SHEET_ID).getSheetByName(TAB_TIN)) throw new Error('Thiếu tab ' + TAB_TIN);
   console.log('Kết nối tốt: ' + sh.getName() + '. Email báo đơn: ' + Session.getEffectiveUser().getEmail() + '. Còn gửi được ' + MailApp.getRemainingDailyQuota() + ' email hôm nay.');
 }

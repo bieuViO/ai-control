@@ -12,6 +12,7 @@ var TZ = 'Asia/Ho_Chi_Minh';
 var THU_MUC_ANH = 'Ảnh đơn áo gia đình - VB';
 var TRAN_MOI_NGAY = 150;      // chống spam: tối đa số đơn mỗi ngày
 var TRAN_MOI_SDT = 5;         // tối đa số đơn mỗi SĐT trong 1 giờ
+var PHI_SHIP = 30000;         // mỗi đơn. Đổi ở đây thì đổi cả SHIP trong ao/index.html
 var TAB_TIN = 'TinNhan';
 var TRAN_SAI = 8;             // tối đa số lần nhập sai SĐT cho 1 mã đơn trong 1 giờ
 var TRAN_TIN = 10;            // tối đa số tin nhắn + lần sửa của 1 đơn trong 1 giờ
@@ -23,6 +24,7 @@ function doPost(e) {
   try {
     var raw = (e && e.postData && e.postData.contents) || '';
     if (raw.length > 6000000) return json_({ ok: false, error: 'qua_lon' });
+    if (raw.slice(0, 5) === 'TIEN|') return json_(tienVe_(raw));
     var p = JSON.parse(raw || '{}');
     if (p.action) return json_(raw.length > 20000 ? { ok: false, error: 'qua_lon' } : khach_(p));
     var d = kiemTra_(p);
@@ -44,10 +46,10 @@ function doPost(e) {
       dong = dongTrong_(sh);
       sh.getRange(dong, 1, 1, 21).setValues([[
         ma, Utilities.formatDate(new Date(), TZ, 'dd/MM/yyyy HH:mm'), sach_(d.ten), "'" + d.sdt, sach_(d.diaChi), sach_(d.mau), sach_(d.vai),
-        d.soBo, sach_(d.danhSach), d.tong, 0, '', '', '', 0, '', '', 'Mới', '', sach_(d.ghiChu), sach_(d.noiDung)
+        d.soBo, sach_(d.danhSach), d.tong ? d.tong + PHI_SHIP : 0, 0, '', '', '', 0, PHI_SHIP, '', 'Mới', '', sach_(d.ghiChu), sach_(d.noiDung)
       ]]);
       sh.getRange(dong, 12).setFormula('=J' + dong + '-K' + dong);
-      sh.getRange(dong, 22).setFormula('=(J' + dong + '-N' + dong + ')*(N' + dong + '>0)');
+      sh.getRange(dong, 22).setFormula('=(J' + dong + '-P' + dong + '-N' + dong + ')*(N' + dong + '>0)');
       SpreadsheetApp.flush();
       cache.put('req_' + d.reqId, ma, 21600);
       cache.put(kp, String(n), 3600);
@@ -62,6 +64,35 @@ function doPost(e) {
     console.error(err && err.stack || err);
     return json_({ ok: false, error: 'server' });
   }
+}
+
+/* ===== Tiền về MoMo: điện thoại của shop đọc thông báo MoMo rồi gửi "TIEN|khóa|nội dung thông báo" ===== */
+function tien_(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ'; }
+function docTien_(t) {
+  var x = String(t).replace(/\s+/g, ' '), m = x.match(/(\d{1,3}(?:[.,]\d{3})+|\d{4,9})\s*(?:đ|d|₫|vnd|vnđ)(?![a-zà-ỹ])/i), c = x.match(/VB[\s\-_.]*(\d{4})[\s\-_.]*(\d{2,3})(?!\d)/i);
+  return { so: m ? Number(m[1].replace(/\D/g, '')) : 0, vao: /nhận|\+\s*\d/i.test(x) && !/bạn (đã|vừa) (chuyển|thanh toán)/i.test(x), ma: c ? 'VB' + c[1] + '-' + c[2] : '' };
+}
+function tienVe_(raw) {
+  var a = raw.split('|'), khoa = PropertiesService.getScriptProperties().getProperty('KHOA_TIEN'), nd = a.slice(2).join('|').slice(0, 600);
+  if (!khoa || a[1].trim() !== khoa) return { ok: false, error: 'tu_choi' };
+  var t = docTien_(nd); if (!t.so || !t.vao) return { ok: true, bo_qua: true };
+  var toi = Session.getEffectiveUser().getEmail(), cache = CacheService.getScriptCache(), kc = 'mm_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, nd, Utilities.Charset.UTF_8));
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  var ss, sh, dong, h;
+  try {
+    if (cache.get(kc)) return { ok: true, lap: true };                 // cùng 1 thông báo gửi 2 lần
+    ss = SpreadsheetApp.openById(SHEET_ID); sh = ss.getSheetByName(TAB); dong = t.ma ? timDong_(sh, t.ma) : 0; h = dong ? docDong_(sh, dong) : null;
+    if (h && h.tt !== 'Hủy') {
+      sh.getRange(dong, 11).setValue(h.nhan + t.so); if (h.tt === 'Mới') sh.getRange(dong, 18).setValue('Đã xác nhận');
+      ghiTin_(ss.getSheetByName(TAB_TIN), h.ma, 'Hệ thống', 'Đã nhận ' + tien_(t.so) + ' qua MoMo.', 'x'); SpreadsheetApp.flush();
+    } else h = null;
+    cache.put(kc, '1', 300);
+  } finally { lock.releaseLock(); }
+  try {
+    if (h) MailApp.sendEmail(toi, 'Đã nhận ' + tien_(t.so) + ' cho đơn ' + h.ma, h.ten + ' - ' + h.sdt + '\nTổng đơn: ' + tien_(h.tong) + ', đã nhận: ' + tien_(h.nhan + t.so) + '\n\nMở AI Control > AI Bán Hàng > Đơn áo để giao xưởng.');
+    else MailApp.sendEmail(toi, 'Tiền về ' + tien_(t.so) + ' chưa rõ đơn nào', 'Nội dung thông báo:\n' + nd + '\n\nKhông thấy mã đơn hợp lệ. Anh kiểm tra MoMo rồi ghi tiền vào đơn trong AI Control.');
+  } catch (x) { console.warn('Email: ' + x); }
+  return { ok: true, don: h ? h.ma : '' };
 }
 
 /* ===== Khách tra cứu / sửa đơn / nhắn shop ===== */
@@ -199,7 +230,7 @@ function luuAnh_(ma, ds) {
   return dau;
 }
 function baoEmail_(ma, d, link) {
-  var tien = String(d.tong).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ';
+  var tien = d.tong ? tien_(d.tong + PHI_SHIP) : 'chờ báo giá';
   MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'Đơn áo mới ' + ma + ' - ' + tien,
     'Khách: ' + d.ten + '\nSĐT/Zalo: ' + d.sdt + '\nĐịa chỉ: ' + d.diaChi + '\nMẫu: ' + d.mau + '\nVải: ' + d.vai + '\nSố bộ: ' + d.soBo + '\n' + d.danhSach +
     '\nTổng: ' + tien + (d.ghiChu ? '\nGhi chú: ' + d.ghiChu : '') + (link ? '\nẢnh: ' + link : '') + '\n\nMở AI Control > AI Bán Hàng > Đơn áo để xử lý.');
@@ -211,5 +242,10 @@ function CAI_DAT() {
   var sh = SpreadsheetApp.openById(SHEET_ID).getSheetByName(TAB);
   var it = DriveApp.getFoldersByName(THU_MUC_ANH); if (!it.hasNext()) DriveApp.createFolder(THU_MUC_ANH);
   if (!SpreadsheetApp.openById(SHEET_ID).getSheetByName(TAB_TIN)) throw new Error('Thiếu tab ' + TAB_TIN);
+  var pr = PropertiesService.getScriptProperties();
+  if (!pr.getProperty('KHOA_TIEN')) {
+    pr.setProperty('KHOA_TIEN', Utilities.getUuid().replace(/-/g, ''));
+    MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'Khóa báo tiền MoMo cho đơn áo (giữ kín)', 'Dán nguyên dòng dưới vào ô nội dung (Body) của MacroDroid, rồi bấm nút ... để chèn "Notification Text" vào ngay sau dấu | cuối cùng:\n\nTIEN|' + pr.getProperty('KHOA_TIEN') + '|\n\nAi có dòng này có thể báo tiền giả cho đơn, anh đừng gửi cho người khác.');
+  }
   console.log('Kết nối tốt: ' + sh.getName() + '. Email báo đơn: ' + Session.getEffectiveUser().getEmail() + '. Còn gửi được ' + MailApp.getRemainingDailyQuota() + ' email hôm nay.');
 }

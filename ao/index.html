@@ -1514,7 +1514,7 @@ function mkZoneAt(px,py){var m=MK(),o=m&&MKC[m.code];if(!o||!o.zd)return 0;px|=0
 function mkAuto(t){var o=MKC[MK().code],d=o&&(o.zpaint||o.paint);if(!d)return;d=d.data;var R=0,G=0,B=0,n=0;for(var y=-12;y<=12;y+=6)for(var X=-36;X<=36;X+=6){var px=t.x+X|0,py=t.y+y|0;if(px<0||py<0||px>999||py>999)continue;var j=(py*1000+px)*4;R+=d[j];G+=d[j+1];B+=d[j+2];n++;}if(n)t.c=mkFit(mkTxtCol(),[[R/n,G/n,B/n]]);}
 function mkItemAt(px,py){var x=$('#mkview').getContext('2d'),L=mkEd().items;for(var i=L.length-1;i>=0;i--){x.save();var b=mkItemBox(x,L[i]);x.restore();if(Math.abs(px-L[i].x)<b[0]/2+12&&Math.abs(py-L[i].y)<b[1]/2+12)return i;}return -1;}
 function mkNhom(k){return k==='txt'?'Tên, số':/quần/i.test(MK().z[k-1][0])?'Quần':'Áo';}
-function mkTen(k){if(k==='txt')return 'Tên và số';var g=mkNhom(k),n=MK().z[k-1][0];if(!/: phần /.test(n))return n;
+function mkTen(k){if(k==='txt')return 'Tên và số';var g=mkNhom(k),n=MK().z[k-1][0];if(!/: phần /.test(n)){var bo=function(t){return t.replace(/ (trắng|xanh|đỏ|vàng|đen|màu)(?= |$)/g,'');},T=MK().z.map(function(z){return bo(z[0]);}),t=T[k-1];return T.filter(function(x){return x===t;}).length>1?t+' '+T.slice(0,k).filter(function(x){return x===t;}).length:t;}
   var L=MK().z.map(function(z,i){return i+1;}).filter(function(i){return mkNhom(i)===g;}),i=L.indexOf(k);return g+', '+(i===0?'màu chính':'màu phụ'+(L.length>2?' '+i:''));}
 function mkSang(c){var m=/^#(..)(..)(..)/.exec(c)||[],v=m[1]?[1,2,3].map(function(i){return parseInt(m[i],16);}):(c.match(/\d+/g)||[0,0,0]).map(Number);return v[0]*.3+v[1]*.59+v[2]*.11>150;}
 function mkZName(k){return k==='txt'?'Tên và số':MK().z[k-1][0];}

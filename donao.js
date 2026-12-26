@@ -32,7 +32,7 @@ var DA_C = { ma: 1, tg: 2, ten: 3, sdt: 4, dc: 5, mau: 6, vai: 7, bo: 8, ds: 9, 
     ".da-xs button{display:flex;gap:12px;align-items:center;width:100%;min-height:60px;margin-top:8px;padding:10px 14px;text-align:left;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-family:inherit;color:inherit}.da-xs i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #98A2B3}.da-xs b{font-size:16px}.da-xs small{display:block;font-size:13px;color:#475467;margin-top:2px}.da-xs .on{border-color:var(--blue);background:var(--blue-soft)}.da-xs .on i{border:7px solid var(--blue)}",
     ".da-lk{display:block;width:100%;min-height:44px;padding:12px 0;border:0;background:none;color:var(--blue);font:600 14px inherit;font-family:inherit;text-align:center;text-decoration:underline}.da-sua{margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:0 12px}.da-sua summary{min-height:48px;display:flex;align-items:center;font-weight:700;font-size:14px;color:var(--blue);cursor:pointer}.da-sua[open]{padding-bottom:12px}.da-sua select{width:100%}",
     ".da-card .da-tb{background:#FFF4DC;color:#5C3B00;border-radius:10px;padding:8px 10px;font-weight:600;margin-top:8px}.da-tn{border:2px solid #F59E0B;border-radius:14px;padding:12px;margin-top:12px;background:#FFFCF5}.da-tn.r{border:1px solid var(--line);background:#fff}.da-tn>b{font-size:15px}.da-tn p{margin:8px 0 0;padding:9px 11px;border-radius:11px;background:#F2F4F7;font-size:14px;white-space:pre-line;overflow-wrap:anywhere}.da-tn p small{display:block;color:#475467;font-size:12px}.da-tn p.shop{background:var(--blue-soft)}.da-tn p.moi{background:#FFE9B8}.da-tn textarea,.da-sua textarea{width:100%;min-height:72px;border:1px solid #98A2B3;border-radius:12px;padding:11px 12px;font:inherit;font-size:16px;margin-top:8px}",
-    ".da-pre{white-space:pre-line}",
+    ".da-pre{white-space:pre-line}", ".da-gl{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:#fff}.da-gl>b{font-size:15px}.da-gl .abh-row2{margin-top:8px}.da-gl .btn{margin:0}",
     /* tin khách chưa trả lời: đỏ, luôn nằm trên cùng */
     ".da-bn{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;margin-top:12px;padding:10px 14px;border:0;border-radius:14px;background:#C62828;color:#fff;text-align:left;font-family:inherit;box-shadow:0 6px 16px rgba(198,40,40,.28)}.da-bn i{flex:none;min-width:34px;height:34px;padding:0 6px;border-radius:999px;background:#fff;color:#C62828;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:17px}.da-bn b{display:block;font-size:16px}.da-bn small{font-size:13px}",
     ".da-loc button.do{background:#C62828;border-color:#C62828;color:#fff}.da-loc button.do.on{outline:3px solid #F3B4B4;outline-offset:-1px}.da-seg i.do{background:#C62828;color:#fff}.node .abh-badge.do{background:#C62828;color:#fff}",
@@ -102,6 +102,9 @@ function daChuaDoc(d) { return DA.tin.filter(function (t) { return t.ma === d.ma
 
 /* ---------- danh sách đơn ---------- */
 function daHead(sub) { return '<div class="sh-h"><span class="ic">' + svg("sale") + '</span><div><b>AI Bán Hàng</b><div class="sub">' + esc(sub || "Đơn áo gia đình đặt từ trang web") + '</div></div></div>'; }
+/* link gửi khách vào chọn mẫu, đặt áo từ đầu */
+var DA_WEB = "https://bieuvio.github.io/ai-control/ao/";
+var DA_MOI = "Áo gia đình in tên và số riêng cho từng người.\nNhà 3 người 699.000đ, gồm áo, quần, in tên và số (ship 30.000đ).\n\nBạn chọn mẫu và đặt tại đây:\n" + DA_WEB + "\n\nĐặt cọc bằng mã QR, may trong 5 ngày, theo dõi đơn ngay trên web.\nCần hỗ trợ, nhắn Zalo 0918 203 603.";
 function daFoot() { return '<div class="abh-row2"><a class="btn sec" href="' + DA_URL + '" target="_blank" rel="noopener">Mở Sheet</a><button class="btn sec" type="button" id="daReload">Tải lại</button></div><button class="btn sec" type="button" id="daClose">Đóng</button>'; }
 function daBind() { if (el("daReload")) el("daReload").onclick = function () { openDonAo(true); }; if (el("daClose")) el("daClose").onclick = closeSheet; }
 function openDonAo(reload) {
@@ -149,10 +152,13 @@ function daVe() {
   if (!DA.q && DA.loc === "moi" && !DA.moi) DA.loc = "all";
   openSheet(daHead() + daSeg("ao") +
     (DA.nhan ? '<button type="button" class="da-bn" id="daBn"><i>' + DA.nhan + '</i><span><b>' + DA.nhan + ' khách đang chờ trả lời</b><small>Bấm để xem và trả lời ngay</small></span></button>' : '') +
+    '<div class="da-gl"><b>Link cho khách đặt áo</b><div class="abh-row2"><button type="button" class="btn" id="daGl">Gửi cho khách</button><button type="button" class="btn sec" id="daCl">Chép link</button></div></div>' +
     '<div class="abh-kpi">' + abhKpi("Cần làm ngay", String(DA.moi), DA.moi > 0) + abhKpi("Đang may, giao", String(DA.ds.filter(function (d) { return daBuoc(d) === 3; }).length)) +
     abhKpi("Cần chuyển xưởng", daTien(tong(function (d) { return Math.max(0, daLech(d)); }))) + abhKpi("Lãi tạm tính", daTien(tong(function (d) { return d.lai || 0; }) - DA.ds.reduce(function (a, d) { return a + daDen(d); }, 0))) + '</div>' +
     '<div class="da-q"><input id="daQ" type="search" placeholder="Tìm mã đơn, SĐT, tên, xưởng" aria-label="Tìm đơn" value="' + esc(DA.q) + '"></div><div class="da-loc" id="daLoc"></div><div id="daList"></div>' + daFoot());
   daBind(); daVeDs();
+  el("daGl").onclick = function () { daGui(DA_MOI, "Đã chép tin kèm link, dán vào Zalo khách"); };
+  el("daCl").onclick = function () { daChep(DA_WEB, "Đã chép link, dán vào Zalo khách"); };
   if (el("daBn")) el("daBn").onclick = function () { var x = DA.ds.filter(function (d) { return daChuaDoc(d).length; }); if (x.length === 1) { daMo(x[0].row); return; } DA.loc = "tin"; DA.q = ""; el("daQ").value = ""; daVeDs(); el("daLoc").scrollIntoView({ block: "start", behavior: "smooth" }); };
   el("daQ").oninput = function () { DA.q = this.value.trim(); daVeDs(); };
 }
@@ -192,9 +198,12 @@ function daGui(t, m) {
   daChep(t, m);
   if (navigator.share && matchMedia("(pointer:coarse)").matches) navigator.share({ text: t }).catch(function () {});
 }
+/* chép ngay trong lúc bấm (không chờ), vì bảng Chia sẻ mở lên là trình duyệt chặn chép */
 function daChep(t, m) {
-  var cu = function () { var a = document.createElement("textarea"); a.value = t; a.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(a); a.select(); var ok = false; try { ok = document.execCommand("copy"); } catch (e) {} a.remove(); toast(ok ? m : "Không chép được, anh thử lại"); };
-  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { toast(m); }, cu); else cu();
+  var a = document.createElement("textarea"), ok = false; a.value = t; a.setAttribute("readonly", ""); a.style.cssText = "position:fixed;top:0;left:0;opacity:0;font-size:16px";
+  (el("sheet") || document.body).appendChild(a); a.focus({ preventScroll: true }); a.select(); a.setSelectionRange(0, t.length); try { ok = document.execCommand("copy"); } catch (e) {} a.remove();
+  if (ok) { toast(m); return; }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { toast(m); }, function () { toast("Không chép được, anh thử lại"); }); else toast("Không chép được, anh thử lại");
 }
 
 /* ---------- quy trình 3 bước ----------

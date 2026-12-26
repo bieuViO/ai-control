@@ -385,7 +385,7 @@ h3.editing span{color:#C9D6EA;font-weight:600}
 .tc-r{display:grid;grid-template-columns:1fr 70px 1.1fr;gap:6px;margin-top:6px}.tc-r .k{grid-column:1/-1;font-size:13px;color:#4A5A75}
 .tc-t{display:flex;flex-direction:column;gap:8px;margin:8px 0}.tc-t p{margin:0;padding:10px 12px;border-radius:12px;max-width:88%;white-space:pre-line;font-size:15px;overflow-wrap:anywhere}.tc-t small{display:block;font-size:12px;opacity:.85;margin-bottom:2px}.tc-t .ban{align-self:flex-end;background:var(--navy);color:#fff}.tc-t .shop{align-self:flex-start;background:#EAF1FB}.tc-t .he{align-self:center;background:#F1FAF5;color:#0E6B4C;font-size:13px}
 .tc-c{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.tc-c button{min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:999px;background:#fff;color:var(--navy);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
-.tc-qr{display:flex;gap:14px;align-items:flex-start;border:1.5px solid var(--goldD);border-radius:14px;padding:12px;font-size:15px}.tc-qr img{width:130px;height:auto;border-radius:10px;flex:none}.tc-qr p{margin:0 0 6px}
+.tc-qr{display:flex;gap:14px;align-items:flex-start;border:1.5px solid var(--goldD);border-radius:14px;padding:12px;font-size:15px}.tc-qr img{width:130px;height:auto;border-radius:10px;flex:none}.tc-qr p{margin:0 0 6px}.tc-qr{margin-top:10px}.qrs{width:210px;height:210px;flex:none;border-radius:10px}.tc-c [aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}@media (max-width:480px){.tc-qr{flex-direction:column;align-items:center}.qrs{width:250px;height:250px}.tc-qr>div{width:100%}}
 .dongy{display:flex;gap:12px;align-items:center;min-height:48px;margin-top:10px;padding:10px 12px;border:1.5px solid var(--navy);border-radius:12px;font-size:15px;cursor:pointer}.dongy input{flex:none;width:24px;height:24px;accent-color:var(--navy)}
 @media (max-width:480px){.tc{padding:0}.tc-in{border-radius:0;min-height:100%;padding:14px}.tc-2{grid-template-columns:1fr}.tc-qr img{width:104px}.tcbtn,.zalo{padding:0 13px;font-size:14px}}
 </style>
@@ -478,6 +478,7 @@ h3.editing span{color:#C9D6EA;font-weight:600}
 <div class="cta"><div class="cta-in"><b>Đã đặt áo? Xem tiến độ, sửa đơn, nhắn shop tại đây.</b><button type="button" class="btn" style="border:1.5px solid #fff" data-tc="mo">Tra cứu đơn</button><a class="btn gold" href="https://zalo.me/0918203603" target="_blank" rel="noopener" id="zaloBottom">Nhắn Zalo 0918 203 603</a></div></div>
 <svg id="measure" class="sr" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"></svg>
 
+<script src="qrcode.js"></script>
 <script>
 (function(){
 'use strict';
@@ -671,11 +672,23 @@ function sizeTable(){
 var NHAN_DON='https://script.google.com/macros/s/AKfycbzl0yRDAPSaf-qzGMD9KDXcNf2w0bfx9MumWpz43QT8LHA-HALZHqjOHmESayNp3sKe/exec';
 var WEBHOOK_URL=/(^|\.)github\.io$/.test(location.hostname)&&NHAN_DON.indexOf('https://')===0?NHAN_DON:'';
 var COC=.7; /* tỷ lệ đặt cọc */
+/* QR tự điền số tiền và mã đơn: lấy đúng nội dung QR MoMo của shop (PAY.goc), chỉ thêm số tiền (54) và nội dung (62-08), tính lại mã kiểm tra (63). */
+function qrChuoi(tien,nd){
+  var tlv=function(t){var o=[],i=0,n;while(i<t.length){n=+t.substr(i+2,2);o.push([t.substr(i,2),t.substr(i+4,n)]);i+=4+n;}return o;},ghep=function(o){return o.map(function(x){return x[0]+('0'+x[1].length).slice(-2)+x[1];}).join('');};
+  var o=[];tlv(PAY.goc).forEach(function(x){if(x[0]==='63')return;if(x[0]==='01')x[1]='12';if(x[0]==='62')x[1]=ghep(tlv(x[1]).concat([['08',nd]]));o.push(x);if(x[0]==='53')o.push(['54',String(tien)]);});
+  var s=ghep(o)+'6304',c=0xFFFF,i,k;for(i=0;i<s.length;i++){c^=s.charCodeAt(i)<<8;for(k=0;k<8;k++)c=c&0x8000?(c<<1)^0x1021:c<<1;c&=0xFFFF;}
+  return s+('000'+c.toString(16).toUpperCase()).slice(-4);
+}
+function qrSvg(tien,ma){
+  try{if(!window.qrcode||!(tien>0))return '';var q=qrcode(0,'M'),n,d='',r,c;q.addData(qrChuoi(tien,ma.replace(/[^A-Z0-9]/gi,'')));q.make();n=q.getModuleCount();
+    for(r=0;r<n;r++)for(c=0;c<n;c++)if(q.isDark(r,c))d+='M'+(c+4)+' '+(r+4)+'h1v1h-1z';
+    return '<svg class="qrs" viewBox="0 0 '+(n+8)+' '+(n+8)+'" shape-rendering="crispEdges" role="img" aria-label="Mã QR chuyển '+money(tien)+', nội dung '+esc(ma)+'"><rect width="100%" height="100%" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>';}catch(e){return '';}
+}
 var SHIP=30000;   /* phí ship mỗi đơn, trùng PHI_SHIP trong NhanDon.gs */
 function tienCoc(t){return Math.ceil(t*COC/1000)*1000;}
 function cocText(t){return t?' Bạn có thể thanh toán hết, hoặc cọc '+Math.round(COC*100)+'% ('+money(tienCoc(t))+'), phần còn lại trả khi nhận hàng.':'';}
 function maCK(){return WEBHOOK_URL&&!state.sent?'mã đơn (hiện sau khi bạn bấm Gửi đơn)':(state.sent||orderCode());}
-var PAY={bank:'MoMo hoặc app ngân hàng bất kỳ',acc:'',owner:'VI VAN BIEU',deposit:'',qr:'qr_momo.jpg'};
+var PAY={bank:'MoMo hoặc app ngân hàng bất kỳ',acc:'',owner:'VI VAN BIEU',deposit:'',qr:'qr_momo.jpg',goc:'00020101021138630010A000000727013300069710250119PSP26202145000001070208QRIBFTTA53037045802VN62450515MOMOW2W572437450622LUOvochD4XeVwLzKPW_7LA6304B595'};
 function totalQty(){return state.rows.reduce(function(a,r){return a+(r.qty||0);},0);}
 function orderCode(){if(!state.code){var d=new Date();state.code='VB'+('0'+d.getDate()).slice(-2)+('0'+(d.getMonth()+1)).slice(-2)+'-Z'+Math.floor(1000+Math.random()*9000);}return state.code;}
 /* GIÁ MẪU CÓ SẴN (bộ áo + quần). Đổi giá: chỉ sửa 3 số ở đây, cả trang tự cập nhật.
@@ -1159,7 +1172,7 @@ function ctlDat(){
   +'<div class="addr2"><select id="cprov" data-in="cprov" aria-label="Tỉnh/Thành phố" autocomplete="address-level1"><option value="">Chọn Tỉnh/Thành phố</option>'+DVHC.map(function(p){return '<option'+(p[0]===cu.prov?' selected':'')+'>'+esc(p[0])+'</option>';}).join('')+'</select>'+'<select id="cward" data-in="cward" aria-label="Phường/Xã" autocomplete="address-level2"'+(cu.prov?'':' disabled')+'>'+wardOpts(cu.prov,cu.ward)+'</select></div>'+'<input type="text" id="ca" data-in="cstreet" value="'+esc(cu.street)+'" placeholder="Số nhà, tên đường, ấp/thôn/khu phố" autocomplete="address-line1" aria-label="Số nhà, tên đường">'
   +'<input type="text" id="cm" data-in="cnote" value="'+esc(cu.note)+'" placeholder="Ghi chú thêm (nếu có)" aria-label="Ghi chú thêm"><input type="text" id="hpw" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"></div>';
   if(!MK())h+='<div class="lbl">🖼 Ảnh thiết kế hoàn chỉnh <small>(gửi kèm đơn)</small></div><div class="shots"><figure><img id="imgF" alt="Ảnh áo mặt trước" width="537" height="674"><figcaption>Mặt trước</figcaption></figure><figure><img id="imgB" alt="Ảnh áo mặt sau" width="537" height="674"><figcaption>Mặt sau</figcaption></figure></div>';
-  h+='<div class="lbl">💳 Thanh toán</div><div class="payqr"><img src="'+PAY.qr+'" alt="Mã QR chuyển khoản VietQR, chủ tài khoản '+PAY.owner+'" width="160" height="260" loading="lazy"><p class="note" id="payBox">'+esc(payText())+'</p></div>';
+  h+='<div class="lbl">💳 Thanh toán</div><div class="payqr">'+(WEBHOOK_URL?'':'<img src="'+PAY.qr+'" alt="Mã QR chuyển khoản VietQR, chủ tài khoản '+PAY.owner+'" width="160" height="260" loading="lazy">')+'<p class="note" id="payBox">'+esc(payText())+'</p></div>';
   h+='<div class="lbl">📄 Thông số chi tiết</div><textarea id="specBox" readonly aria-label="Thông số đặt hàng">'+esc(specText())+'</textarea>';
   h+='<label class="dongy"><input type="checkbox" id="dongy" data-in="dongy"'+(state.dongy?' checked':'')+'><span>Tôi đã kiểm tra đúng mẫu áo, tên, số, size và địa chỉ</span></label>';
   h+='<div class="row" style="margin-top:8px"><button type="button" class="btn gold" id="btnSend" data-act="send">Gửi đơn đặt hàng</button><button type="button" class="btn ghost" id="btnCopy" data-act="copy">Sao chép thông số</button><a class="btn ghost" href="https://zalo.me/0918203603" id="zaloOrder" target="_blank" rel="noopener">Nhắn Zalo 0918 203 603</a></div>';
@@ -1210,7 +1223,7 @@ function sendOrder(){
       clearTimeout(tm);
       if(!j.ok||!j.code){if(LOI[j.error]){msg.textContent=LOI[j.error];if(bt){bt.disabled=false;bt.textContent='Gửi đơn đặt hàng';}return;}throw new Error(j.error||'server');}
       state.sent=j.code;state.reqId=null;state.done={sig:sig,code:j.code};syncOrder();
-      msg.innerHTML='<span class="okbox"><b>Đã nhận đơn của bạn</b><span class="ma">'+esc(j.code)+'</span>'+(payload.total?'Chuyển khoản cọc '+money(tienCoc(payload.total))+' hoặc trả hết '+money(payload.total+SHIP)+' (đã gồm ship), nội dung '+esc(j.code)+'. ':'')+'Nhận được tiền là bên mình cho may. Bạn chụp lại mã đơn để tra cứu.<span class="row" style="margin-top:8px"><button type="button" class="btn gold" data-tc="mo" data-ma="'+esc(j.code)+'" data-sdt="'+esc(ph)+'">Thanh toán, theo dõi, sửa đơn</button></span></span>';tcGhi(j.code,ph);
+      msg.innerHTML='<span class="okbox"><b>Đã nhận đơn của bạn</b><span class="ma">'+esc(j.code)+'</span>'+(payload.total?'Chuyển khoản cọc '+money(tienCoc(payload.total))+' hoặc trả hết '+money(payload.total+SHIP)+' (đã gồm ship), nội dung '+esc(j.code)+'. ':'')+'Nhận được tiền là bên mình cho may. Bạn chụp lại mã đơn để tra cứu.<span class="row" style="margin-top:8px"><button type="button" class="btn gold" data-tc="mo" data-ma="'+esc(j.code)+'" data-sdt="'+esc(ph)+'">Quét QR thanh toán, theo dõi đơn</button></span></span>';tcGhi(j.code,ph);tcMo(j.code,ph);
       if(bt){bt.disabled=false;bt.textContent='Gửi thêm đơn khác';}
       msg.scrollIntoView({behavior:'smooth',block:'nearest'});
     }).catch(function(){clearTimeout(tm);if(bt){bt.disabled=false;bt.textContent='Gửi lại đơn';}state.zfb=true;zaloOrder(msg,imgs&&imgs.front);});
@@ -2015,7 +2028,12 @@ function tcVe(){
   else h+='<ol class="tc-b">'+TC_B.map(function(t,i){var k=i+1,c=k<d.buoc||d.buoc===5?'x':(k===d.buoc?'n':'');return '<li class="'+c+'"'+(k===d.buoc?' aria-current="step"':'')+'><i>'+(c==='x'?'✓':k)+'</i><div>'+(k===d.buoc?'<b>'+t+'</b><small>'+TC_G[k]+(k===4&&d.vd?' Mã vận đơn: <b>'+esc(d.vd)+'</b>':'')+'</small>':t)+'</div></li>';}).join('')+'</ol>';
   h+='<div class="tc-m"><div>Tổng tiền<b>'+money(d.tong)+'</b></div><div>Đã nhận<b>'+money(d.nhan)+'</b></div><div>Còn lại<b>'+money(d.con)+'</b></div></div>'
     +(d.buoc?'<p class="note">'+(d.ship?'Tổng tiền đã gồm phí ship '+money(d.ship)+'.':'Chưa gồm phí ship.')+'</p>':'');
-  if(d.buoc===1&&d.tong)h+='<h3>Chuyển khoản</h3><div class="tc-qr"><img src="'+PAY.qr+'" alt="Mã QR chuyển khoản, chủ tài khoản '+PAY.owner+'" width="130" height="211"><div><p>Cọc 70%: <b>'+money(tienCoc(d.tong-(d.ship||0)))+'</b><br>Hoặc trả hết: <b>'+money(d.tong)+'</b></p><p>Chủ tài khoản: <b>'+PAY.owner+'</b></p><p>Nội dung: <b>'+esc(d.ma)+'</b></p><button type="button" class="btn gold" data-tc="ck">Tôi đã chuyển khoản</button></div></div>';
+  if(d.buoc===1&&d.tong){
+    var tc=tienCoc(d.tong-(d.ship||0)),tq=TC.het?d.tong:tc,sv=qrSvg(tq,d.ma);
+    h+='<h3>Chuyển khoản</h3><div class="tc-c" role="group" aria-label="Chọn số tiền"><button type="button" data-tc="tien" data-v="0" aria-pressed="'+!TC.het+'">Cọc '+money(tc)+'</button><button type="button" data-tc="tien" data-v="1" aria-pressed="'+!!TC.het+'">Trả hết '+money(d.tong)+'</button></div>'
+      +'<div class="tc-qr">'+(sv||'<img src="'+PAY.qr+'" alt="Mã QR chuyển khoản, chủ tài khoản '+PAY.owner+'" width="130" height="211">')+'<div><p>'+(sv?'Quét bằng app ngân hàng hoặc MoMo, <b>số tiền và mã đơn tự điền sẵn</b>.':'Quét mã rồi nhập đúng số tiền và nội dung.')+'</p><p>Số tiền: <b>'+money(tq)+'</b><br>Chủ tài khoản: <b>'+PAY.owner+'</b><br>Nội dung: <b>'+esc(sv?d.ma.replace('-',''):d.ma)+'</b></p></div></div>'
+      +(sv?'<button type="button" class="btn ghost full" data-tc="luuqr">Lưu mã QR về máy</button>':'')+'<button type="button" class="btn gold full" data-tc="ck">Tôi đã chuyển khoản</button>';
+  }
   h+='<p class="tc-e" id="tcE" role="status"></p>';
   h+='<h3>Tên, số, size</h3>';
   if(d.sua&&d.rows.length)h+='<p class="note">Bạn tự sửa được tới khi áo vào may.</p>'+d.rows.map(function(r,i){
@@ -2037,6 +2055,9 @@ document.addEventListener('click',function(e){
   else if(k==='nho'){var o=tcNho()[+b.dataset.i];if(o){TC.ma=o.ma;TC.sdt=o.sdt;tcGoi({action:'tracuu'});}}
   else if(k==='lai')tcGoi({action:'tracuu'},'Đã cập nhật.');
   else if(k==='khac'){TC.d=null;TC.ma='';TC.sdt='';tcVe();$('#tc').scrollTop=0;}
+  else if(k==='tien'){TC.het=b.dataset.v==='1';tcVe();var g=$('#tc [data-tc=tien][aria-pressed=true]');if(g)g.focus();}
+  else if(k==='luuqr'){var sg=$('#tc .qrs'),im=new Image();im.onload=function(){var cv=document.createElement('canvas');cv.width=cv.height=900;var x=cv.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(im,0,0,900,900);var l=document.createElement('a');l.href=cv.toDataURL('image/png');l.download='QR-'+TC.ma+'.png';l.click();tcLoi('Đã lưu. Mở app ngân hàng, chọn quét QR từ ảnh.',true);};
+    im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(sg.outerHTML.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="900" height="900" '));}
   else if(k==='ck')tcGoi({action:'nhan',nd:'Tôi đã chuyển khoản cho đơn '+TC.ma},'Đã báo shop. Shop kiểm tra rồi cập nhật ở đây.');
   else if(k==='mau'){var t=$('#tcNd');TC.nhap=t.value=b.textContent+': ';t.focus();}
   else if(k==='nhan'){var nd=$('#tcNd').value.trim();if(nd.length<2){tcLoi(TC_L.thieu_nd);return;}tcGoi({action:'nhan',nd:nd},'Đã gửi. Shop trả lời ngay trong mục này.');}

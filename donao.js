@@ -104,7 +104,7 @@ function daChuaDoc(d) { return DA.tin.filter(function (t) { return t.ma === d.ma
 function daHead(sub) { return '<div class="sh-h"><span class="ic">' + svg("sale") + '</span><div><b>AI Bán Hàng</b><div class="sub">' + esc(sub || "Đơn áo gia đình đặt từ trang web") + '</div></div></div>'; }
 /* link gửi khách vào chọn mẫu, đặt áo từ đầu */
 var DA_WEB = "https://bieuvio.github.io/ai-control/ao/";
-var DA_MOI = "Áo gia đình in tên và số riêng cho từng người.\nNhà 3 người 699.000đ, gồm áo, quần, in tên và số (ship 30.000đ).\n\nBạn chọn mẫu và đặt tại đây:\n" + DA_WEB + "\n\nĐặt cọc bằng mã QR, may trong 5 ngày, theo dõi đơn ngay trên web.\nCần hỗ trợ, nhắn Zalo 0918 203 603.";
+var DA_MOI = "Áo gia đình in tên và số riêng cho từng người.\nMỗi bộ gồm áo, quần, in tên và số. Có 79 mẫu, đổi màu theo ý bạn.\n\nBạn chọn mẫu và tự thiết kế tại đây:\n" + DA_WEB + "\n\nMay trong 5 ngày, giao tận nhà, theo dõi đơn ngay trên web.\nCần hỗ trợ, nhắn Zalo 0918 203 603.";
 function daFoot() { return '<div class="abh-row2"><a class="btn sec" href="' + DA_URL + '" target="_blank" rel="noopener">Mở Sheet</a><button class="btn sec" type="button" id="daReload">Tải lại</button></div><button class="btn sec" type="button" id="daClose">Đóng</button>'; }
 function daBind() { if (el("daReload")) el("daReload").onclick = function () { openDonAo(true); }; if (el("daClose")) el("daClose").onclick = closeSheet; }
 function openDonAo(reload) {

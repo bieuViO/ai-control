@@ -1,12 +1,13 @@
 /* =====================================================================
    ĐƠN ÁO GIA ĐÌNH – mục thứ hai trong nút AI Bán Hàng
    Đơn khách đặt trên trang áo tự ghi vào Google Sheet "Đơn áo gia đình - VB" (Apps Script "Nhận đơn áo - VB").
-   Ở đây: danh sách đơn cần làm, và mỗi đơn đi qua 4 bước: khách duyệt, thu tiền, chọn xưởng, giao hàng.
+   Ở đây: danh sách đơn cần làm, và mỗi đơn đi qua 3 bước: thu tiền, giao xưởng, giao hàng.
+   Khách tự kiểm tra, tự sửa tên/số/size/địa chỉ và nhắn shop ở mục "Tra cứu đơn" trên trang áo (tab TinNhan).
    Tách hẳn khỏi dữ liệu khách VNPT. Nạp sau sales.js, dùng lại: abhApi, abhNorm, abhNum, abhPhone, openSheet, closeSheet, toast, esc, el, svg, fmtMoney.
    Backend: cần 1 dòng của Sheet này trong hằng SHEET_FILES của Code.gs.
    ===================================================================== */
 "use strict";
-var DA = { ID: "1Tp4_mP3j4lIONRc8BbwCGkSpf8963YvO0yhwgwIWY8k", TAB: "DonHang", COC: 0.7, file: "", ds: null, xuong: [], q: "", loc: "moi", moi: 0, seq: 0, mo: null };
+var DA = { ID: "1Tp4_mP3j4lIONRc8BbwCGkSpf8963YvO0yhwgwIWY8k", TAB: "DonHang", COC: 0.7, file: "", ds: null, tin: [], xuong: [], q: "", loc: "moi", moi: 0, seq: 0, mo: null };
 var DA_URL = "https://docs.google.com/spreadsheets/d/" + DA.ID + "/edit";
 var DA_ST = ["Mới", "Đã xác nhận", "Đang may", "Đang giao", "Hoàn tất", "Hủy"];
 /* thứ tự cột trong tab DonHang (bắt đầu từ 1) */
@@ -23,12 +24,13 @@ var DA_C = { ma: 1, tg: 2, ten: 3, sdt: 4, dc: 5, mau: 6, vai: 7, bo: 8, ds: 9, 
     ".da-card .t{display:flex;justify-content:space-between;gap:8px;align-items:center}.da-card .t b{font-size:15px;color:var(--blue)}",
     ".da-card p{margin:4px 0 0;font-size:13px;color:#344054;word-break:break-word}.da-card .m{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:13px;font-weight:700}",
     ".da-no{color:#8E2A20}.da-du{color:#0E6B4C}",
-    ".da-sao{color:#C62828;font-weight:800}.da-v{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px}.da-v i{height:5px;border-radius:9px;background:#DDE5F0}.da-v i.x{background:#0E6B4C}.da-v i.n{background:#F59E0B}.da-card .da-bt{font-weight:700;color:var(--blue)}",
+    ".da-sao{color:#C62828;font-weight:800}.da-v{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:8px}.da-v i{height:5px;border-radius:9px;background:#DDE5F0}.da-v i.x{background:#0E6B4C}.da-v i.n{background:#F59E0B}.da-card .da-bt{font-weight:700;color:var(--blue)}",
     ".da-bc{list-style:none;margin:12px 0 6px;padding:0}.da-bc li{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:8px;background:#fff}.da-bc .h{display:flex;gap:10px;align-items:center}.da-bc .h>i{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;background:#E6ECF5;color:#475467}.da-bc .h b{font-size:15px}.da-bc .h small{display:block;font-size:13px;color:#475467;margin-top:2px}",
     ".da-bc .nay{border:2px solid var(--blue);box-shadow:var(--shadow)}.da-bc .nay .h>i{background:var(--blue);color:#fff}.da-bc .nay .h b{font-size:17px;color:var(--blue)}.da-bc .xong{background:#F1FAF5;border-color:#BFE3D0}.da-bc .xong .h>i{background:#0E6B4C;color:#fff}.da-bc .khoa{background:#F8FAFD}.da-bc .khoa .h b{color:#667085}.da-hd{margin:10px 0 0;font-size:14px;color:#344054}",
     ".da-tick{display:flex!important;gap:12px;align-items:center;min-height:48px;margin:8px 0 0!important;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:14.5px!important;font-weight:400!important;color:#101828!important}.da-tick input{flex:none;width:24px;height:24px;margin:0;accent-color:#0E6B4C}.da-tick:has(input:checked){background:#F1FAF5;border-color:#0E6B4C}",
     ".da-xs button{display:flex;gap:12px;align-items:center;width:100%;min-height:60px;margin-top:8px;padding:10px 14px;text-align:left;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-family:inherit;color:inherit}.da-xs i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #98A2B3}.da-xs b{font-size:16px}.da-xs small{display:block;font-size:13px;color:#475467;margin-top:2px}.da-xs .on{border-color:var(--blue);background:var(--blue-soft)}.da-xs .on i{border:7px solid var(--blue)}",
     ".da-lk{display:block;width:100%;min-height:44px;padding:12px 0;border:0;background:none;color:var(--blue);font:600 14px inherit;font-family:inherit;text-align:center;text-decoration:underline}.da-sua{margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:0 12px}.da-sua summary{min-height:48px;display:flex;align-items:center;font-weight:700;font-size:14px;color:var(--blue);cursor:pointer}.da-sua[open]{padding-bottom:12px}.da-sua select{width:100%}",
+    ".da-card .da-tb{background:#FFF4DC;color:#5C3B00;border-radius:10px;padding:8px 10px;font-weight:600;margin-top:8px}.da-tn{border:2px solid #F59E0B;border-radius:14px;padding:12px;margin-top:12px;background:#FFFCF5}.da-tn.r{border:1px solid var(--line);background:#fff}.da-tn>b{font-size:15px}.da-tn p{margin:8px 0 0;padding:9px 11px;border-radius:11px;background:#F2F4F7;font-size:14px;white-space:pre-line;overflow-wrap:anywhere}.da-tn p small{display:block;color:#475467;font-size:12px}.da-tn p.shop{background:var(--blue-soft)}.da-tn p.moi{background:#FFE9B8}.da-tn textarea,.da-sua textarea{width:100%;min-height:72px;border:1px solid #98A2B3;border-radius:12px;padding:11px 12px;font:inherit;font-size:16px;margin-top:8px}",
     ".da-pre{white-space:pre-line}", ".da-lai{border-radius:12px;padding:10px 12px;margin-top:10px;background:#F8FAFD;border:1px solid var(--line);font-size:13.5px}.da-lai b{font-size:16px}"
   ].join("\n");
   document.head.appendChild(st);
@@ -72,16 +74,19 @@ function daOf(r) {
 }
 function daLoad() {
   var lan = DA.lan || 0;
-  return Promise.all([daRead(DA.TAB, 300, "desc"), daRead("Xuong", 50).catch(function () { return []; })]).then(function (a) {
+  return Promise.all([daRead(DA.TAB, 300, "desc"), daRead("Xuong", 50).catch(function () { return []; }), daRead("TinNhan", 300, "desc").catch(function () { return []; })]).then(function (a) {
     if (lan !== (DA.lan || 0) && DA.ds) return DA.ds;   // vừa lưu đơn trong lúc tải: bỏ dữ liệu cũ
     DA.ds = a[0].filter(function (r) { return /^VB/i.test(String((r.cells || [])[0] || "")); }).map(daOf).sort(function (x, y) { return y.row - x.row; });
+    DA.tin = a[2].filter(function (r) { return /^VB/i.test(String((r.cells || [])[1] || "")); }).map(function (r) { var c = r.cells; return { row: r.row, tg: String(c[0] || ""), ma: String(c[1]).trim(), ai: String(c[2] || "").trim(), nd: String(c[3] || "").replace(/^'(?=[=+\-@])/, ""), xong: !!String(c[4] || "").trim() }; }).sort(function (x, y) { return x.row - y.row; });
     DA.xuong = a[1].filter(function (r) { return String((r.cells || [])[0] || "").trim() && abhNorm(r.cells[0]) !== "ten xuong"; }).map(function (r) {
       var c = r.cells; return { ten: String(c[0]).trim(), zalo: abhPhone(c[1]), meau: abhNum(c[2]), airflow: abhNum(c[3]), inan: abhNum(c[4]), coIn: String(c[4] == null ? "" : c[4]).trim() !== "", nhan: !/^(khong|het|tam)/.test(abhNorm(c[7])) };
     });
     daDem(); return DA.ds;
   });
 }
-function daDem() { DA.moi = (DA.ds || []).filter(function (d) { var b = daBuoc(d); return b >= 1 && b <= 3; }).length; abhPaintBadge(); }
+function daDem() { DA.moi = (DA.ds || []).filter(function (d) { var b = daBuoc(d); return b === 1 || b === 2 || daChuaDoc(d).length; }).length; abhPaintBadge(); }
+function daTinCua(d) { return DA.tin.filter(function (t) { return t.ma === d.ma; }); }
+function daChuaDoc(d) { return DA.tin.filter(function (t) { return t.ma === d.ma && abhNorm(t.ai) === "khach" && !t.xong; }); }
 
 /* ---------- danh sách đơn ---------- */
 function daHead(sub) { return '<div class="sh-h"><span class="ic">' + svg("sale") + '</span><div><b>AI Bán Hàng</b><div class="sub">' + esc(sub || "Đơn áo gia đình đặt từ trang web") + '</div></div></div>'; }
@@ -104,8 +109,9 @@ function openDonAo(reload) {
   });
 }
 var DA_LOC = [
-  { k: "moi", n: "Cần làm", f: function (d) { var b = daBuoc(d); return b >= 1 && b <= 3; } },
-  { k: "lam", n: "Đang may, giao", f: function (d) { return daBuoc(d) === 4; } },
+  { k: "moi", n: "Cần làm", f: function (d) { var b = daBuoc(d); return b === 1 || b === 2 || daChuaDoc(d).length > 0; } },
+  { k: "tin", n: "Khách nhắn", f: function (d) { return daChuaDoc(d).length > 0; } },
+  { k: "lam", n: "Đang may, giao", f: function (d) { return daBuoc(d) === 3; } },
   { k: "no", n: "Chưa thu đủ", f: function (d) { return !d.huy && d.con > 0; } },
   { k: "xuong", n: "Chưa trả xưởng", f: function (d) { return !d.huy && d.von > d.tra; } },
   { k: "all", n: "Tất cả", f: function () { return true; } }
@@ -114,22 +120,22 @@ function daLoc() {
   var q = abhNorm(DA.q), so = DA.q.replace(/\D/g, "");
   if (q) return DA.ds.filter(function (d) { return abhNorm([d.ma, d.ten, d.mau, d.xuong, d.vd, d.dc].join(" ")).indexOf(q) >= 0 || (so.length >= 4 && d.sdt.indexOf(so) >= 0); });
   /* đơn để lâu lên đầu */
-  return DA.ds.filter((DA_LOC.filter(function (l) { return l.k === DA.loc; })[0] || DA_LOC[4]).f).sort(function (x, y) { return daTre(y) - daTre(x) || (daTre(x) ? x.row - y.row : y.row - x.row); });
+  return DA.ds.filter((DA_LOC.filter(function (l) { return l.k === DA.loc; })[0] || DA_LOC[DA_LOC.length - 1]).f).sort(function (x, y) { return (daChuaDoc(y).length > 0) - (daChuaDoc(x).length > 0) || daTre(y) - daTre(x) || (daTre(x) ? x.row - y.row : y.row - x.row); });
 }
 function daThe(d) {
-  var b = daBuoc(d), cls = d.huy ? "" : (b === 5 ? "ok" : (b < 4 ? "hot" : "warm")), i, vach = "";
-  if (b) for (i = 1; i <= 4; i++) vach += '<i class="' + (i < b ? "x" : (i === b ? "n" : "")) + '"></i>';
+  var b = daBuoc(d), cls = d.huy ? "" : (b === 4 ? "ok" : (b < 3 ? "hot" : "warm")), i, vach = "";
+  if (b) for (i = 1; i <= 3; i++) vach += '<i class="' + (i < b ? "x" : (i === b ? "n" : "")) + '"></i>';
   return '<button type="button" class="da-card" data-dmo="' + d.row + '"><span class="t"><b>' + esc(d.ma) + '</b><span class="abh-tag ' + cls + '">' + esc(d.tt) + '</span></span>' +
     '<p>' + esc([d.ten, d.sdt].filter(Boolean).join(" · ")) + '</p><p>' + esc([d.mau, d.vai, d.bo ? d.bo + " bộ" : ""].filter(Boolean).join(" · ")) + '</p>' +
     '<span class="m"><span>' + daTien(d.tong) + '</span><span class="' + (d.con > 0 ? "da-no" : "da-du") + '">' + (d.con > 0 ? (d.nhan > 0 ? "Còn thu " + daTien(d.con) : "Chưa thanh toán") : "Đã thu đủ") + '</span></span>' +
     '<p>' + esc(d.xuong ? "Xưởng: " + d.xuong : "Chưa chọn xưởng") + '</p>' + (vach ? '<span class="da-v">' + vach + '</span>' : '') +
-    '<p class="da-bt">' + esc(daTenBuoc(d)) + (daTre(d) ? ' <span class="da-no">· đặt ' + daNgay(d) + ' ngày trước</span>' : '') + '</p></button>';
+    '<p class="da-bt">' + esc(daTenBuoc(d)) + (daTre(d) ? ' <span class="da-no">· đặt ' + daNgay(d) + ' ngày trước</span>' : '') + '</p>' + (daChuaDoc(d).length ? '<p class="da-tb">Khách nhắn: ' + esc(daChuaDoc(d).slice(-1)[0].nd.slice(0, 90)) + '</p>' : '') + '</button>';
 }
 function daVe() {
   var ok = DA.ds.filter(function (d) { return !d.huy; }), tong = function (f) { return ok.reduce(function (a, d) { return a + f(d); }, 0); };
   if (!DA.q && DA.loc === "moi" && !DA.moi) DA.loc = "all";
   openSheet(daHead() + daSeg("ao") +
-    '<div class="abh-kpi">' + abhKpi("Cần làm ngay", String(DA.moi), DA.moi > 0) + abhKpi("Đang may, giao", String(DA.ds.filter(DA_LOC[1].f).length)) +
+    '<div class="abh-kpi">' + abhKpi("Cần làm ngay", String(DA.moi), DA.moi > 0) + abhKpi("Đang may, giao", String(DA.ds.filter(function (d) { return daBuoc(d) === 3; }).length)) +
     abhKpi("Khách còn nợ", daTien(tong(function (d) { return Math.max(0, d.con); }))) + abhKpi("Lãi tạm tính", daTien(tong(function (d) { return d.lai || 0; }))) + '</div>' +
     '<div class="da-q"><input id="daQ" type="search" placeholder="Tìm mã đơn, SĐT, tên, xưởng" aria-label="Tìm đơn" value="' + esc(DA.q) + '"></div><div class="da-loc" id="daLoc"></div><div id="daList"></div>' + daFoot());
   daBind(); daVeDs();
@@ -147,104 +153,96 @@ function daVeDs() {
 /* Bảng size của shop, trùng SIZE_INFO trong ao/index.html: sửa thì sửa cả 2 nơi */
 var DA_SIZE = { "Bé 3-5 tuổi": "12-18kg, 95-110cm", "Bé 6-8 tuổi": "18-25kg, 110-128cm", "Bé 9-11 tuổi": "25-35kg, 128-145cm", "Bé 12-14 tuổi": "35-45kg, 145-158cm", "S": "45-52kg, 150-158cm", "M": "52-60kg, 158-165cm", "L": "60-68kg, 165-172cm", "XL": "68-76kg, 170-176cm", "2XL": "76-84kg, 174-180cm", "3XL": "84-92kg, 176-185cm" };
 function daSizeDon(d) {
-  var co = []; (d.ds + "\n" + d.nd).split("\n").forEach(function (x) { var m = x.match(/size\s+(Bé \d+-\d+ tuổi|3XL|2XL|XL|L|M|S)(?=\s*(,|x\d|$))/); if (m && co.indexOf(m[1]) < 0) co.push(m[1]); });
+  var co = []; (d.ds || d.nd).split("\n").forEach(function (x) { var m = x.match(/size\s+(Bé \d+-\d+ tuổi|3XL|2XL|XL|L|M|S)(?=\s*(,|x\d|$))/); if (m && co.indexOf(m[1]) < 0) co.push(m[1]); });
   return co.length ? "\n\nMay theo bảng size của shop:\n" + Object.keys(DA_SIZE).filter(function (k) { return co.indexOf(k) >= 0; }).map(function (k) { return "- " + k + ": " + DA_SIZE[k]; }).join("\n") : "";
 }
 function daTinXuong(d) {   // không kèm tên, SĐT, địa chỉ khách
-  var spec = d.nd.split("\n").filter(function (x) { return !/^(Người nhận|Địa chỉ|Ghi chú:|Mã đơn|Tổng )/.test(x.trim()); }).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  var spec = d.nd.split("\n").filter(function (x) { return !/^(Người nhận|Địa chỉ|Ghi chú:|Mã đơn|Tổng )/.test(x.trim()); }).join("\n").replace(/\n{3,}/g, "\n\n").trim(), xong = false;
+  /* danh sách trong nội dung gốc có thể cũ hơn cột Tên, số, size: luôn dùng cột đó */
+  if (d.ds) { spec = spec.split("\n").filter(function (x) { return !/^- Dòng \d+:/.test(x); }).join("\n").replace(/^(Danh sách[^\n]*)$/m, function (x) { xong = true; return x + "\n" + daDsMay(d); }); if (spec && !xong) spec += "\n\n" + daDsMay(d); }
   return "ĐƠN MAY " + d.ma + "\n" + (spec || ("Mẫu: " + d.mau + "\nLoại vải: " + d.vai + "\n" + d.ds)) + "\nTổng: " + d.bo + " bộ" + daSizeDon(d) + "\n\nXưởng báo giúp: nhận được không, ngày xong, tổng tiền.";
 }
+function daDsMay(d) { return d.ds.split("\n").map(function (x) { var i = x.search(/(^|, )(số \d|size )/); return "- " + (i > 0 ? "in tên " + x.slice(0, i).toUpperCase() + x.slice(i) : x); }).join("\n"); }
 function daTinGiao(d) {
   var con = Math.max(0, d.con);
   return "GIAO ĐƠN " + d.ma + "\n" + d.mau + ", " + d.bo + " bộ:\n" + d.ds + "\n\nNgười nhận: " + d.ten + " - " + d.sdt + "\nĐịa chỉ: " + d.dc + "\nNgười gửi: VB, 0918 203 603" +
     (con ? "\nThu hộ: " + daTien(con) + " tiền áo, tiền về shop VB" : "\nKhông thu hộ, khách đã trả đủ tiền áo") + (d.vd ? "\nMã vận đơn: " + d.vd : "");
-}
-function daTinKhach(d) {
-  var coc = Math.ceil(d.tong * DA.COC / 1000) * 1000;
-  return "Chào " + d.ten + ", bên mình đã nhận đơn " + d.ma + ".\n" + d.mau + ", vải " + d.vai + ", " + d.bo + " bộ:\n" + d.ds +
-    "\nTiền áo: " + daTien(d.tong) + (d.ship ? "\nPhí ship: " + daTien(d.ship) : " (chưa gồm phí ship)") +
-    "\n\nBạn kiểm tra giúp tên, số và size. Đúng rồi thì chuyển khoản hết, hoặc cọc 70% là " + daTien(coc) + ", phần còn lại trả khi nhận hàng. Nội dung chuyển khoản: " + d.ma + ".\nÁo may trong 5 ngày sau khi bạn duyệt mẫu.";
 }
 function daChep(t, m) {
   var cu = function () { var a = document.createElement("textarea"); a.value = t; a.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(a); a.select(); var ok = false; try { ok = document.execCommand("copy"); } catch (e) {} a.remove(); toast(ok ? m : "Không chép được, anh thử lại"); };
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { toast(m); }, cu); else cu();
 }
 
-/* ---------- quy trình 4 bước ----------
+/* ---------- quy trình 3 bước ----------
    Bước suy ra từ cột Trạng thái, không cần thêm cột trong Sheet:
-   Mới → 1 | Đã xác nhận, chưa thu tiền → 2 | Đã xác nhận, đã thu → 3 | Đang may, Đang giao → 4 | Hoàn tất → 5 (xong) | Hủy → 0
-   Dấu * = bắt buộc xong mới mở bước sau. */
+   Mới / Đã xác nhận, chưa thu tiền → 1 | đã thu tiền → 2 | Đang may, Đang giao → 3 | Hoàn tất → 4 (xong) | Hủy → 0
+   Dấu * = bắt buộc xong mới mở bước sau. Vào bước 3 là khách hết tự sửa đơn trên web. */
 var DA_B = [null,
-  { n: "Khách duyệt đơn", sao: 1, v: "Chờ khách duyệt" },
-  { n: "Thu tiền khách", sao: 1, v: "Chờ thu tiền" },
-  { n: "Chọn xưởng may", sao: 1, v: "Chờ chọn xưởng" },
-  { n: "Giao hàng, thu nốt", sao: 0, v: "Giao hàng, thu nốt" }];
+  { n: "Thu tiền khách", sao: 1, v: "Chờ khách chuyển tiền" },
+  { n: "Giao xưởng may", sao: 1, v: "Chờ giao xưởng" },
+  { n: "Giao hàng, thu nốt", sao: 0, v: "" }];
 function daThuSau(d) { return /\[Thu sau\]/i.test(d.ghi); }
 function daBuoc(d) {
   var t = abhNorm(d.tt);
-  if (d.huy) return 0; if (t === "hoan tat") return 5; if (t === "dang may" || t === "dang giao") return 4;
-  if (t === "da xac nhan") return d.nhan > 0 || daThuSau(d) ? 3 : 2;
-  return 1;
+  if (d.huy) return 0; if (t === "hoan tat") return 4; if (t === "dang may" || t === "dang giao") return 3;
+  return d.nhan > 0 || daThuSau(d) ? 2 : 1;
 }
 function daTenBuoc(d) {
-  var b = daBuoc(d); if (b === 0) return "Đã hủy"; if (b === 5) return "Xong";
-  if (b === 4) return abhNorm(d.tt) === "dang giao" ? "Bước 4/4: Đang giao, chờ thu nốt" : "Bước 4/4: Đang may, chờ giao";
-  return "Bước " + b + "/4: " + DA_B[b].v;
+  var b = daBuoc(d); if (b === 0) return "Đã hủy"; if (b === 4) return "Xong";
+  return "Bước " + b + "/3: " + (b === 3 ? (abhNorm(d.tt) === "dang giao" ? "Đang giao, chờ thu nốt" : "Đang may, chờ giao") : DA_B[b].v);
 }
 function daNgay(d) { var m = d.tg.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (!m) return 0; var a = new Date(+m[3], m[2] - 1, +m[1]), n = new Date(); return Math.max(0, Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - a) / 864e5)); }
-/* đơn để lâu: bước 1-3 quá 1 ngày, đang may quá 7 ngày, đang giao quá 12 ngày kể từ ngày đặt */
-function daTre(d) { var b = daBuoc(d), n = daNgay(d); return (b >= 1 && b <= 3 && n > 1) || (b === 4 && n > (abhNorm(d.tt) === "dang giao" ? 12 : 7)); }
+/* đơn để lâu: chưa thu tiền hoặc chưa giao xưởng quá 1 ngày, đang may quá 7 ngày, đang giao quá 12 ngày kể từ ngày đặt */
+function daTre(d) { var b = daBuoc(d), n = daNgay(d); return ((b === 1 || b === 2) && n > 1) || (b === 3 && n > (abhNorm(d.tt) === "dang giao" ? 12 : 7)); }
 
 /* ---------- chi tiết 1 đơn ---------- */
 function daMo(row, xem) {
   var d = DA.ds.filter(function (x) { return x.row === row; })[0]; if (!d) return; DA.mo = d;
   var b = daBuoc(d), giao = abhNorm(d.tt) === "dang giao", anh = /^https:\/\//.test(d.anh);
   var so = function (id, nhan, v, ph) { return '<div><label for="' + id + '">' + nhan + '</label><input id="' + id + '" type="text" inputmode="numeric" value="' + (v ? v : "") + '" placeholder="' + (ph || "0") + '"></div>'; };
-  var tick = function (id, t) { return '<label class="da-tick"><input type="checkbox" id="' + id + '"><span><b class="da-sao">*</b> ' + t + '</span></label>'; };
   var nutAnh = anh ? '<a class="btn sec" style="display:block;text-align:center;text-decoration:none" href="' + esc(d.anh) + '" target="_blank" rel="noopener">Xem ảnh mẫu áo</a>' : '';
   var bang = function (ds) { return '<dl class="abh-dl">' + ds.filter(function (x) { return x[1]; }).map(function (x) { return '<dt>' + esc(x[0]) + '</dt><dd class="da-pre">' + esc(x[1]) + '</dd>'; }).join("") + '</dl>'; };
   var nut = function (id, t) { return '<button class="btn" type="button" id="' + id + '">' + t + '</button>'; };
   var cocV = Math.ceil(d.tong * DA.COC / 1000) * 1000, con = Math.max(0, d.con);
   var tens = DA.xuong.map(function (x) { return x.ten; }); if (d.xuong && tens.indexOf(d.xuong) < 0) tens.push(d.xuong);
 
+  /* tự chọn xưởng: mẫu KH là của Makan; nếu chỉ còn 1 xưởng đang nhận thì chọn xưởng đó */
+  var xn = DA.xuong.filter(function (x) { return x.nhan; }), xuTu = d.xuong || (/KH\d{4}/.test(d.mau) && xn.filter(function (x) { return abhNorm(x.ten) === "makan"; }).length ? xn.filter(function (x) { return abhNorm(x.ten) === "makan"; })[0].ten : (xn.length === 1 ? xn[0].ten : ""));
+  var xz = (daXuong(d.xuong) || {}).zalo || "", tin = daTinCua(d), moi = daChuaDoc(d);
   /* tóm tắt bước đã xong */
-  var xongTxt = { 1: "Khách đã duyệt mẫu, tên, số, size", 2: d.nhan > 0 ? "Đã thu " + daTien(d.nhan) + (con ? ", còn " + daTien(con) : ", đủ tiền") : (daThuSau(d) ? "Khách quen, thu sau" : "Chưa ghi tiền"), 3: (d.xuong || "Chưa ghi xưởng") + (d.von ? ", giá vốn " + daTien(d.von) : ""), 4: (d.vd ? "Vận đơn " + d.vd : "Đã giao") };
+  var xongTxt = { 1: d.nhan > 0 ? "Đã thu " + daTien(d.nhan) + (con ? ", còn " + daTien(con) : ", đủ tiền") : (daThuSau(d) ? "Khách quen, thu sau" : "Chưa ghi tiền"), 2: (d.xuong || "Chưa ghi xưởng") + (d.von ? ", giá vốn " + daTien(d.von) : ""), 3: (d.vd ? "Vận đơn " + d.vd : "Đã giao") };
   var than = {
-    1: function () { return '<p class="da-hd">Gửi tin cho khách, chờ khách trả lời đồng ý rồi mới tích.</p>' +
-      bang([["Mẫu áo", d.mau], ["Vải", d.vai], ["Số bộ", d.bo], ["Tên, số, size", d.ds], ["SĐT", d.sdt], ["Địa chỉ", d.dc], ["Khách dặn", d.ghi]]) + nutAnh +
-      '<div class="abh-two">' + so("daShip", "Phí ship báo khách", d.ship) + '</div>' +
-      '<div class="abh-row2"><button type="button" class="btn sec" id="daKhach">1. Chép tin</button><a class="btn sec" href="https://zalo.me/' + esc(d.sdt) + '" target="_blank" rel="noopener">2. Mở Zalo dán</a></div>' +
-      tick("daT1", "Khách duyệt <b>mẫu áo, tên và số</b>") + tick("daT2", "Khách xác nhận <b>size từng người</b>") + tick("daT3", "Đúng <b>địa chỉ, số điện thoại</b> nhận hàng") + nut("daN1", "Xong bước 1"); },
-    2: function () { return '<p class="da-hd">Chỉ ghi khi tiền đã vào tài khoản. Nội dung chuyển khoản: <b>' + esc(d.ma) + '</b></p>' +
+    1: function () { return '<p class="da-hd">Chỉ ghi khi tiền đã vào tài khoản. Nội dung chuyển khoản: <b>' + esc(d.ma) + '</b></p>' +
       '<div class="abh-st"><button type="button" id="daCoc">Cọc 70%: ' + daTien(cocV) + '</button><button type="button" id="daDu">Trả hết: ' + daTien(d.tong) + '</button></div>' +
-      '<div class="abh-two">' + so("daNhan", '<b class="da-sao">*</b> Số tiền đã nhận', d.nhan) + '</div><div class="da-lai" id="daLai" role="status"></div>' + nut("daN2", "Đã nhận tiền, sang bước 3") +
+      '<div class="abh-two">' + so("daNhan", '<b class="da-sao">*</b> Số tiền đã nhận', d.nhan) + so("daShip", "Phí ship khách trả", d.ship) + '</div><div class="da-lai" id="daLai" role="status"></div>' + nut("daN2", "Đã nhận tiền") +
       '<button type="button" class="da-lk" id="daSau">Khách quen, may trước thu sau</button>'; },
-    3: function () { return '<p class="da-hd"><b class="da-sao">*</b> Bấm chọn 1 xưởng nhận may:</p>' +
-      '<div class="da-xs" id="daX" role="group" aria-label="Chọn xưởng">' + (tens.length ? tens.map(function (t) { var x = daXuong(t), g = daGiaXuong(d, x); return '<button type="button" data-x="' + esc(t) + '" aria-pressed="' + (t === d.xuong) + '"' + (t === d.xuong ? ' class="on"' : '') + '><i></i><span><b>' + esc(t) + '</b><small>' + (x && !x.nhan ? "Đang tạm ngưng nhận" : (g ? daTien(g) + " cho " + esc(d.bo) + " bộ" + (x.coIn ? "" : ", chưa gồm phí in") : "Chưa có giá cho vải này")) + '</small></span></button>'; }).join("") : '') + '</div>' +
+    2: function () { return '<p class="da-hd">' + (xuTu && !d.xuong ? 'Đã chọn sẵn <b>' + esc(xuTu) + '</b>. Bấm xưởng khác nếu muốn đổi.' : '<b class="da-sao">*</b> Bấm chọn 1 xưởng nhận may:') + '</p>' +
+      '<div class="da-xs" id="daX" role="group" aria-label="Chọn xưởng">' + (tens.length ? tens.map(function (t) { var x = daXuong(t), g = daGiaXuong(d, x); return '<button type="button" data-x="' + esc(t) + '" aria-pressed="' + (t === xuTu) + '"' + (t === xuTu ? ' class="on"' : '') + '><i></i><span><b>' + esc(t) + '</b><small>' + (x && !x.nhan ? "Đang tạm ngưng nhận" : (g ? daTien(g) + " cho " + esc(d.bo) + " bộ" + (x.coIn ? "" : ", chưa gồm phí in") : "Chưa có giá cho vải này")) + '</small></span></button>'; }).join("") : '') + '</div>' +
       '<a class="da-lk" href="' + DA_URL + '#gid=101" target="_blank" rel="noopener">+ Thêm xưởng khác (tab Xuong trong Sheet)</a>' +
-      '<div class="abh-two">' + so("daVon", "Tiền trả xưởng", d.von) + '</div>' +
-      '<button type="button" class="btn sec" id="daMay">Chép đơn may gửi xưởng</button>' + nutAnh +
-      '<div class="sub">Đơn may không có tên, SĐT khách. Gửi kèm ảnh mẫu.</div>' + tick("daT1", 'Xưởng <b>đã nhận</b> đơn <b>' + esc(d.ma) + '</b>') + nut("daN3", "Xong bước 3, bắt đầu may"); },
-    4: function () {
-      if (!giao) return '<p class="da-hd">Xưởng ' + esc(d.xuong || "") + ' đang may. May xong thì gửi hàng.</p>' + (con ? '<div class="note">Khi giao còn thu <b>' + daTien(con) + '</b>' + (d.ship ? ' và phí ship ' + daTien(d.ship) : '') + '. Tạo vận đơn bằng tài khoản của anh để tiền thu hộ về anh.</div>' : '<div class="note info">Khách đã trả đủ tiền áo.</div>') +
+      '<div class="abh-two">' + so("daVon", "Tiền trả xưởng", d.von || daGiaXuong(d, daXuong(xuTu))) + '</div>' + bang([["Mẫu áo", d.mau], ["Tên, số, size", d.ds]]) +
+      '<div class="sub">Bấm nút dưới là khóa đơn: khách hết tự sửa, app chép sẵn đơn may.</div>' + nut("daN3", "Giao xưởng, chép đơn may"); },
+    3: function () {
+      if (!giao) return '<div class="da-lai"><b>1. Gửi đơn may cho ' + esc(d.xuong || "xưởng") + '</b><div class="abh-row2"><button type="button" class="btn sec" id="daMay">Chép đơn may</button>' + (xz ? '<a class="btn sec" href="https://zalo.me/' + esc(xz) + '" target="_blank" rel="noopener">Mở Zalo xưởng</a>' : '') + '</div>' + nutAnh + '<button type="button" class="da-lk" id="daDoi">Xưởng không nhận? Đổi xưởng khác</button></div><p class="da-hd"><b>2. May xong thì gửi hàng</b></p>' + (con ? '<div class="note">Khi giao còn thu <b>' + daTien(con) + '</b>' + (d.ship ? ' và phí ship ' + daTien(d.ship) : '') + '. Tạo vận đơn bằng tài khoản của anh để tiền thu hộ về anh.</div>' : '<div class="note info">Khách đã trả đủ tiền áo.</div>') +
         '<button type="button" class="btn sec" id="daGiao">Chép thông tin giao cho xưởng</button><label for="daVd">Mã vận đơn</label><input id="daVd" type="text" autocomplete="off" value="' + esc(d.vd) + '">' +
         '<div class="abh-two">' + so("daTra", "Đã trả xưởng", d.tra) + '</div>' + (d.von > d.tra ? '<div class="abh-st"><button type="button" id="daTraDu">Trả đủ xưởng: ' + daTien(d.von) + '</button></div>' : '') + nut("daN4", "Đã gửi hàng");
       return '<p class="da-hd">Hàng đang trên đường' + (d.vd ? ", vận đơn <b>" + esc(d.vd) + "</b>" : "") + '.</p>' + (con ? '<div class="note">Còn phải thu <b>' + daTien(con) + '</b>. Tiền về rồi mới bấm hoàn tất.</div>' : '<div class="note info">Khách đã trả đủ tiền áo.</div>') +
         (d.von > d.tra ? '<div class="note">Còn phải trả xưởng <b>' + daTien(d.von - d.tra) + '</b>.</div><div class="abh-two">' + so("daTra", "Đã trả xưởng", d.tra) + '</div><div class="abh-st"><button type="button" id="daTraDu">Trả đủ xưởng: ' + daTien(d.von) + '</button></div>' : '') +
         nut("daN5", con ? "Khách đã nhận, thu đủ " + daTien(con) : "Khách đã nhận hàng, hoàn tất"); }
   };
-  var buoc = [1, 2, 3, 4].map(function (i) {
-    var st = b === 5 || i < b ? "xong" : (i === b ? "nay" : "khoa");
+  var buoc = [1, 2, 3].map(function (i) {
+    var st = b === 4 || i < b ? "xong" : (i === b ? "nay" : "khoa");
     return '<li class="' + st + '"' + (st === "nay" ? ' aria-current="step"' : '') + '><div class="h"><i>' + (st === "xong" ? "✓" : i) + '</i><div><b>' + DA_B[i].n + (DA_B[i].sao ? ' <span class="da-sao">*</span>' : '') + '</b>' +
       (st === "xong" ? '<small>' + esc(xongTxt[i]) + '</small>' : (st === "khoa" ? '<small>Mở khi xong bước ' + (i - 1) + '</small>' : '')) + '</div></div>' + (st === "nay" ? '<div class="c">' + than[i]() + '</div>' : '') + '</li>';
   }).join("");
   openSheet('<div class="sh-h"><span class="ic">' + svg("sale") + '</span><div><b>' + esc(d.ma) + ' · ' + esc(d.ten) + '</b><div class="sub">' + esc(d.sdt) + ' · ' + daTien(d.tong) + (daTre(d) ? ' · <span class="da-no">đặt ' + daNgay(d) + ' ngày trước</span>' : '') + '</div></div></div>' +
+    (moi.length ? daKhungTin(tin, moi) : '') +
     (b === 0 ? '<div class="note err">Đơn đã hủy.</div>' : '<ol class="da-bc">' + buoc + '</ol><div class="sub"><span class="da-sao">*</span> Bước bắt buộc, xong mới mở bước sau.</div>') +
-    (b === 5 ? '<div class="note info">Đơn hoàn tất.' + (d.lai !== null ? ' Lãi tạm tính ' + daTien(d.lai) + '.' : '') + '</div>' : '') +
+    (b === 4 ? '<div class="note info">Đơn hoàn tất.' + (d.lai !== null ? ' Lãi tạm tính ' + daTien(d.lai) + '.' : '') + '</div>' : '') +
+    (moi.length ? '' : daKhungTin(tin, moi)) +
     '<div class="abh-row2"><a class="btn sec" href="tel:' + esc(d.sdt) + '">Gọi khách</a><a class="btn sec" href="https://zalo.me/' + esc(d.sdt) + '" target="_blank" rel="noopener">Zalo khách</a></div>' +
     '<details class="da-sua"' + (xem ? ' open' : '') + '><summary>Xem đủ thông tin, sửa tay, hủy đơn</summary>' + bang([["Địa chỉ", d.dc], ["Mẫu áo", d.mau], ["Vải", d.vai], ["Số bộ", d.bo], ["Tên, số, size", d.ds], ["Đặt lúc", d.tg], ["Xưởng", d.xuong], ["Mã vận đơn", d.vd]]) + nutAnh +
     '<div class="abh-two">' + so("sNhan", "Khách đã trả", d.nhan) + so("sShip", "Phí ship", d.ship) + so("sVon", "Giá vốn xưởng", d.von) + so("sTra", "Đã trả xưởng", d.tra) + '</div>' +
-    '<label for="sXuong">Xưởng</label><select id="sXuong"><option value="">Chưa chọn</option>' + tens.map(function (t) { return '<option' + (t === d.xuong ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join("") + '</select>' +
+    '<label for="sDs">Tên, số, size (mỗi người 1 dòng)</label><textarea id="sDs">' + esc(d.ds) + '</textarea><label for="sDc">Địa chỉ</label><input id="sDc" type="text" value="' + esc(d.dc) + '"><label for="sXuong">Xưởng</label><select id="sXuong"><option value="">Chưa chọn</option>' + tens.map(function (t) { return '<option' + (t === d.xuong ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join("") + '</select>' +
     '<label for="sVd">Mã vận đơn</label><input id="sVd" type="text" autocomplete="off" value="' + esc(d.vd) + '"><label for="sGhi">Ghi chú</label><input id="sGhi" type="text" value="' + esc(d.ghi) + '">' +
     '<label for="sTt">Trạng thái</label><select id="sTt">' + DA_ST.map(function (s) { return '<option' + (s === d.tt ? ' selected' : '') + '>' + s + '</option>'; }).join("") + '</select>' +
     '<button class="btn sec" type="button" id="sLuu">Lưu phần sửa tay</button></details>' +
@@ -252,47 +250,64 @@ function daMo(row, xem) {
 
   var v = function (id) { return abhNum(el(id).value); }, on = function (id, f) { if (el(id)) el(id).onclick = f; };
   /* lưu các cột đổi, rồi mở lại đúng đơn này ở bước kế tiếp */
-  var luu = function (o, nutId, loi) {
+  var luu = function (o, nutId, loi, tiep) {
     var ch = Object.keys(o).filter(function (k) { return o[k] !== d[k]; }).map(function (k) { return { col: DA_C[k], value: o[k] }; });
     if (!ch.length) { toast("Chưa có thay đổi nào"); return; }
     var n = el(nutId), cu = n.textContent; n.disabled = true; n.textContent = "Đang lưu…";
     abhApi("sheet.update", { file: DA.file, tab: DA.TAB, row: d.row, check: { col: 1, value: d.ma }, changes: ch }).then(function () {
       DA.lan = (DA.lan || 0) + 1; var m = DA.ds.filter(function (x) { return x.row === d.row; })[0]; if (m && m !== d) { if (DA.mo === d) DA.mo = m; d = m; }
       Object.keys(o).forEach(function (k) { d[k] = o[k]; }); d.con = d.tong - d.nhan; d.lai = d.von > 0 ? d.tong - d.von : null; d.huy = abhNorm(d.tt) === "huy"; daDem();
-      toast(d.ma + ": " + loi); if (DA.mo === d) { daMo(d.row); var s = document.querySelector(".da-bc .nay"); if (s) s.scrollIntoView({ block: "nearest" }); }
+      toast(d.ma + ": " + loi); if (tiep) return tiep(); if (DA.mo === d) { daMo(d.row); var s = document.querySelector(".da-bc .nay"); if (s) s.scrollIntoView({ block: "nearest" }); }
     }).catch(function (e) { n.disabled = false; n.textContent = cu; toast("Không lưu được: " + e.message); });
   };
-  var thieu = function (ids) { var t = ids.filter(function (i) { return !el(i).checked; }); if (t.length) { toast("Còn " + t.length + " ô có dấu * chưa tích"); el(t[0]).closest("label").scrollIntoView({ block: "center" }); } return t.length; };
-  on("daKhach", function () { daChep(daTinKhach(Object.assign({}, d, { ship: v("daShip") })), "Đã chép tin, mở Zalo khách rồi dán"); });
-  on("daN1", function () { if (!thieu(["daT1", "daT2", "daT3"])) luu({ ship: v("daShip"), tt: "Đã xác nhận" }, "daN1", "xong bước 1"); });
   if (el("daNhan")) {
     var tinh = function () { var n = v("daNhan"), c = d.tong - n; el("daLai").innerHTML = !n ? "Chưa nhập số tiền." : (c > 0 ? 'Còn thu khi giao: <b class="da-no">' + daTien(c) + '</b>' + (n < d.tong * .5 ? '<br><span class="da-no">Dưới 50%, dễ không đủ trả xưởng.</span>' : '') : '<b class="da-du">Đã thu đủ</b>'); };
     el("daNhan").oninput = tinh; tinh();
     on("daCoc", function () { el("daNhan").value = cocV; tinh(); }); on("daDu", function () { el("daNhan").value = d.tong; tinh(); });
     on("daN2", function () { var n = v("daNhan"); if (!n) { toast("Nhập số tiền khách đã chuyển"); el("daNhan").focus(); return; }
-      if (n > d.tong + d.ship && !confirm("Số tiền " + daTien(n) + " lớn hơn giá trị đơn. Vẫn lưu?")) return; luu({ nhan: n }, "daN2", "đã ghi " + daTien(n)); });
-    on("daSau", function () { if (confirm("Cho đơn " + d.ma + " may trước, chưa thu tiền?")) luu({ ghi: (d.ghi + " [Thu sau]").trim() }, "daSau", "khách trả sau"); });
+      if (n > d.tong + v("daShip") && !confirm("Số tiền " + daTien(n) + " lớn hơn giá trị đơn. Vẫn lưu?")) return; luu({ nhan: n, ship: v("daShip"), tt: "Đã xác nhận" }, "daN2", "đã ghi " + daTien(n)); });
+    on("daSau", function () { if (confirm("Cho đơn " + d.ma + " may trước, chưa thu tiền?")) luu({ ghi: (d.ghi + " [Thu sau]").trim(), tt: "Đã xác nhận" }, "daSau", "khách trả sau"); });
   }
   if (el("daX")) {
-    var xu = d.xuong;
+    var xu = xuTu;
     Array.prototype.forEach.call(el("daX").querySelectorAll("button"), function (bt) { bt.onclick = function () {
       Array.prototype.forEach.call(el("daX").querySelectorAll("button"), function (x) { x.classList.toggle("on", x === bt); x.setAttribute("aria-pressed", x === bt); });
-      xu = bt.getAttribute("data-x"); var g = daGiaXuong(d, daXuong(xu)); el("daVon").value = g || ""; el("daT1").checked = false;
+      xu = bt.getAttribute("data-x"); var g = daGiaXuong(d, daXuong(xu)); el("daVon").value = g || "";
       if (/KH\d{4}/.test(d.mau) && abhNorm(xu) !== "makan") toast("Mẫu mã KH là của Makan, anh hỏi Makan trước khi đưa xưởng khác");
     }; });
-    on("daMay", function () { if (!xu) { toast("Chọn xưởng trước đã"); return; } daChep(daTinXuong(d), "Đã chép đơn may, gửi cho " + xu + " kèm ảnh mẫu"); });
-    on("daN3", function () { if (!xu) { toast("Chưa chọn xưởng"); el("daX").scrollIntoView({ block: "center" }); return; } if (thieu(["daT1"])) return;
+    on("daN3", function () { if (!xu) { toast("Chưa chọn xưởng"); el("daX").scrollIntoView({ block: "center" }); return; }
       var vo = v("daVon"); if (!vo) { toast("Nhập tiền trả xưởng"); el("daVon").focus(); return; }
-      if (confirm("Đơn " + d.ma + " của " + d.ten + "\n" + d.bo + " bộ, giao xưởng " + xu + ", " + daTien(vo) + ".\nĐúng chưa?")) luu({ xuong: xu, von: vo, tt: "Đang may" }, "daN3", xu + " đang may"); });
+      if (moi.length && !confirm("Khách có " + moi.length + " tin chưa trả lời:\n" + moi.slice(-1)[0].nd + "\n\nVẫn giao xưởng?")) return;
+      if (!confirm("Đơn " + d.ma + " của " + d.ten + "\n" + d.bo + " bộ, giao xưởng " + xu + ", " + daTien(vo) + ".\nĐúng chưa?")) return;
+      /* khóa đơn trước, rồi tải lại để lấy đúng bản khách sửa sau cùng */
+      luu({ xuong: xu, von: vo, tt: "Đang may" }, "daN3", "đã giao " + xu, function () {
+        return daLoad().then(function () { var m = DA.ds.filter(function (x) { return x.ma === d.ma; })[0]; if (!m) return; DA.mo = m; daMo(m.row); daChep(daTinXuong(m), "Đã chép đơn may " + m.ma + ", dán vào Zalo " + xu); });
+      }); });
   }
+  on("daMay", function () { daChep(daTinXuong(d), "Đã chép đơn may, gửi kèm ảnh mẫu"); });
+  on("daDoi", function () { if (confirm("Rút đơn " + d.ma + " khỏi " + d.xuong + " để chọn xưởng khác?")) luu({ xuong: "", von: 0, tt: "Đã xác nhận" }, "daDoi", "chọn lại xưởng"); });
+  on("tnGui", function () { var t = el("tnNd").value.trim(); if (!t) { toast("Nhập nội dung trả lời"); return; } var n = el("tnGui"); n.disabled = true; n.textContent = "Đang gửi…";
+    var g = new Date(), h2 = function (x) { return (x < 10 ? "0" : "") + x; }, tg = h2(g.getDate()) + "/" + h2(g.getMonth() + 1) + "/" + g.getFullYear() + " " + h2(g.getHours()) + ":" + h2(g.getMinutes());
+    abhApi("sheet.append", { file: DA.file, tab: "TinNhan", values: [tg, d.ma, "Shop", /^[=+\-@]/.test(t) ? "'" + t : t, "x"] }).then(function () { return daDaDoc(moi); }).then(function () { toast("Đã trả lời, khách xem trong Tra cứu đơn"); return daLoad(); }).then(function () { if (DA.mo && DA.mo.ma === d.ma) daMo(d.row); })
+      .catch(function (e) { n.disabled = false; n.textContent = "Gửi trả lời"; toast("Không gửi được: " + e.message); }); });
+  on("tnXong", function () { var n = el("tnXong"); n.disabled = true; daDaDoc(moi).then(function () { toast("Đã đánh dấu xử lý"); daDem(); daMo(d.row); }).catch(function (e) { n.disabled = false; toast("Không lưu được: " + e.message); }); });
   on("daTraDu", function () { el("daTra").value = d.von; });
   on("daGiao", function () { daChep(daTinGiao(d), "Đã chép thông tin giao hàng"); });
   on("daN4", function () { var vd = el("daVd").value.trim(); if (!vd && !confirm("Chưa có mã vận đơn. Vẫn chuyển sang Đang giao?")) return; luu({ vd: vd, tra: v("daTra"), tt: "Đang giao" }, "daN4", "đang giao"); });
   on("daN5", function () { var tr = el("daTra") ? v("daTra") : d.tra; if (d.con > 0 && !confirm("Đã nhận đủ " + daTien(d.con) + " còn lại của " + d.ma + "?")) return; if (d.von > tr && !confirm("Còn nợ xưởng " + daTien(d.von - tr) + ". Vẫn hoàn tất?")) return;
     luu({ nhan: Math.max(d.nhan, d.tong), tra: tr, tt: "Hoàn tất" }, "daN5", "hoàn tất"); });
   on("sLuu", function () { var tt = el("sTt").value; if (tt === "Hủy" && tt !== d.tt && !confirm("Hủy đơn " + d.ma + "?")) return;
-    luu({ nhan: v("sNhan"), ship: v("sShip"), von: v("sVon"), tra: v("sTra"), xuong: el("sXuong").value, vd: el("sVd").value.trim(), ghi: el("sGhi").value.trim(), tt: tt }, "sLuu", "đã lưu"); });
+    luu({ ds: el("sDs").value.trim(), dc: el("sDc").value.trim(), nhan: v("sNhan"), ship: v("sShip"), von: v("sVon"), tra: v("sTra"), xuong: el("sXuong").value, vd: el("sVd").value.trim(), ghi: el("sGhi").value.trim(), tt: tt }, "sLuu", "đã lưu"); });
   el("daLui").onclick = function () { DA.mo = null; openDonAo(); };
+}
+/* khung tin nhắn: khách nhắn từ trang Tra cứu đơn, shop trả lời hiện lại ở đó */
+function daKhungTin(tin, moi) {
+  return '<div class="da-tn' + (moi.length ? '' : ' r') + '"><b>' + (moi.length ? 'Khách nhắn ' + moi.length + ' tin chưa trả lời' : 'Tin nhắn với khách') + '</b>' +
+    tin.slice(-8).map(function (t) { var a = abhNorm(t.ai); return '<p class="' + (a === "shop" ? "shop" : (moi.indexOf(t) >= 0 ? "moi" : "")) + '"><small>' + esc(a === "he thong" ? "Tự động" : t.ai) + ' · ' + esc(t.tg) + '</small>' + esc(t.nd) + '</p>'; }).join("") +
+    '<textarea id="tnNd" aria-label="Trả lời khách" placeholder="Trả lời khách, hiện trong mục Tra cứu đơn"></textarea><button type="button" class="btn sec" id="tnGui">Gửi trả lời</button>' + (moi.length ? '<button type="button" class="da-lk" id="tnXong">Đã xử lý, không cần trả lời</button>' : '') + '</div>';
+}
+function daDaDoc(ds) {
+  return ds.reduce(function (p, t) { return p.then(function () { return abhApi("sheet.update", { file: DA.file, tab: "TinNhan", row: t.row, check: { col: 2, value: t.ma }, changes: [{ col: 5, value: "x" }] }).then(function () { t.xong = true; }); }); }, Promise.resolve());
 }
 function daXuong(t) { return DA.xuong.filter(function (y) { return y.ten === t; })[0]; }
 function daGiaXuong(d, x) { if (!x) return 0; var g = /airflow/.test(abhNorm(d.vai)) ? x.airflow : (/me au/.test(abhNorm(d.vai)) ? x.meau : 0); return g ? (g + x.inan) * (abhNum(d.bo) || 0) : 0; }

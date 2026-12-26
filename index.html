@@ -1659,7 +1659,21 @@ window.addEventListener("hashchange", function(){
 });
 if(EX_AUTO) window.addEventListener("load",function(){ setTimeout(function(){ if(typeof openExplorer==="function") openExplorer({}); },200); });
 renderHub(); JOBS=connected()?[]:loadLocalJobs(); renderJobs(); pingNow(); refreshJobs();
-if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(function(){}); }
+// Tự lên bản mới: vừa mở app thì tải lại luôn, đang dùng dở thì hiện nút để khỏi mất chữ đang gõ
+if("serviceWorker" in navigator){
+  var T0=Date.now(), swCu=!!navigator.serviceWorker.controller, swBao=false;
+  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){
+    var hoi=function(){ if(!document.hidden) r.update().catch(function(){}); };
+    document.addEventListener("visibilitychange",hoi); setInterval(hoi,300000);
+  }).catch(function(){});
+  navigator.serviceWorker.addEventListener("controllerchange",function(){
+    if(!swCu||swBao) return; swBao=true;
+    if(Date.now()-T0<15000 && !el("sheet").classList.contains("open")){ location.reload(); return; }
+    var b=document.createElement("button"); b.type="button"; b.id="banMoi"; b.textContent="Có bản mới. Bấm để cập nhật";
+    b.style.cssText="position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:9999;min-height:48px;border:0;border-radius:14px;background:#B42318;color:#fff;font:700 15px inherit;font-family:inherit;box-shadow:0 6px 20px rgba(0,0,0,.25)";
+    b.onclick=function(){ location.reload(); }; document.body.appendChild(b);
+  });
+}
 // Tự cập nhật: 4 giây/lần khi có việc đang chạy, 20 giây/lần khi rảnh; dừng khi ẩn tab
 var tick=0;
 setInterval(function(){ if(document.hidden||!connected()) return; tick++; if(hasActive()||tick%5===0) refreshJobs(); },4000);

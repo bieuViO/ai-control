@@ -372,7 +372,7 @@ h3.editing span{color:#C9D6EA;font-weight:600}
 .mkbox.on{display:flex}.mkbox img{max-width:95vw;max-height:86vh;border-radius:10px;background:#fff;box-shadow:0 14px 40px rgba(0,0,0,.5)}
 .mkbox small{color:#E9EEF7;font-size:13px}
 @media (max-width:600px){.mkg{grid-template-columns:repeat(2,1fr);gap:10px}.mkc b{font-size:14px}.mkc div{padding:8px}.mkbar-acts .btn{font-size:12px;padding:0 10px}}
-/* ===== Tra cứu đơn ===== */
+/* ===== Tra cứu đơn hàng ===== */
 .tcbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1.5px solid rgba(255,255,255,.75);border-radius:999px;background:transparent;color:#fff;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
 .top-r{display:flex;gap:8px;flex-wrap:wrap}
 .tc{position:fixed;inset:0;z-index:3000;background:rgba(14,36,64,.6);display:flex;justify-content:center;align-items:flex-start;overflow:auto;padding:16px;overscroll-behavior:contain}.tc[hidden]{display:none}
@@ -534,12 +534,13 @@ body[data-bk] .stephead{display:none}
  .hero-in{padding:14px 16px 16px!important;gap:10px!important;border-top:1px solid rgba(233,207,134,.35)}.thu{grid-template-columns:1fr;gap:10px}.thu-anh{width:min(100%,38vh);min-width:220px;margin:0 auto}.thu-sua{padding:12px 14px;gap:8px}.thu-m{display:flex;align-items:center;gap:8px}.thu-m b{width:44px;flex:none;line-height:1.2}.thu-m .o{margin:0;flex:1;justify-content:space-between;gap:0}.thu-m button{width:36px}.thu-m button i{width:28px;height:28px;margin-left:-1px}
  .mk{padding-top:16px}.mk h2{font-size:22px}#mkFil{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px 12px;padding:2px 16px 4px;scrollbar-width:none}#mkFil .mkchip{flex:none;min-height:44px;padding:0 14px;font-size:14px}
  .tetbar{padding:6px 12px;font-size:13px}.mkc .btn{width:100%;padding:0 6px}.mkgia{padding:12px 14px}.mkgia-m b{font-size:26px}}
+@media (max-width:480px){.top-in{flex-wrap:wrap!important;gap:8px}.top .brand{flex:1 1 100%;text-align:center;font-size:18px}.top .top-r{flex:1 1 100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}.top .top-r>*{justify-content:center;padding:0 8px;font-size:15px}.vtool .top .brand{display:none}}
 </style>
 </head>
 <body>
 <header class="top"><div class="top-in">
   <div class="brand">Tự Thiết Kế Áo Gia Đình<small>Thiết kế online · May đo riêng · Giao toàn quốc</small></div>
-  <div class="top-r"><button type="button" class="tcbtn" data-tc="mo">Tra cứu đơn</button><a class="zalo" href="https://zalo.me/0918203603" target="_blank" rel="noopener" id="zaloTop" aria-label="Nhắn Zalo 0918 203 603">Nhắn Zalo<i style="font-style:normal">&nbsp;0918 203 603</i></a></div>
+  <div class="top-r"><button type="button" class="tcbtn" data-tc="mo">Tra cứu đơn hàng</button><a class="zalo" href="https://zalo.me/0918203603" target="_blank" rel="noopener" id="zaloTop" aria-label="Nhắn Zalo 0918 203 603">Nhắn Zalo<i style="font-style:normal">&nbsp;0918 203 603</i></a></div>
 </div></header>
 <div class="tetbar" id="tetBar"><b>Nhận may quanh năm, may xong trong 5 ngày</b><span id="tetCon">Áo Tết: chốt đơn chậm nhất 27/1 (20 tháng Chạp)</span></div>
 
@@ -617,12 +618,12 @@ body[data-bk] .stephead{display:none}
     <div><b>Đặt tối thiểu bao nhiêu áo?</b>Mẫu có sẵn (bộ áo + quần): từ 3 bộ mỗi mẫu. Áo thiết kế từ áo trắng: từ 2 áo. Mỗi người chọn size, tên và số riêng.</div>
     <div><b>Khi nào tôi biết giá?</b>Giá tùy số người, size và loại vải. Bạn chọn mẫu, chỉnh áo ưng ý, phần Thanh toán hiện đủ tiền áo, phí ship, tiền cọc và tiền trả khi nhận hàng. Xem rõ rồi mới bấm gửi đơn. Bạn chỉ cọc trước một phần, còn lại trả khi nhận hàng. Áo in tên riêng nên không hoàn cọc nếu bạn không nhận hàng. Áo may sai hoặc lỗi thì bên mình đổi hoặc hoàn tiền.</div>
     <div><b>Bao lâu nhận được áo?</b>Bên mình nhận may quanh năm: du lịch, sinh nhật, họp mặt, đội nhóm. Áo may trong vòng 5 ngày sau khi nhận chuyển khoản, cộng thêm thời gian vận chuyển tùy nơi nhận. Riêng áo mặc Tết, bạn chốt đơn chậm nhất ngày 20 tháng Chạp (27/1/2027), nhà ở xa nên đặt sớm hơn vài ngày.</div>
-    <div><b>Có xem trước khi may không?</b>Có. Ảnh áo hiện ngay khi bạn thiết kế. Đặt xong, bạn vẫn tự sửa được tên, số, size ở mục Tra cứu đơn tới khi áo vào may.</div>
+    <div><b>Có xem trước khi may không?</b>Có. Ảnh áo hiện ngay khi bạn thiết kế. Đặt xong, bạn vẫn tự sửa được tên, số, size ở mục Tra cứu đơn hàng tới khi áo vào may.</div>
     <div><b>Có thêm chữ lên áo được không?</b>Có. Ở bước Đặt may, bạn gõ tên từng người, chọn 1 trong 20 kiểu chữ và màu. Tên in sau lưng áo.</div>
     <div><b>Chọn size thế nào?</b>Xem bảng size theo cân nặng, chiều cao ở phần đặt hàng. Chưa chắc thì nhắn chiều cao, cân nặng từng người qua Zalo để bên mình tư vấn.</div>
   </div>
 </section>
-<div class="cta"><div class="cta-in"><b>Đã đặt áo? Xem tiến độ, sửa đơn, nhắn shop tại đây.</b><button type="button" class="btn" style="border:1.5px solid #fff" data-tc="mo">Tra cứu đơn</button><a class="btn gold" href="https://zalo.me/0918203603" target="_blank" rel="noopener" id="zaloBottom">Nhắn Zalo 0918 203 603</a></div></div>
+<div class="cta"><div class="cta-in"><b>Đã đặt áo? Xem tiến độ, sửa đơn, nhắn shop tại đây.</b><button type="button" class="btn" style="border:1.5px solid #fff" data-tc="mo">Tra cứu đơn hàng</button><a class="btn gold" href="https://zalo.me/0918203603" target="_blank" rel="noopener" id="zaloBottom">Nhắn Zalo 0918 203 603</a></div></div>
 <svg id="measure" class="sr" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"></svg>
 
 <script src="qrcode.js"></script>
@@ -2284,7 +2285,7 @@ function tick(){if(!auto||state.mode!=='3d')return;angle+=0.6;applyAngle();reque
 
 document.addEventListener('focusin',function(e){var r=e.target.closest&&e.target.closest('.orow.mk5');if(!r)return;var i=+r.dataset.r;document.querySelectorAll('.orow.mk5').forEach(function(q){q.classList.toggle('on',q===r);});if(state.mkRow!==i){state.mkRow=i;mkPaint();}});
 (function(){var cv=document.getElementById('mkview');var bx=document.getElementById('mkbox');if(bx)bx.addEventListener('click',function(){mkCloseBox();});})();
-/* ===== Tra cứu đơn, tự sửa khi chưa may, nhắn shop. Chỉ chạy khi có link nhận đơn (GitHub Pages). ===== */
+/* ===== Tra cứu đơn hàng, tự sửa khi chưa may, nhắn shop. Chỉ chạy khi có link nhận đơn (GitHub Pages). ===== */
 var TC={mo:{},d:null,ma:'',sdt:'',nhap:'',ban:false};
 var TC_B=['Đã nhận đơn','Đã nhận tiền cọc','Đã giao xưởng may','Đang giao hàng','Đã nhận hàng'];
 /* 4 trạng thái khách thấy, ứng với buoc 2..5; buoc 1 = chưa cọc nên chưa sáng bước nào */

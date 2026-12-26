@@ -3,7 +3,7 @@
    Đơn khách đặt trên trang áo tự ghi vào Google Sheet "Đơn áo gia đình - VB" (Apps Script "Nhận đơn áo - VB").
    Ở đây: danh sách đơn cần làm, và mỗi đơn đi qua 3 bước: thu cọc, giao xưởng, giao hàng.
    Tiền: khách cọc cho anh đúng bằng tiền lời; xưởng gửi thẳng cho khách và tự thu phần còn lại (tiền may + ship).
-   Khách tự kiểm tra, tự sửa tên/số/size/địa chỉ và nhắn shop ở mục "Tra cứu đơn" trên trang áo (tab TinNhan).
+   Khách tự kiểm tra, tự sửa tên/số/size/địa chỉ và nhắn shop ở mục "Tra cứu đơn hàng" trên trang áo (tab TinNhan).
    Tách hẳn khỏi dữ liệu khách VNPT. Nạp sau sales.js, dùng lại: abhApi, abhNorm, abhNum, abhPhone, openSheet, closeSheet, toast, esc, el, svg, fmtMoney.
    Backend: cần 1 dòng của Sheet này trong hằng SHEET_FILES của Code.gs.
    ===================================================================== */
@@ -382,7 +382,7 @@ function daMo(row, xem) {
   }
   on("daMay", function () { daGui(daTinXuong(d), "Đã chép đơn. Mở Zalo xưởng rồi dán"); daGhiGui(d); daMo(d.row); });
   on("tnLink", function () { daGui("Chào " + d.ten + ", đây là link theo dõi đơn áo " + d.ma + " của bạn:\nhttps://bieuvio.github.io/ai-control/ao/?don=" + encodeURIComponent(d.ma) + "\nBạn nhập số điện thoại đã đặt hàng để xem tiến độ và nhắn tin với shop.", "Đã chép link. Mở Zalo khách rồi dán"); });
-  /* nhắc cọc / báo chưa thấy tiền: chép sẵn tin để dán Zalo, đồng thời hiện trong mục Tra cứu đơn của khách */
+  /* nhắc cọc / báo chưa thấy tiền: chép sẵn tin để dán Zalo, đồng thời hiện trong mục Tra cứu đơn hàng của khách */
   var nhac = function (id, k) { on(id, function () {
     var t = daTinNhac(d, k, cocV); daGui(t + "\n\nXem đơn: https://bieuvio.github.io/ai-control/ao/?don=" + encodeURIComponent(d.ma), "Đã chép tin. Mở Zalo khách rồi dán");
     var n = el(id); n.disabled = true; daGhiTin(d, t).then(daLoad).then(function () { if (DA.mo && DA.mo.ma === d.ma) daMo(d.row); }).catch(function (e) { n.disabled = false; toast("Tin đã chép nhưng chưa ghi lên web: " + e.message); }); }); };
@@ -395,7 +395,7 @@ function daMo(row, xem) {
   on("daDoi", function () { if (confirm("Đổi xưởng cho đơn " + d.ma + "?\nĐơn rút khỏi " + d.xuong + ", anh chọn xưởng mới ở màn tiếp theo." + (daDaGui(d) ? "\n\n" + d.xuong + " đã nhận đơn qua Zalo, anh nhớ báo họ dừng may." : "") + (d.tra > 0 ? "\n\nAnh đã chuyển " + d.xuong + " " + daTien(d.tra) + ", nhớ đòi lại." : ""))) { DA.doi = d.ma; luu({ xuong: "", von: 0, tt: "Đã xác nhận" }, "daDoi", "chọn xưởng mới", function () { DA.tb = { ma: d.ma, b: daBuoc(d), k: 2 }; daMo(d.row); }); } });
   if (document.querySelector(".da-ml")) document.querySelector(".da-ml").onclick = function (e) { var b = e.target.closest("[data-ml]"); if (!b) return; var t = el("tnNd"); t.value = daMauTL(d)[+b.getAttribute("data-ml")].t; Array.prototype.forEach.call(this.children, function (x) { x.classList.toggle("on", x === b); }); t.focus(); };
   on("tnGui", function () { var t = el("tnNd").value.trim(); if (!t) { toast("Nhập nội dung trả lời"); return; } var n = el("tnGui"); n.disabled = true; n.textContent = "Đang gửi…";
-    daGhiTin(d, t).then(function () { return daDaDoc(moi); }).then(function () { toast("Đã trả lời, khách xem trong Tra cứu đơn"); return daLoad(); }).then(function () { if (DA.mo && DA.mo.ma === d.ma) daMo(d.row); })
+    daGhiTin(d, t).then(function () { return daDaDoc(moi); }).then(function () { toast("Đã trả lời, khách xem trong Tra cứu đơn hàng"); return daLoad(); }).then(function () { if (DA.mo && DA.mo.ma === d.ma) daMo(d.row); })
       .catch(function (e) { n.disabled = false; n.textContent = "Gửi trả lời"; toast("Không gửi được: " + e.message); }); });
   on("tnXong", function () { var n = el("tnXong"); n.disabled = true; daDaDoc(moi).then(function () { toast("Đã đánh dấu xử lý"); daDem(); daMo(d.row); }).catch(function (e) { n.disabled = false; toast("Không lưu được: " + e.message); }); });
   on("daTraDu", function () { if (confirm("Anh đã chuyển " + daTien(no) + " cho " + d.xuong + "?")) luu({ tra: d.tra + no }, "daTraDu", "đã ghi chuyển xưởng"); });
@@ -406,7 +406,7 @@ function daMo(row, xem) {
     luu({ ds: el("sDs").value.trim(), dc: el("sDc").value.trim(), tong: v("sTong"), nhan: v("sNhan"), ship: v("sShip"), von: v("sVon"), tra: v("sTra"), xuong: el("sXuong").value, vd: el("sVd").value.trim(), ghi: el("sGhi").value.trim(), tt: tt }, "sLuu", "đã lưu"); });
   el("daLui").onclick = function () { DA.mo = null; openDonAo(); };
 }
-/* khung tin nhắn: khách nhắn từ trang Tra cứu đơn, shop trả lời hiện lại ở đó */
+/* khung tin nhắn: khách nhắn từ trang Tra cứu đơn hàng, shop trả lời hiện lại ở đó */
 /* Mẫu trả lời soạn sẵn. Chỉ đưa ra câu đúng với tình trạng đơn: chưa ghi nhận tiền thì không có mẫu "đã nhận cọc". */
 var DA_LH = " Cần gấp bạn gọi hoặc nhắn Zalo 0918 203 603.";
 function daMauTL(d) {

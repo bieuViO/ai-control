@@ -2158,14 +2158,16 @@ function tcVe(){
   h+='<p class="tc-ma">'+esc(d.mau)+' · '+esc(d.vai)+' · '+d.bo+' bộ</p>';
   /* shop vừa trả lời và khách chưa nhắn lại: đưa lên đầu */
   var cuoi=d.tin.filter(function(t){return t.ai!=='he';}).slice(-1)[0];if(cuoi&&cuoi.ai==='shop')h+='<button type="button" class="tc-moi" data-tc="toitin"><b>Shop nhắn bạn</b><span>'+esc(cuoi.nd)+'</span></button>';
+  /* khách đã báo chuyển khoản, shop chưa xác nhận */
+  var bao=d.buoc===1&&d.tin.some(function(t){return t.ai==='ban'&&/^Tôi đã chuyển khoản/.test(t.nd);});
   /* tiến độ: 1 thanh 5 vạch + 1 dòng */
   if(!d.buoc)h+='<p class="tc-tt" style="margin-top:12px;color:#B3261E">Đơn đã hủy</p>';
-  else h+='<div class="tc-v" role="img" aria-label="Bước '+d.buoc+' trên 5: '+TC_B[d.buoc-1]+'">'+TC_B.map(function(t,i){return '<i class="'+(i+1<d.buoc||d.buoc===5?'x':i+1===d.buoc?'n':'')+'"></i>';}).join('')+'</div><div class="tc-tt"><span>'+(d.buoc===1?'Chờ bạn đặt cọc':TC_B[d.buoc-1])+(d.buoc===3?'<small>May trong 5 ngày</small>':d.buoc===4&&d.vd?'<small>Mã vận đơn: '+esc(d.vd)+'</small>':'')+'</span><button type="button" data-tc="lai">↻ Cập nhật</button></div>';
+  else h+='<div class="tc-v" role="img" aria-label="Bước '+d.buoc+' trên 5: '+TC_B[d.buoc-1]+'">'+TC_B.map(function(t,i){return '<i class="'+(i+1<d.buoc||d.buoc===5?'x':i+1===d.buoc?'n':'')+'"></i>';}).join('')+'</div><div class="tc-tt"><span>'+(d.buoc===1?(bao?'Shop đang kiểm tra tiền':'Chờ bạn đặt cọc'):TC_B[d.buoc-1])+(bao?'<small>Bạn không cần làm gì thêm. Nhận được tiền, chỗ này đổi thành "Đã nhận tiền".</small>':d.buoc===3?'<small>May trong 5 ngày</small>':d.buoc===4&&d.vd?'<small>Mã vận đơn: '+esc(d.vd)+'</small>':'')+'</span><button type="button" data-tc="lai">↻ Cập nhật</button></div>';
   h+='<p class="tc-e" id="tcE" role="status"></p>';
   if(ck){var tq=Math.max(0,ck-d.nhan)||d.con,sv=qrSvg(tq,d.ma);
-    h+='<div class="tc-qr"><b class="tien1">Cọc '+money(tq)+'</b>'+(sv||'<img src="'+PAY.qr+'" alt="Mã QR chuyển khoản, chủ tài khoản '+PAY.owner+'" width="130" height="211">')+'<p>'+(sv?'Quét là có sẵn số tiền, nội dung':'Quét rồi nhập số tiền, nội dung')+'</p><p>'+PAY.owner+' · <b>'+esc(sv?d.ma.replace('-',''):d.ma)+'</b></p></div>'
-      +'<div class="tc-n">'+(sv?'<button type="button" class="btn ghost" data-tc="luuqr">Lưu mã QR</button>':'')+'<button type="button" class="btn gold" data-tc="ck">Đã chuyển khoản</button></div>'
-      +(sv?'<p class="tc-ghi">Trả trên máy này: lưu mã, mở app ngân hàng, quét từ ảnh.</p>':'');}
+    var qr='<div class="tc-qr"><b class="tien1">Cọc '+money(tq)+'</b>'+(sv||'<img src="'+PAY.qr+'" alt="Mã QR chuyển khoản, chủ tài khoản '+PAY.owner+'" width="130" height="211">')+'<p>'+(sv?'Quét là có sẵn số tiền, nội dung':'Quét rồi nhập số tiền, nội dung')+'</p><p>'+PAY.owner+' · <b>'+esc(sv?d.ma.replace('-',''):d.ma)+'</b></p></div>'
+      +'<div class="tc-n">'+(sv?'<button type="button" class="btn ghost" data-tc="luuqr">Lưu mã QR</button>':'')+(bao?'':'<button type="button" class="btn gold" data-tc="ck">Đã chuyển khoản</button>')+'</div>'
+      +(sv?'<p class="tc-ghi">Trả trên máy này: lưu mã, mở app ngân hàng, quét từ ảnh.</p>':'');h+=bao?gap('qr','Xem lại mã QR',qr):qr;}
   h+='<table class="tien tc-m"><tr><td>Tổng tiền'+(d.ship?' (gồm ship)':'')+'</td><td>'+money(d.tong)+'</td></tr>'+(d.nhan||!ck?'<tr><td>Đã cọc</td><td>'+money(d.nhan)+'</td></tr>':'')+(d.buoc?'<tr class="c"><td>'+(d.buoc===5?'Đã trả khi nhận':'Trả khi nhận hàng')+'</td><td>'+money(ck?d.tong-Math.max(ck,d.nhan):d.con)+'</td></tr>':'')+'</table>'
     +(ck?'<p class="tc-ghi">Không nhận hàng thì không hoàn cọc. Áo lỗi thì đổi hoặc hoàn tiền.</p>':'');
   h+=gap('ao','Tên, số, size, địa chỉ'+(d.sua&&d.rows.length?' <em>Sửa được</em>':''),(d.sua&&d.rows.length?'<div class="tc-r dau"><span>Tên in</span><span>Số</span><span>Size</span></div>'+d.rows.map(function(r,i){
@@ -2190,7 +2192,7 @@ document.addEventListener('click',function(e){
   else if(k==='lai')tcGoi({action:'tracuu'},'Đã cập nhật.');
   else if(k==='khac'){TC.d=null;TC.ma='';TC.sdt='';tcVe();$('#tc').scrollTop=0;}
   else if(k==='luuqr'){var sg=$('#tc .qrs');if(!sg.src)return;var l=document.createElement('a');l.href=sg.src;l.download='QR-'+TC.ma+'.png';document.body.appendChild(l);l.click();l.remove();tcLoi('Đã lưu mã QR. Chưa thấy trong máy? Nhấn giữ mã QR rồi chọn lưu ảnh.',true);}
-  else if(k==='ck')tcGoi({action:'nhan',nd:'Tôi đã chuyển khoản cho đơn '+TC.ma},'Đã báo shop. Shop kiểm tra rồi cập nhật ở đây.');
+  else if(k==='ck')tcGoi({action:'nhan',nd:'Tôi đã chuyển khoản cho đơn '+TC.ma},'Đã báo shop.');
   else if(k==='mau'){var t=$('#tcNd');TC.nhap=t.value=b.textContent+': ';t.focus();}
   else if(k==='toitin'){var gt=document.querySelector('.tc-g[data-g=tin]');if(gt)gt.open=true;$('#tcNd').scrollIntoView({block:'center',behavior:'smooth'});$('#tcNd').focus({preventScroll:true});}
   else if(k==='nhan'){var nd=$('#tcNd').value.trim();if(nd.length<2){tcLoi(TC_L.thieu_nd);return;}if(/:$/.test(nd)){tcLoi('Bạn ghi thêm nội dung sau "'+nd+'" rồi gửi.');$('#tcNd').focus();return;}tcGoi({action:'nhan',nd:nd},'Đã gửi. Shop trả lời ngay trong mục này.');}

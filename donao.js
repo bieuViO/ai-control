@@ -39,7 +39,7 @@ var DA_C = { ma: 1, tg: 2, ten: 3, sdt: 4, dc: 5, mau: 6, vai: 7, bo: 8, ds: 9, 
     ".da-ng{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:18px 2px 2px}.da-ng b{font-size:16px;color:#101828}.da-ng span{font-size:13px;font-weight:700}.da-ng .con{color:#B3261E}.da-ng .het{color:#0B57A4}",
     ".da-d{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:4px 8px;align-items:start;width:100%;text-align:left;margin-top:8px;padding:10px 12px;border:1px solid;border-left-width:5px;border-radius:12px;font-family:inherit;color:#101828}.da-d.can{background:#FDEDEB;border-color:#F0B8B2;border-left-color:#D64545}.da-d.xong{background:#E9F2FE;border-color:#B9D3F6;border-left-color:#0D47A1}.da-d.huy{background:#F2F4F7;border-color:#D0D5DD;color:#475467}",
     ".da-d .gio{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.35}.da-d .nd b{display:block;font-size:15.5px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.da-d .nd small{display:block;font-size:13px;color:#475467;margin-top:1px}.da-d em{grid-column:2/-1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-style:normal;font-size:14px;font-weight:600;overflow-wrap:anywhere}.da-d.can em{color:#9B1C1C}.da-d.xong em{color:#0B4A8F}.da-d .nh{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:#fff;white-space:nowrap}.da-d.can .nh{color:#B3261E}.da-d.xong .nh{color:#0D47A1}",
-    ".da-loc{display:grid!important;grid-template-columns:repeat(2,1fr)}@media(min-width:520px){.da-loc{grid-template-columns:repeat(4,1fr)}}.da-loc button{padding:0 4px;min-height:44px}.da-q[hidden]{display:none}.da-gl{margin-top:22px!important}.da-so{margin:12px 2px 0;font-size:14px;color:#475467}.da-so b{color:#101828}",
+    ".da-loc{display:grid!important;grid-template-columns:repeat(6,1fr)}.da-loc button{position:relative;grid-column:span 2;padding:6px 4px;min-height:62px;border-radius:14px;line-height:1.25}.da-loc button:nth-child(n+4){grid-column:span 3}.da-loc b{display:block;font-size:19px;line-height:1.2}.da-loc i{display:block;width:max-content;max-width:100%;margin:3px auto 0;padding:1px 7px;border-radius:999px;background:#C62828;color:#fff;font-style:normal;font-weight:700;font-size:11.5px}.da-loc button.do i{background:#fff;color:#C62828}.da-q[hidden]{display:none}.da-gl{margin-top:22px!important}.da-so{margin:12px 2px 0;font-size:14px;color:#475467}.da-so b{color:#101828}",
     ".da-tn.gap{border:2px solid #C62828;background:#FFF6F5;padding-top:0;overflow:hidden}.da-tn.gap>b{display:block;margin:0 -12px 4px;padding:11px 12px;background:#C62828;color:#fff;font-size:16px}.da-tn.gap p.moi{background:#fff;border:1.5px solid #E7A6A2;font-size:16.5px;font-weight:600}.da-tn.gap p.moi small{font-weight:400}", ".da-lai{border-radius:12px;padding:10px 12px;margin-top:10px;background:#F8FAFD;border:1px solid var(--line);font-size:13.5px}.da-lai b{font-size:16px}"
   ].join("\n");
   document.head.appendChild(st);
@@ -130,9 +130,11 @@ function openDonAo(reload) {
   });
 }
 var DA_LOC = [
-  { k: "moi", n: "Chưa xử lý", f: daCan },
-  { k: "da", n: "Đã xử lý", f: function (d) { return !daCan(d) && daBuoc(d) === 3; } },
-  { k: "xong", n: "Hoàn tất", f: function (d) { return !daCan(d) && (daBuoc(d) === 4 || d.huy); } },
+  /* theo đúng bước của đơn; đơn hủy chỉ nằm ở Tất cả */
+  { k: "moi", n: "Chưa xử lý", f: function (d) { return daBuoc(d) === 1; } },
+  { k: "coc", n: "Đã nhận cọc", f: function (d) { return daBuoc(d) === 2; } },
+  { k: "may", n: "Đã gửi xưởng may", f: function (d) { return daBuoc(d) === 3; } },
+  { k: "xong", n: "Đã giao", f: function (d) { return daBuoc(d) === 4; } },
   { k: "all", n: "Tất cả", f: function () { return true; } }
 ];
 function daLoc() {
@@ -153,13 +155,13 @@ function daViec(d) {
   if (nt) return "Khách nhắn: " + nt.nd;
   if (cd.length && b === 1) return "Khách báo đã chuyển " + daTien(Math.max(0, daTienCoc(d) - d.nhan)) + ", kiểm tra MoMo";
   if (b === 1) return "Chờ cọc " + daTien(Math.max(0, daTienCoc(d) - d.nhan));
-  if (b === 2) return "Đã cọc, chọn xưởng may";
+  if (b === 2) return "Cần giao xưởng may";
   if (!d.huy && daLech(d) > 0) return "Chuyển cho xưởng " + daTien(daLech(d));
   if (cd.length) return "Khách báo đã chuyển khoản";
   return b === 3 ? (d.xuong || "Xưởng") + " đang may" + (daNgay(d) > 5 ? ", đã " + daNgay(d) + " ngày" : "") : "";
 }
 function daThe(d) {
-  var b = daBuoc(d), can = daCan(d), v = daViec(d), n = d.huy ? "Đã hủy" : b === 1 ? "Đơn mới" : b === 2 ? "Đã cọc" : b === 4 ? (abhNorm(d.tt) === "dang giao" ? "✓ Đã gửi" : "✓ Xong") : d.tt;
+  var b = daBuoc(d), can = daCan(d), v = daViec(d), n = d.huy ? "Đã hủy" : b === 1 ? "Chưa xử lý" : b === 2 ? "Đã nhận cọc" : b === 3 ? "Đã gửi xưởng" : "✓ Đã giao";
   return '<button type="button" class="da-d ' + (can ? "can" : d.huy ? "huy" : "xong") + '" data-dmo="' + d.row + '"><span class="gio">' + esc(daLuc(d).g || "--:--") + '</span>' +
     '<span class="nd"><b>' + esc(d.ten) + '</b><small>' + esc([d.ma, d.bo ? d.bo + " bộ" : "", daTien(d.tong)].filter(Boolean).join(" · ")) + '</small></span><span class="nh">' + esc(n) + '</span>' + (v ? '<em>' + esc(v) + '</em>' : '') + '</button>';
 }
@@ -167,13 +169,13 @@ function daThe(d) {
 function daGom(ds) {
   var N = {}, K = []; ds.forEach(function (d) { var k = daLuc(d).k; if (!N[k]) { N[k] = []; K.push(k); } N[k].push(d); });
   return K.sort().reverse().map(function (k) {
-    var L = N[k].sort(function (x, y) { return daCan(y) - daCan(x) || (daLuc(y).g > daLuc(x).g ? 1 : daLuc(y).g < daLuc(x).g ? -1 : y.row - x.row); }), con = DA.ds.filter(function (d) { return daLuc(d).k === k && daCan(d); }).length;
-    return '<div class="da-ng"><b>' + daTenNgay(L[0]) + '</b><span class="' + (con ? "con" : "het") + '">' + (con ? con + " chưa xử lý" + (daNgay(L[0]) > 1 ? ", để " + daNgay(L[0]) + " ngày" : "") : "✓ xử lý hết") + '</span></div>' + L.map(daThe).join("");
+    var L = N[k].sort(function (x, y) { return daCan(y) - daCan(x) || (daLuc(y).g > daLuc(x).g ? 1 : daLuc(y).g < daLuc(x).g ? -1 : y.row - x.row); }), con = L.filter(daCan).length;
+    return '<div class="da-ng"><b>' + daTenNgay(L[0]) + '</b><span class="' + (con ? "con" : "het") + '">' + (con ? con + " đơn cần làm" + (daNgay(L[0]) > 1 ? ", để " + daNgay(L[0]) + " ngày" : "") : "✓ xong việc") + '</span></div>' + L.map(daThe).join("");
   }).join("");
 }
 function daVe() {
   var ok = DA.ds.filter(function (d) { return !d.huy; }), tong = function (f) { return ok.reduce(function (a, d) { return a + f(d); }, 0); };
-  if (!DA.q && DA.loc === "moi" && !DA.moi) DA.loc = "all";
+  if (!DA.q && DA.loc === "moi" && !DA.ds.some(DA_LOC[0].f)) DA.loc = (DA_LOC.filter(function (l) { return l.k !== "all" && DA.ds.some(function (d) { return l.f(d) && daCan(d); }); })[0] || { k: "all" }).k;
   openSheet(daHead() + daSeg("ao") +
     '<div class="da-loc" id="daLoc"></div><div class="da-q"' + (DA.ds.length > 8 || DA.q ? '' : ' hidden') + '><input id="daQ" type="search" placeholder="Tìm mã đơn, SĐT, tên" aria-label="Tìm đơn" value="' + esc(DA.q) + '"></div><div id="daList"></div>' +
     '<div class="da-gl"><b>Link cho khách đặt áo</b><div class="abh-row2"><button type="button" class="btn" id="daGl">Gửi cho khách</button><button type="button" class="btn sec" id="daCl">Chép link</button></div><button type="button" class="da-lk" id="daGhim">Chọn mẫu đẹp lên đầu trang</button></div>' +
@@ -185,7 +187,7 @@ function daVe() {
   el("daQ").oninput = function () { DA.q = this.value.trim(); daVeDs(); };
 }
 function daVeDs() {
-  el("daLoc").innerHTML = DA_LOC.map(function (l) { return '<button type="button" data-k="' + l.k + '" class="' + (!DA.q && DA.loc === l.k ? 'on' : '') + (l.k === "moi" && DA.moi ? ' do' : '') + '">' + l.n + ' ' + DA.ds.filter(l.f).length + '</button>'; }).join("");
+  el("daLoc").innerHTML = DA_LOC.map(function (l) { var L = DA.ds.filter(l.f), n = L.length, tn = l.k === "all" ? 0 : L.filter(function (d) { return daChuaDoc(d).length; }).length; return '<button type="button" aria-pressed="' + (!DA.q && DA.loc === l.k) + '" data-k="' + l.k + '" class="' + (!DA.q && DA.loc === l.k ? 'on' : '') + (l.k === "moi" && n ? ' do' : '') + '"><b>' + n + '</b>' + l.n + (tn ? '<i>' + tn + ' tin mới</i>' : '') + '</button>'; }).join("");
   Array.prototype.forEach.call(el("daLoc").querySelectorAll("button"), function (b) { b.onclick = function () { DA.loc = b.getAttribute("data-k"); DA.q = ""; el("daQ").value = ""; daVeDs(); }; });
   var ds = daLoc();
   el("daList").innerHTML = ds.length ? daGom(ds.slice(0, 80)) : '<div class="note info">' + (DA.q ? "Không tìm thấy đơn nào khớp." : (DA.ds.length ? "Không có đơn nào ở mục này." : "Chưa có đơn. Khi khách bấm Gửi đơn trên trang áo, đơn hiện ở đây.")) + '</div>';
@@ -395,7 +397,7 @@ function daMo(row, xem) {
       .catch(function (e) { n.disabled = false; n.textContent = "Gửi trả lời"; toast("Không gửi được: " + e.message); }); });
   on("tnXong", function () { var n = el("tnXong"); n.disabled = true; daDaDoc(moi).then(function () { toast("Đã đánh dấu xử lý"); daDem(); daMo(d.row); }).catch(function (e) { n.disabled = false; toast("Không lưu được: " + e.message); }); });
   on("daTraDu", function () { if (confirm("Anh đã chuyển " + daTien(no) + " cho " + d.xuong + "?")) luu({ tra: d.tra + no }, "daTraDu", "đã ghi chuyển xưởng"); });
-  on("daN4", function () { var vd = el("daVd").value.trim(); if (!confirm((d.xuong || "Xưởng") + " đã gửi hàng cho khách rồi?" + (vd ? "" : " (chưa có mã vận đơn)"))) return; luu({ vd: vd, tt: "Đang giao" }, "daN4", "đã gửi hàng, chuyển sang Hoàn tất", function () { return daLoad().then(function () { DA.mo = null; DA.q = ""; DA.loc = "xong"; daVe(); toast(d.ma + " đã gửi hàng, chuyển sang Hoàn tất"); }); }); });
+  on("daN4", function () { var vd = el("daVd").value.trim(); if (!confirm((d.xuong || "Xưởng") + " đã gửi hàng cho khách rồi?" + (vd ? "" : " (chưa có mã vận đơn)"))) return; luu({ vd: vd, tt: "Đang giao" }, "daN4", "đã gửi hàng, chuyển sang Đã giao", function () { return daLoad().then(function () { DA.mo = null; DA.q = ""; DA.loc = "xong"; daVe(); toast(d.ma + " đã gửi hàng, chuyển sang Đã giao"); }); }); });
   on("daN5", function () { if (no > 0 && !confirm("Anh còn phải chuyển " + d.xuong + " " + daTien(no) + ". Vẫn hoàn tất?")) return; if (du > 0 && !confirm(d.xuong + " còn phải chuyển lại anh " + daTien(du) + ". Vẫn hoàn tất?")) return; luu({ tt: "Hoàn tất" }, "daN5", "hoàn tất"); });
   on("daBom", function () { var den = d.von + 2 * d.ship; if (confirm("Khách không nhận đơn " + d.ma + "?\nAnh đền xưởng khoảng " + daTien(den) + " (tiền may + ship 2 chiều).\nTrừ cọc đã giữ, lỗ khoảng " + daTien(den - d.nhan) + ".")) luu({ tt: "Hủy", ghi: (d.ghi + " [Khách không nhận]").trim() }, "daBom", "khách không nhận hàng"); });
   on("sLuu", function () { var tt = el("sTt").value; if (tt === "Hủy" && tt !== d.tt && !confirm("Hủy đơn " + d.ma + "?")) return;

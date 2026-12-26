@@ -498,7 +498,7 @@ body:not(.vtool) #tool,.vtool:not([data-bk="1"]) .gt,.vtool:not(.mkmode) .gt,.vt
 @media (max-width:600px){.chon{padding:0;align-items:flex-start}.chon-in{height:100%;max-width:none;border-radius:0}}
 /* bảng tên, số, size từng người */
 .bsz{width:100%;border-collapse:collapse;margin:0 0 12px;border:1.5px solid var(--line);border-radius:12px;border-spacing:0;overflow:hidden;font-size:16px;color:var(--navy)}.bsz th{background:var(--navy);color:#fff;font-size:13px;font-weight:700;text-align:left;padding:6px 12px}.bsz td{padding:7px 12px;border-top:1px solid var(--line);font-weight:700}.bsz .so{text-align:center;width:56px;font-variant-numeric:tabular-nums}.bsz .sz small{margin-left:7px;font-weight:500;font-size:13.5px;color:#4A5A75;white-space:nowrap}.bsz td:first-child{overflow-wrap:anywhere}
-.tc p.tc-ma{display:block;margin:2px 0 0;font-size:15px;color:#4A5A75}.tc-v{display:flex;gap:5px;margin:14px 0 8px}.tc-v i{flex:1;height:8px;border-radius:9px;background:#D3DEEE}.tc-v i.x{background:#0E6B4C}.tc-v i.n{background:var(--goldD)}
+.tc p.tc-ma{display:block;margin:2px 0 0;font-size:15px;color:#4A5A75}.tcb{display:flex;list-style:none;margin:16px 0 12px;padding:0}.tcb li{flex:1;min-width:0;position:relative;padding:0 3px;font-size:14px;line-height:1.3;font-weight:700;color:#5B6B86;text-align:center}.tcb li+li::before{content:'';position:absolute;left:calc(-50% + 21px);right:calc(50% + 21px);top:15px;height:4px;border-radius:9px;background:#C9D6EA}.tcb i{display:flex;align-items:center;justify-content:center;width:34px;height:34px;margin:0 auto 5px;box-sizing:border-box;border:2px solid #B9C8E0;border-radius:50%;background:#fff;font-style:normal;font-size:15px;font-weight:800}.tcb .x{color:#0E6B4C}.tcb .x i{background:#0E6B4C;border-color:#0E6B4C;color:#fff}.tcb .x+li::before{background:#0E6B4C}.tcb .n{color:var(--navy);font-weight:800}.tcb .n i{background:var(--goldD);border-color:var(--goldD);color:#fff}@media (max-width:480px){.tcb li{font-size:12.5px}}
 .tc-tt{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;font-size:19px;font-weight:800;color:var(--navy)}.tc-tt small{display:block;font-size:14px;font-weight:500;color:#4A5A75}.tc-tt button{flex:none;min-height:44px;padding:0 4px;border:0;background:none;font:inherit;font-size:14px;font-weight:700;color:var(--navy);cursor:pointer}
 .the{position:relative;margin:12px auto 0;max-width:430px}.the a{position:absolute;border-radius:8px}.the-l{left:12%;right:12%;bottom:0;height:46px}.the-q{left:7%;top:70.9%;width:32.4%;height:23.4%}.the canvas{display:block;width:100%;height:auto;filter:drop-shadow(0 12px 22px rgba(14,36,64,.28))}.the-n{max-width:430px;margin:14px auto 4px}
 .tc-ds{display:flex;flex-direction:column;gap:10px;margin-top:10px}.tc-do{border:1.5px solid #C9D4E5;border-radius:12px;overflow:hidden}.tc-do.on{border-color:var(--navy)}
@@ -2269,7 +2269,10 @@ document.addEventListener('focusin',function(e){var r=e.target.closest&&e.target
 (function(){var cv=document.getElementById('mkview');var bx=document.getElementById('mkbox');if(bx)bx.addEventListener('click',function(){mkCloseBox();});})();
 /* ===== Tra cứu đơn, tự sửa khi chưa may, nhắn shop. Chỉ chạy khi có link nhận đơn (GitHub Pages). ===== */
 var TC={mo:{},d:null,ma:'',sdt:'',nhap:'',ban:false};
-var TC_B=['Đã nhận đơn','Đã nhận tiền','Đang may','Đang giao','Đã giao xong'];
+var TC_B=['Đã nhận đơn','Đã nhận tiền cọc','Đã giao xưởng may','Đang giao hàng','Đã nhận hàng'];
+/* 4 trạng thái khách thấy, ứng với buoc 2..5; buoc 1 = chưa cọc nên chưa sáng bước nào */
+var TC_S=['Đã nhận tiền cọc','Giao xưởng may','Đang giao hàng','Đã nhận hàng'];
+function tcThanh(b){return '<ol class="tcb" aria-label="Trạng thái đơn hàng">'+TC_S.map(function(t,i){var n=i+2,c=n<b||b===5?'x':n===b?'n':'';return '<li class="'+c+'"'+(n===b?' aria-current="step"':'')+'><i>'+(c==='x'?'✓':i+1)+'</i>'+t+'</li>';}).join('')+'</ol>';}
 var TC_G={1:'Chờ bạn chuyển khoản để vào may.',2:'Đang xếp lịch may. Bạn vẫn sửa được đơn.',3:'May xong trong 5 ngày, sau đó gửi hàng.',4:'Hàng đang trên đường tới bạn.',5:'Cảm ơn bạn đã đặt áo.'};
 var TC_L={khong_thay:'Không tìm thấy đơn. Bạn kiểm tra lại mã đơn và số điện thoại đã đặt.',thu_lai_sau:'Nhập sai nhiều lần. Bạn thử lại sau 1 giờ, hoặc nhắn Zalo 0918 203 603.',nhieu_tin:'Bạn gửi hơi nhiều, thử lại sau 1 giờ nhé.',dang_may:'Áo vừa vào may nên không tự sửa được. Bạn nhắn shop ở dưới.',khong_doi:'Bạn chưa thay đổi gì.',doi_nhom_size:'Đổi giữa size bé và size người lớn làm thay đổi giá. Bạn nhắn shop ở dưới.',thieu_dia_chi:'Địa chỉ mới chưa đủ.',thieu_nd:'Bạn nhập nội dung cần nhắn.',khong_co_don:'Số này chưa có đơn nào. Bạn kiểm tra lại số điện thoại đã ghi khi đặt.'};
 function tcNho(){try{return JSON.parse(localStorage.getItem('don_da_dat')||'[]');}catch(e){return [];}}
@@ -2356,13 +2359,14 @@ function tcVe(){
   if(!daBao)h+='<p class="tc-ma">'+esc(d.mau)+' · '+esc(d.vai)+' · '+d.bo+' bộ</p>';
   /* shop vừa trả lời và khách chưa nhắn lại: đưa lên đầu */
   var cuoi=d.tin.filter(function(t){return t.ai!=='he';}).slice(-1)[0];if(cuoi&&cuoi.ai==='shop')h+='<button type="button" class="tc-moi" data-tc="toitin"><b>Shop nhắn bạn</b><span>'+esc(cuoi.nd)+'</span></button>';
-  if(daBao)h+=theHtml(d);
+  if(daBao&&!(d.buoc>=2))h+=theHtml(d);
   /* khách đã báo chuyển khoản, shop chưa xác nhận */
   var bao=tcBao(d);
   /* tiến độ: 1 thanh 5 vạch + 1 dòng */
-  if(!d.buoc)h+='<p class="tc-tt" style="margin-top:12px;color:#B3261E">Đơn đã hủy</p>';
-  else h+='<div class="tc-v" role="img" aria-label="Bước '+d.buoc+' trên 5: '+TC_B[d.buoc-1]+'">'+TC_B.map(function(t,i){return '<i class="'+(i+1<d.buoc||d.buoc===5?'x':i+1===d.buoc?'n':'')+'"></i>';}).join('')+'</div><div class="tc-tt"><span>'+(d.buoc===1?(bao?'Shop đang kiểm tra tiền':'Chờ bạn đặt cọc'):TC_B[d.buoc-1])+(bao?'<small>Bạn không cần làm gì thêm. Nhận được tiền, chỗ này đổi thành "Đã nhận tiền".</small>':d.buoc===3?'<small>May trong 5 ngày</small>':d.buoc===4&&d.vd?'<small>Mã vận đơn: '+esc(d.vd)+'</small>':'')+'</span><button type="button" data-tc="lai">↻ Cập nhật</button></div>';
+  if(!d.buoc)h+='<p class="tc-tt" style="margin-top:12px;color:#B3261E">Đơn đã hủy</p><p class="tc-ghi">Bạn cần hỏi gì, nhắn shop ở dưới.</p>';
+  else h+=tcThanh(d.buoc)+'<div class="tc-tt"><span>'+(d.buoc===1?(bao?'Shop đang kiểm tra tiền':'Chờ bạn đặt cọc'):TC_B[d.buoc-1])+(bao?'<small>Bạn không cần làm gì thêm. Nhận được tiền, bước 1 sẽ sáng lên.</small>':d.buoc===2?'<small>Shop đang chuyển đơn cho xưởng may</small>':d.buoc===3?'<small>Xưởng may trong 5 ngày</small>':d.buoc===4&&d.vd?'<small>Mã vận đơn: '+esc(d.vd)+'</small>':'')+'</span><button type="button" data-tc="lai">↻ Cập nhật</button></div>';
   h+='<p class="tc-e" id="tcE" role="status"></p>';
+  if(daBao&&d.buoc>=2)h+=theHtml(d);   /* đã cọc: trạng thái nằm trên thẻ */
   if(ck){var tq=Math.max(0,ck-d.nhan)||d.con,sv=qrSvg(tq,d.ma);
     var qr='<div class="tc-qr"><b class="tien1">Cọc '+money(tq)+'</b>'+(sv||'<img src="'+PAY.qr+'" alt="Mã QR chuyển khoản, chủ tài khoản '+PAY.owner+'" width="130" height="211">')+'<p>'+(sv?'Quét là có sẵn số tiền, nội dung':'Quét rồi nhập số tiền, nội dung')+'</p><p>'+PAY.owner+' · <b>'+esc(sv?d.ma.replace('-',''):d.ma)+'</b></p></div>'
       +'<div class="tc-n">'+(sv?'<button type="button" class="btn ghost" data-tc="luuqr">Lưu mã QR</button>':'')+(bao?'':'<button type="button" class="btn gold" data-tc="ck">Đã chuyển khoản</button>')+'</div>'

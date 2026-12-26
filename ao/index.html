@@ -396,6 +396,16 @@ body:not(.vtool) #tool,.vtool .hero,.vtool .tetbar,.vtool #mau-co-san,.vtool .fa
 .hero .steps{margin:0}.lnk{background:none;border:0;padding:10px 4px;min-height:44px;font:inherit;font-weight:700;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .hero .lnk{color:#fff}
 #mkGrid img{cursor:pointer}
+@media (min-width:1240px){.vtool.mkmode[data-bk="1"] .tetbar{display:flex!important}}
+.mkc small.doi{display:flex;flex-wrap:wrap;align-items:center;gap:4px;color:#3D4C66;font-size:13px}.doi i{width:12px;height:12px;border-radius:50%;background:#d01c24}.doi i:nth-child(2){background:#ffd200}.doi i:nth-child(3){background:#1f8f3f}.doi i:nth-child(4){background:#1c55c8;margin-right:3px}
+.hero-in{flex-direction:column!important;align-items:stretch!important;padding:26px 16px 30px!important;gap:16px!important}.hero .hero-txt{flex:none;gap:6px;text-align:center;align-items:center}
+.thu{display:grid;grid-template-columns:minmax(0,440px) minmax(0,420px);justify-content:center;align-items:center;gap:32px}
+.thu-anh{aspect-ratio:1;border-radius:18px;overflow:hidden;background:#24456f url(makan/KH2282.jpg) center/cover;border:2px solid rgba(233,207,134,.7)}.thu-anh canvas{display:block;width:100%;height:100%;opacity:0}.thu-anh.xong canvas{opacity:1}
+.thu-sua{display:flex;flex-direction:column;gap:14px;background:#fff;color:var(--navy);border-radius:18px;padding:18px}
+.thu-m b,.thu-t label{display:block;font-size:14px;font-weight:700}.thu-m .o{display:flex;gap:4px;margin:4px 0 0 -5px}
+.thu-m button{flex:none;width:44px;height:44px;padding:5px;border:0;border-radius:50%;background:none;cursor:pointer}.thu-m button i{display:block;width:34px;height:34px;border-radius:50%;border:1px solid rgba(14,36,64,.3);box-sizing:border-box}.thu-m button.on i{box-shadow:0 0 0 2px #fff,0 0 0 5px var(--navy)}
+.thu-t{display:grid;grid-template-columns:1fr 84px;gap:10px}.thu-t input{width:100%;box-sizing:border-box;margin-top:4px;min-height:46px;font:inherit;font-size:17px;font-weight:600;padding:0 12px;border:1.5px solid #B9C6DA;border-radius:10px;color:var(--navy);background:#fff}.thu-t .so input{text-align:center}
+.thu-sua .btn.gold{width:100%;min-height:50px;font-size:17px}.thu-k{display:flex;justify-content:space-between;gap:10px}.hero .thu-k .lnk{color:var(--navy);font-size:15px;display:inline-flex;align-items:center;padding:0}
 .mkgia{display:block}.mkgia-m small{font-size:15px}.mkgia details{margin-top:8px;border-top:1px solid var(--line)}.mkgia summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:44px;display:flex;align-items:center}.mkgia summary::after{content:'▾';margin-left:6px}.mkgia details[open] summary::after{content:'▴'}
 .tien{width:100%;border-collapse:collapse;font-size:15px}.tien td{padding:7px 0;border-bottom:1px solid var(--line)}.tien td:last-child{text-align:right;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--navy)}.tien .t td{font-size:17px;font-weight:800;color:var(--navy)}.tien .c td{background:#FFF6DD;font-weight:800;color:var(--navy)}.tien .c td:first-child{padding-left:10px;border-radius:8px 0 0 8px}.tien .c td:last-child{padding-right:10px;border-radius:0 8px 8px 0}
 .suamau{border:1.5px solid var(--line);border-radius:12px;padding:0 14px;background:#fff}.suamau>summary{cursor:pointer;font-weight:800;color:var(--navy);min-height:50px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.suamau>summary small{font-weight:500;color:#4A5A75}.suamau>summary::after{content:'▾';margin-left:auto}.suamau[open]>summary::after{content:'▴'}
@@ -440,7 +450,7 @@ body[data-bk] .stephead{display:none}
  .vtool .bknav,.vtool .stepnav{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(14,36,64,.12);padding:8px 16px calc(8px + env(safe-area-inset-bottom));flex-wrap:nowrap}.vtool .stepnav:has(>.an){display:none}.vtool .wrap{padding-bottom:92px}.vtool .foot,.vtool footer{padding-bottom:92px}}
 @media (max-width:1239px){.mkmode .galcol,.galcol #gal,.galcol #galFil,.galcol .galhead{display:none!important}}
 @media (max-width:760px){.top-in{flex-wrap:nowrap}.brand{font-size:16px;line-height:1.2}.brand small,.zalo i{display:none}.top-r{flex-wrap:nowrap;flex:none}.tcbtn,.zalo{white-space:nowrap}
- .hero-in{padding:18px 16px 16px!important;gap:12px!important}.hero-txt{gap:10px;flex:none}.hero h1{font-size:27px!important}.hero p{font-size:15.5px}.hero .eyebrow,.hero-right{display:none!important}
+ .hero-in{padding:18px 16px 16px!important;gap:12px!important}.hero-txt{gap:10px;flex:none}.hero h1{font-size:27px!important}.hero p{font-size:15.5px}.hero-in{padding:12px 16px 16px!important;gap:10px!important}.thu{grid-template-columns:1fr;gap:10px}.thu-anh{width:min(100%,38vh);min-width:220px;margin:0 auto}.thu-sua{padding:12px 14px;gap:8px}.thu-m{display:flex;align-items:center;gap:8px}.thu-m b{width:44px;flex:none;line-height:1.2}.thu-m .o{margin:0;flex:1;justify-content:space-between;gap:0}.thu-m button{width:36px}.thu-m button i{width:28px;height:28px;margin-left:-1px}
  .mk{padding-top:16px}.mk h2{font-size:22px}#mkFil{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px 12px;padding:2px 16px 4px;scrollbar-width:none}#mkFil .mkchip{flex:none;min-height:44px;padding:0 14px;font-size:14px}
  .tetbar{padding:6px 12px;font-size:13px}.mkc .btn{width:100%;padding:0 6px}.mkgia{padding:12px 14px}.mkgia-m b{font-size:26px}}
 </style>
@@ -452,27 +462,22 @@ body[data-bk] .stephead{display:none}
 </div></header>
 <div class="tetbar" id="tetBar"><b>Nhận may quanh năm, may xong trong 5 ngày</b><span id="tetCon">Áo Tết: chốt đơn chậm nhất 27/1 (20 tháng Chạp)</span></div>
 
-<section class="hero" aria-label="Giới thiệu"><div class="hero-in">
-  <div class="hero-txt">
-    <span class="eyebrow">Áo gia đình thiết kế riêng</span>
-    <h1>Mỗi nhà một mẫu áo, <em>không trùng ai</em></h1>
-    <p>Chọn mẫu, điền tên và size từng người, đặt cọc là xong. Áo may trong 5 ngày, giao tận nhà.</p>
-    <div class="row"><a class="btn gold" href="#mau-co-san" data-act="xemmau">Chọn mẫu áo</a><button type="button" class="lnk" id="startBtn" data-act="tuve" style="margin-left:10px">Tự thiết kế từ áo trắng</button></div>
-  </div>
-  <div class="hero-right">
-  <div class="fam" aria-label="Áo gia đình mẫu">
-    <figure><img src="models/hero_nam.jpg" alt="Bố mặc áo mẫu thể thao trắng cam" width="300" height="482"><figcaption>Bố</figcaption></figure>
-    <figure><img src="models/hero_betrai.jpg" alt="Bé trai mặc áo mẫu thể thao trắng cam" width="300" height="482"><figcaption>Bé trai</figcaption></figure>
-    <figure><img src="models/hero_begai.jpg" alt="Bé gái mặc áo mẫu thể thao trắng cam" width="300" height="482"><figcaption>Bé gái</figcaption></figure>
-    <figure><img src="models/hero_nu.jpg" alt="Mẹ mặc áo mẫu thể thao trắng cam" width="300" height="482"><figcaption>Mẹ</figcaption></figure>
-  </div>
-  <div class="steps"><span><i>1</i>Thiết kế online trong 3 phút</span><span><i>2</i>Đặt hàng, theo dõi đơn ngay trên web</span><span><i>3</i>Xưởng may, giao tận nhà toàn quốc</span></div>
-  <div class="perks"><span>Vải thể thao 4 chiều</span><span>In tên riêng từng người</span><span>Size từ bé 3 tuổi đến 3XL</span><span>Đặt từ 2 áo</span></div>
+<section class="hero" aria-label="Thử đổi màu và tên ngay trên áo"><div class="hero-in">
+  <div class="hero-txt"><h1>Tự sửa áo <em>theo ý nhà mình</em></h1><p>Thử ngay: bấm một màu, gõ một cái tên. Áo đổi theo liền.</p></div>
+  <div class="thu">
+    <div class="thu-anh"><canvas id="thuCv" width="1000" height="1000" role="img" aria-label="Áo bạn đang thử màu và tên"></canvas></div>
+    <div class="thu-sua">
+      <div class="thu-m" role="group" aria-label="Màu áo"><b>Màu áo</b><div class="o" id="thuA"></div></div>
+      <div class="thu-m" role="group" aria-label="Màu quần"><b>Màu quần</b><div class="o" id="thuQ"></div></div>
+      <div class="thu-t"><label>Tên in lưng<input type="text" id="thuTen" maxlength="14" autocomplete="off"></label><label class="so">Số<input type="text" id="thuSo" maxlength="2" inputmode="numeric" autocomplete="off"></label></div>
+      <button type="button" class="btn gold" data-act="thusua">Sửa tiếp áo này</button>
+      <div class="thu-k"><a class="lnk" href="#mau-co-san" data-act="xemmau">Sửa mẫu khác</a><button type="button" class="lnk" id="startBtn" data-act="tuve">Tự vẽ từ áo trắng</button></div>
+    </div>
   </div>
 </div></section>
 <section class="mk" id="mau-co-san" aria-label="Mẫu bóng đá có sẵn">
-  <h2>Chọn mẫu áo</h2>
-  <p>Bấm mẫu bạn thích để đổi màu, điền tên, số, size. Mỗi bộ gồm áo, quần, in tên và số riêng. Đặt từ 3 bộ.</p>
+  <h2>Chọn một mẫu để sửa</h2>
+  <p>Mẫu nào cũng đổi được màu áo, màu quần, tên và số. Mỗi bộ gồm áo và quần, đặt từ 3 bộ.</p>
   <div id="mkFil" class="mkfil" role="group" aria-label="Lọc mẫu theo màu"></div>
   <div class="mkg" id="mkGrid"></div>
   <button type="button" class="btn ghost mkmoreb" id="mkMore" data-act="mkmore" hidden>Xem thêm</button>
@@ -481,7 +486,7 @@ body[data-bk] .stephead{display:none}
 <main class="wrap" id="tool">
   <div class="vback"><button type="button" class="btn ghost" data-act="vlui">← Chọn mẫu khác</button><ol class="bkp" id="bkp"></ol></div>
   <aside class="galcol" aria-label="Mẫu gợi ý">
-    <div class="galhead"><b id="galTitle">Mẫu gợi ý</b><span>Chọn mẫu có sẵn để đặt ngay, hoặc tự thiết kế từ đầu</span></div>
+    <div class="galhead"><b id="galTitle">Mẫu gợi ý</b><span>Bấm một mẫu để sửa màu, tên, số</span></div>
     <details class="fromimg"><summary>📷 Tạo mẫu từ ảnh áo bạn thích</summary><p>Tải ảnh hoặc ảnh chụp màn hình một chiếc áo (chụp thẳng mặt trước). Trang tự lấy màu từng vùng để tạo mẫu, không lấy logo hay hình in.</p><label class="lbl" for="fiType">Kiểu áo gần giống nhất</label><select id="fiType" aria-label="Kiểu áo"></select><div class="row fibtns"><label class="btn gold fibtn">Chọn ảnh áo<input type="file" accept="image/png,image/jpeg,image/webp" data-in="fromimg" hidden></label><button type="button" class="btn ghost" data-act="pasteimg">📋 Dán ảnh đã chụp</button></div><p class="pastetip">Mẹo: chụp màn hình áo (Windows: <b>Win+Shift+S</b>) rồi bấm <b>Ctrl+V</b> ngay trên trang.</p><p class="fimsg" id="fiMsg" role="status"></p></details>
     <div id="galFil" class="mkfil" role="group" aria-label="Lọc mẫu theo màu"></div>
     <div id="gal" class="gal"></div>
@@ -1292,7 +1297,7 @@ function bkThieu(b){thieu();document.querySelectorAll('.loi').forEach(function(x
   var l=document.querySelector('.loi');if(!l)return false;l.scrollIntoView({block:'center',behavior:'smooth'});if(/^(INPUT|SELECT)$/.test(l.tagName))l.focus({preventScroll:true});return true;}
 /* Hai màn: '' = danh sách mẫu, 'tool' = đặt áo. Nút Back của điện thoại quay về danh sách, không thoát trang. */
 var V_Y=0;try{history.scrollRestoration='manual';}catch(e){}
-function vHien(v){var B=document.body,t=v==='tool';if(t===B.classList.contains('vtool'))return;if(t)V_Y=window.scrollY;B.classList.toggle('vtool',t);window.scrollTo({top:t?0:V_Y,behavior:'instant'});}
+function vHien(v){var B=document.body,t=v==='tool';if(t===B.classList.contains('vtool'))return;if(t)V_Y=window.scrollY;B.classList.toggle('vtool',t);window.scrollTo({top:t?0:V_Y,behavior:'instant'});if(!t){thuGiu();thuTen();thuNut();thuVe();}}
 function vMo(){if(document.body.classList.contains('vtool')){window.scrollTo({top:0,behavior:'instant'});return;}vHien('tool');try{history.pushState({v:'tool',b:MK()?1:0},'');}catch(e){}}
 function vLop(){try{var c=history.state||{};if(!c.o)history.pushState({v:c.v||'',b:c.b,p:c.p,o:1},'');}catch(e){}}
 function vBoLop(){try{if(history.state&&history.state.o)history.back();}catch(e){}}
@@ -1498,7 +1503,8 @@ function mkText(x,o){
   x.globalAlpha=.97;put(r.note,t.n,"AoTen,Oswald,'Arial Narrow',sans-serif",.81,true);
   t.s.forEach(function(b){put(r.no,b,"AoSo,AoTen,Impact,sans-serif",.8,false);});x.globalAlpha=1;
 }
-function mkPaint(){var m=MK();if(!m)return;var cv=$('#mkview');if(!cv)return;var bn=$('#mkbarName');if(bn)bn.textContent=m.name;mkLoad(m.code,function(o){if(MK()!==m)return;var x=cv.getContext('2d'),h=(state.mkHue||0);mkSyncSwatches();
+function mkPaint(){thuVe();var m=MK();if(!m)return;var cv=$('#mkview');if(!cv)return;var bn=$('#mkbarName');if(bn)bn.textContent=m.name;mkLoad(m.code,function(o){if(MK()!==m)return;mkSyncSwatches();mkDraw(o,cv);});}
+function mkDraw(o,cv){var x=cv.getContext('2d'),h=(state.mkHue||0);
   if(!o.paint||o.paintH!==h){
     if(!h)o.paint=o.base;else{
       var out=o.buf||(o.buf=x.createImageData(1000,1000)),b=o.base.data,d=out.data,a=o.a,tn=mkToner(o,h),q=[0,0,0];
@@ -1506,8 +1512,28 @@ function mkPaint(){var m=MK();if(!m)return;var cv=$('#mkview');if(!cv)return;var
         tn(R,G,B,q);d[j]=R+(q[0]-R)*t;d[j+1]=G+(q[1]-G)*t;d[j+2]=B+(q[2]-B)*t;}
       o.paint=out;}
     o.paintH=h;o.zkey=null;}
-  mkZones(o);x.putImageData(o.zpaint||o.paint,0,0);mkLogo(x,o);mkItems(x);mkText(x,o);if(state.mkFlash!=null)mkFlashDraw(x,o);});}
+  mkZones(o);x.putImageData(o.zpaint||o.paint,0,0);mkLogo(x,o);mkItems(x);mkText(x,o);if(state.mkFlash!=null)mkFlashDraw(x,o);}
 if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load("700 40px AoTen",'NAMEỐẸ'),document.fonts.load("700 40px AoSo",'0123')]).then(function(){mkPaint();},function(){});
+/* ---- Khu "thử ngay" đầu trang: tự đổi màu cho khách thấy áo sửa được; khách chạm vào thì dừng và giữ màu khách chọn.
+   Màu, tên, số ở đây dùng chung với phần đặt áo nên bấm "Sửa tiếp áo này" là mang theo hết. ---- */
+var THU={code:'KH2282',a:1,q:7,A:['','#d01c24','#ffd200','#1f8f3f','#1c55c8','#e8559a','#17181a'],Q:['','#f5f5f7','#d01c24','#ffd200','#1f8f3f','#1c55c8','#e8559a'],tam:null,cham:false,n:0,D:[['',''],['#d01c24',''],['#ffd200','#1f8f3f'],['#1c55c8','#f5f5f7'],['#e8559a','#f5f5f7'],['#1f8f3f','#ffd200']]};
+function thuI(){return MAKAN.findIndex(function(m){return m.code===THU.code;});}
+function thuE(){return state.mkE[THU.code]||(state.mkE[THU.code]={h:0,z:{},items:[]});}
+function thuXem(){return !document.body.classList.contains('vtool');}
+function thuVe(){var cv=$('#thuCv');if(!cv||!thuXem())return;var i=thuI(),m=MAKAN[i];mkLoad(m.code,function(o){if(!thuXem())return;
+  var L=[state.mk,state.mkHue,state.mkE[m.code],state.mkRow,state.mkItem,state.mkFlash];state.mk=i;if(THU.tam)state.mkE[m.code]={h:0,z:THU.tam,items:[]};state.mkHue=mkEd().h||0;state.mkRow=0;state.mkItem=null;state.mkFlash=null;
+  try{mkDraw(o,cv);if(o.zd)cv.parentNode.classList.add('xong');}finally{state.mk=L[0];state.mkHue=L[1];if(L[2])state.mkE[m.code]=L[2];else if(THU.tam)delete state.mkE[m.code];state.mkRow=L[3];state.mkItem=L[4];state.mkFlash=L[5];}});}
+function thuNut(){var z=THU.tam||thuE().z,m=MAKAN[thuI()];[['A','a'],['Q','q']].forEach(function(g){var e=$('#thu'+g[0]);if(!e)return;e.innerHTML=THU[g[0]].map(function(c){var on=(z[THU[g[1]]]||'')===c,t=c?mkColName(c):'Màu gốc';return '<button type="button" data-act="thumau" data-v="'+g[1]+c+'" class="'+(on?'on':'')+'" aria-pressed="'+on+'" aria-label="'+t+'" title="'+t+'"><i style="background:'+(c||rgbHex(m.z[THU[g[1]]-1][1]))+'"></i></button>';}).join('');});}
+function thuGiu(){if(THU.cham)return;THU.cham=true;clearInterval(THU.h);if(THU.tam){var z=THU.tam;THU.tam=null;Object.keys(z).forEach(function(k){thuE().z[k]=z[k];});}}
+function thuMau(v){thuGiu();var k=THU[v.charAt(0)],c=v.slice(1);if(c)thuE().z[k]=c;else delete thuE().z[k];thuNut();thuVe();}
+function thuTen(){var r=state.rows[0]||{},a=$('#thuTen'),b=$('#thuSo');if(a&&document.activeElement!==a)a.value=r.note||'';if(b&&document.activeElement!==b)b.value=r.no||'';}
+function thuBat(){if(!$('#thuCv'))return;thuTen();thuNut();thuVe();
+  if(Object.keys(thuE().z).length){THU.cham=true;return;}
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  THU.h=setInterval(function(){if(THU.cham||!thuXem()||document.hidden||!MKC[THU.code]||!MKC[THU.code].zd)return;var b=$('#thuCv').getBoundingClientRect();if(b.bottom<60||b.top>innerHeight)return;
+    THU.n=(THU.n+1)%THU.D.length;var d=THU.D[THU.n],z={};if(d[0])z[THU.a]=d[0];if(d[1])z[THU.q]=d[1];THU.tam=z;thuNut();thuVe();},1900);}
+document.addEventListener('input',function(e){var t=e.target;if(t.id!=='thuTen'&&t.id!=='thuSo')return;if(t.id==='thuSo')t.value=t.value.replace(/\D/g,'');thuGiu();state.rows[0][t.id==='thuTen'?'note':'no']=t.value;thuNut();thuVe();});
+document.addEventListener('focusin',function(e){if(e.target.id==='thuTen'||e.target.id==='thuSo'){thuGiu();thuNut();}});
 /* ---- Sửa trực tiếp trên mẫu: màu từng phần, chữ, logo ---- */
 var MKPAL=[['Đỏ','#d01c24'],['Đỏ đô','#7a1420'],['Cam','#f07818'],['Vàng','#ffd200'],['Kem','#f2e3c2'],['Xanh cốm','#9ccc3c'],['Xanh lá','#1f8f3f'],['Xanh rêu','#0f4a2e'],['Xanh ngọc','#17a3a3'],['Xanh trời','#4aa8e8'],['Xanh dương','#1c55c8'],['Xanh navy','#14254d'],['Tím','#6c37b8'],['Hồng','#e8559a'],['Nâu','#6b4226'],['Xám','#8b9099'],['Đen','#17181a'],['Trắng','#f5f5f7']];
 function hexRgb(h){return [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];}
@@ -1721,7 +1747,7 @@ function renderMkGrid(){
   var L=mkIdx(),fc=$('#mkFil');if(fc)fc.innerHTML=mkChips();
   el.innerHTML=L.slice(0,mkN).map(function(i){var m=MAKAN[i];
     var on=state.mk===i;
-    return '<article class="mkc'+(on?' on':'')+'"><img src="makan/'+m.code+'.jpg" alt="Mẫu '+esc(m.name)+'" loading="lazy" decoding="async" width="800" height="800" data-act="mk" data-v="'+i+'"><div><b>'+esc(m.name)+'</b><small>Áo, quần, in tên và số</small><div class="mkc-acts"><button type="button" class="btn'+(on?' gold':'')+'" data-act="mk" data-v="'+i+'">'+(on?'✓ Đang chọn':'Chọn mẫu này')+'</button></div></div></article>';
+    return '<article class="mkc'+(on?' on':'')+'"><img src="makan/'+m.code+'.jpg" alt="Mẫu '+esc(m.name)+'" loading="lazy" decoding="async" width="800" height="800" data-act="mk" data-v="'+i+'"><div><b>'+esc(m.name)+'</b><small class="doi"><i></i><i></i><i></i><i></i>Đổi được màu, tên, số</small><div class="mkc-acts"><button type="button" class="btn'+(on?' gold':'')+'" data-act="mk" data-v="'+i+'">'+(on?'Sửa tiếp':'✏️ Sửa mẫu này')+'</button></div></div></article>';
   }).join('');
   var mo=$('#mkMore');if(mo){var rest=L.length-mkN;mo.hidden=rest<=0;mo.textContent='Xem thêm '+Math.min(12,rest)+' mẫu (còn '+rest+')';}
 }
@@ -1729,7 +1755,7 @@ function renderGal(){
   var g=$('#gal');if(!g)return;
   if(!SHOW_OLD_TPL){
     var gf=$('#galFil');if(gf)gf.innerHTML=mkChips();
-    g.innerHTML=mkIdx().map(function(i){var m=MAKAN[i],on=state.mk===i;return '<button type="button" class="gcard'+(on?' on':'')+'" data-act="mk" data-v="'+i+'">'+(on?'<span class="tag">Đang chọn</span>':'')+'<img class="mkth" src="makan/'+m.code+'.jpg" alt="Mẫu '+esc(m.name)+'" loading="lazy" decoding="async" width="800" height="800"><div><b>'+esc(m.name)+'</b><small>Bộ áo + quần · từ 3 bộ</small><span class="use">'+(on?'Đang xem':'Chọn mẫu này')+'</span></div></button>';}).join('')
+    g.innerHTML=mkIdx().map(function(i){var m=MAKAN[i],on=state.mk===i;return '<button type="button" class="gcard'+(on?' on':'')+'" data-act="mk" data-v="'+i+'">'+(on?'<span class="tag">Đang sửa</span>':'')+'<img class="mkth" src="makan/'+m.code+'.jpg" alt="Mẫu '+esc(m.name)+'" loading="lazy" decoding="async" width="800" height="800"><div><b>'+esc(m.name)+'</b><small>Bộ áo + quần · từ 3 bộ</small><span class="use">'+(on?'Đang sửa':'Sửa mẫu này')+'</span></div></button>';}).join('')
      +'<button type="button" class="gcard'+(state.mk==null?' on':'')+'" data-act="mkoff"><div><b>Thiết kế từ áo trắng</b><small>Không theo mẫu có sẵn: tự chọn kiểu áo, phối màu từ đầu</small><span class="use">Bắt đầu</span></div></button>';
     return;
   }
@@ -1785,6 +1811,8 @@ document.addEventListener('click',function(e){
   if(a==='dfont'){state.draft.font=v;document.querySelectorAll('.fbtn').forEach(function(x){x.classList.toggle('on',x.dataset.v===v);});return;}
   if(a==='pasteimg'){pasteFromButton();return;}
   if(a==='spin'){flipView();return;}
+  if(a==='thumau'){thuMau(v);var tn=document.querySelector('[data-act=thumau][data-v="'+v+'"]');if(tn)tn.focus({preventScroll:true});return;}
+  if(a==='thusua'){thuGiu();useMk(thuI());return;}
   if(a==='mk'){useMk(+v);return;}
   if(a==='mkfil'){mkFilter(v);return;}
   if(a==='mkmore'){mkN+=12;renderMkGrid();return;}
@@ -2205,7 +2233,9 @@ document.addEventListener('keydown',function(e){if($('#tc').hidden)return;if(e.k
   var c=history.state||{};if(c.v==='tool'){var i=MAKAN.findIndex(function(m){return m.code===n.mk;});if(i>=0){state.mk=i;state.tab='dat';state.bk=c.b||1;state.bkMax=state.bk;document.body.classList.add('mkmode');}document.body.classList.add('vtool');if(c.o)history.replaceState({v:'tool',b:c.b,p:c.p},'');}else if(c.o)history.replaceState({v:''},'');}catch(e){}})();
 document.addEventListener('toggle',function(e){if(e.target.classList.contains('tc-g'))TC.mo[e.target.dataset.g]=e.target.open;if(e.target.id==='mkThem')state.mkThem=e.target.open;},true);
 document.addEventListener('input',function(e){var t=e.target;if(t.classList&&t.classList.contains('loi')){t.classList.remove('loi');var n=(t.parentNode.classList.contains('addr2')?t.parentNode:t).nextElementSibling;if(n&&n.classList.contains('ferr'))n.remove();}});
-renderAll();if(MK())mkPaint();renderGal();renderMkGrid();
+renderAll();if(MK())mkPaint();renderGal();renderMkGrid();thuBat();
+/* Máy tính: mở thẳng vào màn thiết kế (mẫu bên trái, áo ở giữa, màu bên phải) để khách biết ngay là sửa được */
+if(window.innerWidth>=1240&&!history.state&&!/[?&](tracuu|don)=/.test(location.search)&&!location.hash)(function(){var c='';try{c=JSON.parse(sessionStorage.getItem('nhap_ao')||'{}').mk;}catch(e){}var i=MAKAN.findIndex(function(m){return m.code===c;});thuGiu();useMk(i<0?thuI():i);})();
 document.addEventListener('DOMContentLoaded',function(){var m=location.search.match(/[?&](?:tracuu|don)=([\w-]+)/);if(m&&WEBHOOK_URL)tcMo(/^VB/i.test(m[1])?m[1].toUpperCase():'','');});
 })();
 </script>

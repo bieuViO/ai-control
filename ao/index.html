@@ -2029,8 +2029,8 @@ function tcVe(){
   h+='<div class="tc-m"><div>Tổng tiền<b>'+money(d.tong)+'</b></div><div>Đã nhận<b>'+money(d.nhan)+'</b></div><div>Còn lại<b>'+money(d.con)+'</b></div></div>'
     +(d.buoc?'<p class="note">'+(d.ship?'Tổng tiền đã gồm phí ship '+money(d.ship)+'.':'Chưa gồm phí ship.')+'</p>':'');
   if(d.buoc===1&&d.tong){
-    var tc=tienCoc(d.tong-(d.ship||0)),tq=TC.het?d.tong:tc,sv=qrSvg(tq,d.ma);
-    h+='<h3>Chuyển khoản</h3><div class="tc-c" role="group" aria-label="Chọn số tiền"><button type="button" data-tc="tien" data-v="0" aria-pressed="'+!TC.het+'">Cọc '+money(tc)+'</button><button type="button" data-tc="tien" data-v="1" aria-pressed="'+!!TC.het+'">Trả hết '+money(d.tong)+'</button></div>'
+    var tc=Math.max(0,tienCoc(d.tong-(d.ship||0))-d.nhan)||d.con,tq=TC.het?d.con:tc,sv=qrSvg(tq,d.ma);
+    h+='<h3>Chuyển khoản</h3><div class="tc-c" role="group" aria-label="Chọn số tiền"><button type="button" data-tc="tien" data-v="0" aria-pressed="'+!TC.het+'">Cọc '+money(tc)+'</button><button type="button" data-tc="tien" data-v="1" aria-pressed="'+!!TC.het+'">Trả hết '+money(d.con)+'</button></div>'
       +'<div class="tc-qr">'+(sv||'<img src="'+PAY.qr+'" alt="Mã QR chuyển khoản, chủ tài khoản '+PAY.owner+'" width="130" height="211">')+'<div><p>'+(sv?'Quét bằng app ngân hàng hoặc MoMo, <b>số tiền và mã đơn tự điền sẵn</b>.':'Quét mã rồi nhập đúng số tiền và nội dung.')+'</p><p>Số tiền: <b>'+money(tq)+'</b><br>Chủ tài khoản: <b>'+PAY.owner+'</b><br>Nội dung: <b>'+esc(sv?d.ma.replace('-',''):d.ma)+'</b></p></div></div>'
       +(sv?'<button type="button" class="btn ghost full" data-tc="luuqr">Lưu mã QR về máy</button>':'')+'<button type="button" class="btn gold full" data-tc="ck">Tôi đã chuyển khoản</button>';
   }

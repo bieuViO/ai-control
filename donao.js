@@ -185,7 +185,8 @@ function daThuSau(d) { return /\[Thu sau\]/i.test(d.ghi); }
 function daBuoc(d) {
   var t = abhNorm(d.tt);
   if (d.huy) return 0; if (t === "hoan tat") return 4; if (t === "dang may" || t === "dang giao") return 3;
-  return d.nhan > 0 || daThuSau(d) ? 2 : 1;
+  if (daThuSau(d)) return 2;
+  return d.nhan > 0 && (t === "da xac nhan" || d.nhan >= d.tong * .5) ? 2 : 1;   /* khách mới chuyển vài đồng thì vẫn ở bước 1 */
 }
 function daTenBuoc(d) {
   var b = daBuoc(d); if (b === 0) return "Đã hủy"; if (b === 4) return "Xong";

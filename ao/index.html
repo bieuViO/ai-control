@@ -542,7 +542,7 @@ body[data-bk] .stephead{display:none}
 .orow:not(.mk5),.ohead:not(.mk5){grid-template-columns:1fr 72px 40px}.ohead:not(.mk5) span:nth-child(2){display:none}.orow:not(.mk5){padding-bottom:10px;border-bottom:1px solid var(--line)}.orow:not(.mk5) .sz2{grid-row:2;grid-column:1/-1}.orow:not(.mk5) input[type=number]{grid-column:2}
 .tc-r,.tc-r.kso{grid-template-columns:1fr 84px;margin-top:10px;padding-bottom:12px;border-bottom:1px solid var(--line)}.tc-r.kso{grid-template-columns:1fr}.tc-r .sz2{grid-column:1/-1}.tc-r.dau{border:0;padding:0}.tc-r.dau span:nth-child(3){display:none}}
 @media (min-width:701px){.tc-r{grid-template-columns:1fr 64px 1.9fr}#ctl .orow.mk5,#ctl .ohead.mk5{grid-template-columns:minmax(0,.8fr) 50px minmax(0,1.9fr) 34px}#ctl .orow.mk5.kso,#ctl .ohead.mk5.kso{grid-template-columns:minmax(0,.8fr) minmax(0,1.9fr) 34px}}
-.sz2{display:grid;grid-template-columns:80px minmax(0,1fr);gap:7px;min-width:0}#ctl .sz2 select,.tc-r .sz2 select,.sz2 select{width:100%;min-width:0;padding-left:9px;padding-right:2px}.sizetbl table+table{margin-top:14px}
+.sz2{display:grid;min-width:0}#ctl .sz2 select,.tc-r .sz2 select,.sz2 select{width:100%;min-width:0;padding-left:9px;padding-right:2px}.sizetbl table+table{margin-top:14px}
 </style>
 </head>
 <body>
@@ -628,7 +628,7 @@ body[data-bk] .stephead{display:none}
     <div><b>Bao lâu nhận được áo?</b>Bên mình nhận may quanh năm: du lịch, sinh nhật, họp mặt, đội nhóm. Áo may trong vòng 5 ngày sau khi nhận chuyển khoản, cộng thêm thời gian vận chuyển tùy nơi nhận. Riêng áo mặc Tết, bạn chốt đơn chậm nhất ngày 20 tháng Chạp (27/1/2027), nhà ở xa nên đặt sớm hơn vài ngày.</div>
     <div><b>Có xem trước khi may không?</b>Có. Ảnh áo hiện ngay khi bạn thiết kế. Đặt xong, bạn vẫn tự sửa được tên, số, size ở mục Tra cứu đơn hàng tới khi áo vào may.</div>
     <div><b>Có thêm chữ lên áo được không?</b>Có. Ở bước Đặt may, bạn gõ tên từng người, chọn 1 trong 20 kiểu chữ và màu. Tên in sau lưng áo.</div>
-    <div><b>Chọn size thế nào?</b>Xem bảng size theo cân nặng, chiều cao ở phần đặt hàng. Chưa chắc thì nhắn chiều cao, cân nặng từng người qua Zalo để bên mình tư vấn.</div>
+    <div><b>Chọn size thế nào?</b>Chọn theo số ký người mặc ở phần đặt hàng. Chưa chắc thì nhắn số ký, chiều cao từng người qua Zalo để bên mình tư vấn.</div>
   </div>
 </section>
 <div class="cta"><div class="cta-in"><b>Đã đặt áo? Xem tiến độ, sửa đơn, nhắn shop tại đây.</b><button type="button" class="btn" style="border:1.5px solid #fff" data-tc="mo">Tra cứu đơn hàng</button><a class="btn gold" href="https://zalo.me/0918203603" target="_blank" rel="noopener" id="zaloBottom">Nhắn Zalo 0918 203 603</a></div></div>
@@ -801,7 +801,7 @@ var ICONS={
 };
 
 /* ---------- Trạng thái ---------- */
-var state={agree:false,fabric:'std',who:'nam',type:'raglan',mode:'front',tab:'kieu',selPanel:null,selItem:null,panels:{},items:[],nid:1,preset:0,rows:[{note:'',no:'',size:'Nam L (60-64kg)',qty:1},{note:'',no:'',size:'Nữ M (45-49kg)',qty:1},{note:'',no:'',size:'Bé cỡ 5 (18-22kg)',qty:1}],mkRow:0,mkFab:'meau',mkE:{},mkSel:null,mkItem:null,cust:{name:'',phone:'',addr:'',prov:'',ward:'',street:'',note:''},code:null,
+var state={agree:false,fabric:'std',who:'nam',type:'raglan',mode:'front',tab:'kieu',selPanel:null,selItem:null,panels:{},items:[],nid:1,preset:0,rows:[{note:'',no:'',size:'L (61-65kg)',qty:1},{note:'',no:'',size:'S (46-50kg)',qty:1},{note:'',no:'',size:'5 (18-22kg)',qty:1}],mkRow:0,mkFab:'meau',mkE:{},mkSel:null,mkItem:null,cust:{name:'',phone:'',addr:'',prov:'',ward:'',street:'',note:''},code:null,
   draft:{text:'TẾT NHÀ MÌNH',font:'be',color:'#1B2A4A'}};
 var angle=0, auto=false, ROT=null;
 var MIN_QTY=2; /* tối thiểu mỗi đơn: xưởng xác nhận 2 áo */
@@ -815,24 +815,24 @@ var FABRICS={
 function unitPrice(){var f=FABRICS[state.fabric],q=totalQty();return q>=3?f.combo:f.one;}
 function money(n){return n.toLocaleString('vi-VN')+'đ';}
 /* Bảng size chung của shop cho mọi xưởng: theo mức phổ biến ở Việt Nam, mỗi khoảng rộng tối đa 5kg. Đổi ở đây thì đổi cả SIZE_KG trong NhanDon.gs.
-   Tên size luôn kèm số ký người mặc, ví dụ "Nam L (60-64kg)", để xưởng nào cũng lấy đúng cỡ của họ. */
-var SZ={Nam:[['S','48-53','155-164cm'],['M','54-59','165-172cm'],['L','60-64','172-178cm'],['L','65-68','172-178cm'],['XL','69-74','175-180cm'],['XL','75-79','175-180cm'],['2XL','80-85','trên 180cm'],['3XL','86-90','trên 180cm']],
- 'Nữ':[['XS','35-39','141-147cm'],['S','40-44','148-154cm'],['M','45-49','155-160cm'],['M','50-54','155-160cm'],['L','55-59','161-167cm'],['L','60-64','161-167cm'],['XL','65-69','168-175cm'],['XL','70-74','168-175cm'],['2XL','75-79','176-181cm'],['2XL','80-84','176-181cm']],
- 'Bé':[['1','11-13','85-95cm','2-3 tuổi'],['3','14-17','95-110cm','4-5 tuổi'],['5','18-22','110-122cm','6-7 tuổi'],['7','23-27','122-132cm','8-9 tuổi'],['9','28-32','132-140cm','9-10 tuổi'],['11','33-36','140-150cm','11-12 tuổi'],['11','37-39','140-150cm','11-12 tuổi'],['13','40-44','150-160cm','13-15 tuổi'],['13','45-47','150-160cm','13-15 tuổi']]};
-var SIZES=[],SIZE_INFO={},SZ_DAU={Nam:'Nam L (60-64kg)','Nữ':'Nữ M (45-49kg)','Bé':'Bé cỡ 5 (18-22kg)'};
-Object.keys(SZ).forEach(function(n){SZ[n].forEach(function(q){var z=n+(n==='Bé'?' cỡ ':' ')+q[0]+' ('+q[1]+'kg)';SIZES.push(z);SIZE_INFO[z]=[q[1]+'kg',q[2],n==='Bé'?'cỡ '+q[0]:'size '+q[0],q[3]||''];});});
-/* size kiểu cũ trong đơn đã đặt và bản nháp cũ */
-var SZ_CU={'Bé 3-5 tuổi':'Bé cỡ 3 (14-17kg)','Bé 6-8 tuổi':'Bé cỡ 5 (18-22kg)','Bé 9-11 tuổi':'Bé cỡ 9 (28-32kg)','Bé 12-14 tuổi':'Bé cỡ 13 (40-44kg)',S:'Nam S (48-53kg)',M:'Nam M (54-59kg)',L:'Nam L (60-64kg)',XL:'Nam XL (69-74kg)','2XL':'Nam 2XL (80-85kg)','3XL':'Nam 3XL (86-90kg)'};
-function szNhom(z){return /^Bé/.test(z)?'Bé':/^Nữ/.test(z)?'Nữ':'Nam';}
-/* chữ trong ô chọn: số ký trước, size sau */
-function szTxt(z){var g=SIZE_INFO[z];return g?g[0]+' - '+(g[3]?'bé '+g[3]:g[2]):(/^Bé/.test(z)?z:'size '+z);}
-function szOpt(n,v){var L=SIZES.filter(function(z){return szNhom(z)===n;});if(v&&!SIZE_INFO[v]&&szNhom(v)===n)L.unshift(v);return L.map(function(z){return '<option value="'+esc(z)+'"'+(z===v?' selected':'')+'>'+esc(szTxt(z))+'</option>';}).join('');}
-/* 2 ô liền nhau: ai mặc, rồi số ký */
-function szChon(v,ns,at,nhan){var n=szNhom(v);return '<span class="sz2"><select data-nhom aria-label="Người mặc, '+nhan+'">'+ns.map(function(x){return '<option'+(x===n?' selected':'')+'>'+x+'</option>';}).join('')+'</select><select '+at+' aria-label="Số ký và size, '+nhan+'">'+szOpt(n,v)+'</select></span>';}
-document.addEventListener('change',function(e){var t=e.target;if(!t.matches||!t.matches('[data-nhom]'))return;var o=t.nextElementSibling;o.innerHTML=szOpt(t.value,SZ_DAU[t.value]);['input','change'].forEach(function(k){o.dispatchEvent(new Event(k,{bubbles:true}));});});
+   Tên size luôn kèm số ký người mặc, ví dụ "M (51-55kg)", để xưởng nào cũng lấy đúng cỡ của họ. */
+var SZ=[['1','10-13'],['3','14-17'],['5','18-22'],['7','23-27'],['9','28-32'],['11','33-36'],['11','37-39'],['13','40-45'],
+ ['S','46-50'],['M','51-55'],['M','56-60'],['L','61-65'],['XL','66-70'],['XL','71-75'],['2XL','76-81'],['3XL','82-86'],['3XL','87-90']];
+var SIZES=[],SIZE_INFO={};
+SZ.forEach(function(q){var z=q[0]+' ('+q[1]+'kg)';SIZES.push(z);SIZE_INFO[z]=[q[1]+'kg','size '+q[0]];});
+/* size số (tới 45kg) tính giá bé, size chữ tính giá người lớn; tên kiểu cũ "Bé ..." vẫn hiểu */
+function laBe(z){return /^(Bé|\d+ \()/.test(z);}
+/* size kiểu cũ trong đơn nháp lưu ở máy khách: đổi theo số ký */
+var SZ_CU={'Bé 3-5 tuổi':15,'Bé 6-8 tuổi':20,'Bé 9-11 tuổi':30,'Bé 12-14 tuổi':42,S:48,M:55,L:63,XL:72,'2XL':80,'3XL':88};
+function szMoi(v){var m=String(v).match(/(\d+)-(\d+)kg/),k=m?Math.round((+m[1]+ +m[2])/2):SZ_CU[v]||63;k=Math.max(10,Math.min(90,k));
+  return SIZES.filter(function(z){var q=z.match(/(\d+)-(\d+)kg/);return k>=+q[1]&&k<=+q[2];})[0];}
+function szTxt(z){var g=SIZE_INFO[z];return g?g[0]+' - '+g[1]:(/^Bé/.test(z)?z:'size '+z);}
+/* nhom: chỉ hiện size cùng mức giá, dùng khi khách sửa đơn đã đặt */
+function szChon(v,nhom,at,nhan){var L=SIZES.filter(function(z){return !nhom||laBe(z)===laBe(v);});if(!SIZE_INFO[v])L.unshift(v);
+  return '<span class="sz2"><select '+at+' aria-label="Số ký và size, '+nhan+'">'+L.map(function(z){return '<option value="'+esc(z)+'"'+(z===v?' selected':'')+'>'+esc(szTxt(z))+'</option>';}).join('')+'</select></span>';}
 function sizeTable(){
-  return '<details class="sizetbl"><summary>Xem bảng size (cân nặng, chiều cao)</summary>'+Object.keys(SZ).map(function(n){return '<table><thead><tr><th>'+(n==='Bé'?'Bé':'Size '+n.toLowerCase())+'</th><th>Cân nặng</th><th>Chiều cao</th></tr></thead><tbody>'+SZ[n].map(function(q){return '<tr><td>'+(q[3]||q[0])+'</td><td>'+q[1]+'kg</td><td>'+q[2]+'</td></tr>';}).join('')+'</tbody></table>';}).join('')
-  +'<p class="note">Chọn theo số ký. Cao hơn bảng hoặc thích mặc rộng thì lên 1 size. Dưới 11kg hoặc trên 90kg, nhắn Zalo 0918 203 603.</p></details>';
+  return '<details class="sizetbl"><summary>Xem bảng size theo số ký</summary><table><thead><tr><th>Số ký người mặc</th><th>Size</th></tr></thead><tbody>'+SZ.map(function(q){return '<tr><td>'+q[1]+'kg</td><td>'+q[0]+'</td></tr>';}).join('')+'</tbody></table>'
+  +'<p class="note">Thích mặc rộng thì lên 1 size. Dưới 10kg hoặc trên 90kg, nhắn Zalo 0918 203 603.</p></details>';
 }
 /* Nơi nhận đơn: Apps Script "Nhận đơn áo - VB", ghi vào Google Sheet "Đơn áo gia đình - VB".
    Chỉ chạy khi trang nằm trên GitHub Pages; bản trên Claude không gửi ra ngoài được nên dùng cách dán vào Zalo. */
@@ -874,11 +874,11 @@ var CTVAI={n:'Cotton',t:'Thun cotton',p:0};
 function mkVai(){return laCt()?CTVAI:MKVAI[state.mkFab]||MKVAI.meau;}
 function mkVaiHtml(){return '<div class="mkvai" role="group" aria-label="Loại vải"><b>Loại vải</b><div class="cards">'+Object.keys(MKVAI).map(function(k){var f=MKVAI[k],on=mkVai()===f;return '<button type="button" class="card'+(on?' on':'')+'" aria-pressed="'+on+'" data-act="mkvai" data-v="'+k+'"><b>'+f.t+': '+f.n+'</b><span>'+(f.p?'Giá cao hơn Mè Âu một chút':'Được chọn sẵn')+'</span></button>';}).join('')+'</div></div>';}
 function mkSets(L,B){return MKP.combo+(L-2)*MKP.lon+(B-1)*MKP.be;}
-function mkCount(){var L=0,B=0;state.rows.forEach(function(r){var n=r.qty||0;if(/^Bé/.test(r.size))B+=n;else L+=n;});return {L:L,B:B};}
+function mkCount(){var L=0,B=0;state.rows.forEach(function(r){var n=r.qty||0;if(laBe(r.size))B+=n;else L+=n;});return {L:L,B:B};}
 function mkCoc(){var c=mkCount(),n=c.L+c.B;return n>=3?MKCOC.combo+(c.L-2)*MKCOC.lon+(c.B-1)*MKCOC.be+n*(laCt()?0:MKCOC[state.mkFab]||0):0;}
 function mkTotal(){var c=mkCount();return c.L+c.B>=3?mkSets(c.L,c.B)+(c.L+c.B)*mkVai().p:0;}
 function mkPriceFill(){var e=document.querySelectorAll('[data-gia]');for(var i=0;i<e.length;i++){var v=e[i].dataset.gia.split(',');e[i].textContent=v[0]==='vai'?'+'+money(MKVAI.airflow.p)+'/bộ':v[0]==='lon'||v[0]==='be'?'+'+money(MKP[v[0]]):money(mkSets(+v[0],+v[1]));}}
-function totalText(){var q=totalQty();if(MK()){var c=mkCount(),t=mkTotal();if(!t)return 'Tổng '+q+' '+DV()+'. Mỗi mẫu đặt tối thiểu 3 '+DV()+', bạn thêm người để xem giá.';return 'Tổng '+q+' '+DV()+' ('+[c.L?c.L+' người lớn':'',c.B?c.B+' trẻ em':''].filter(Boolean).join(', ')+'), vải '+mkVai().n+': '+money(t)+(laCt()?', gồm in hình và tên':', gồm áo, quần, in tên và số')+'. Phí ship '+money(SHIP)+'. Tổng thanh toán '+money(t+SHIP)+'.'+(q>=10?' Từ 10 '+DV()+': nhắn Zalo để có giá tốt hơn.':'');}return 'Tổng '+q+' áo (tối thiểu '+MIN_QTY+'). '+'Vải '+FABRICS[state.fabric].n+'. Tạm tính: '+money(unitPrice()*q)+' ('+q+' áo x '+money(unitPrice())+'). Phí ship '+money(SHIP)+'. Tổng thanh toán '+money(unitPrice()*q+SHIP)+'.';}
+function totalText(){var q=totalQty();if(MK()){var c=mkCount(),t=mkTotal();if(!t)return 'Tổng '+q+' '+DV()+'. Mỗi mẫu đặt tối thiểu 3 '+DV()+', bạn thêm người để xem giá.';return 'Tổng '+q+' '+DV()+' ('+[c.L?c.L+' size lớn':'',c.B?c.B+' size nhỏ':''].filter(Boolean).join(', ')+'), vải '+mkVai().n+': '+money(t)+(laCt()?', gồm in hình và tên':', gồm áo, quần, in tên và số')+'. Phí ship '+money(SHIP)+'. Tổng thanh toán '+money(t+SHIP)+'.'+(q>=10?' Từ 10 '+DV()+': nhắn Zalo để có giá tốt hơn.':'');}return 'Tổng '+q+' áo (tối thiểu '+MIN_QTY+'). '+'Vải '+FABRICS[state.fabric].n+'. Tạm tính: '+money(unitPrice()*q)+' ('+q+' áo x '+money(unitPrice())+'). Phí ship '+money(SHIP)+'. Tổng thanh toán '+money(unitPrice()*q+SHIP)+'.';}
 
 function roleDef(role,pi){var P=PRESETS[pi];return P[role]||P.body;}
 function ensure(){
@@ -1338,9 +1338,9 @@ function ctlDat(){
   var cu=state.cust,dau=function(b,t,g){return '<section class="bk" data-b="'+b+'"><h2 class="bkt">'+t+'</h2>'+(g?'<p class="bkg">'+g+'</p>':'');};
   var h=(MK()?'<section class="bk" data-b="1">'+mkCtl()+'</section>':'')+dau(2,laCt()?'Tên, size':'Tên, số, size',laCt()?'Tên in sau lưng áo, mỗi người một tên. Không in thì để trống.':MK()?'Tên và số in sau lưng áo. Không in thì để trống.':'Mỗi người một dòng.')+(MK()?'<div class="ohead mk5'+(laCt()?' kso':'')+'"><span>Tên in lưng</span>'+(laCt()?'':'<span>Số</span>')+'<span>Số ký, size</span><span></span></div>':'<div class="ohead"><span>Người mặc</span><span>Size</span><span>SL</span><span></span></div>')+'<div class="rows">';
   state.rows.forEach(function(r,i){
-    if(!SIZE_INFO[r.size])r.size=SZ_CU[r.size]||SZ_DAU.Nam;
+    if(!SIZE_INFO[r.size])r.size=szMoi(r.size);
     h+='<div class="orow'+(MK()?' mk5'+(laCt()?' kso':'')+(i===Math.min(state.mkRow||0,state.rows.length-1)?' on':''):'')+'" data-r="'+i+'">'+(MK()?'<label class="c1"><span class="fl">Tên in lưng</span>':'')+'<input type="text" id="rn'+i+'" data-in="rownote" data-i="'+i+'" value="'+esc(r.note)+'" maxlength="'+(MK()?18:30)+'" placeholder="'+(['Ví dụ: Bố','Ví dụ: Mẹ','Ví dụ: Con'][i]||'Ví dụ: Bà')+'" aria-label="'+(MK()?'Tên in lưng':'Ghi chú')+' dòng '+(i+1)+'">'+(laCt()?'</label><div class="c3"><span class="fl">Size</span>':MK()?'</label><label class="c2"><span class="fl">Số áo</span><input type="text" class="no" id="rk'+i+'" data-in="rowno" data-i="'+i+'" value="'+esc(r.no||'')+'" maxlength="2" inputmode="numeric" placeholder="Số" aria-label="Số in lưng dòng '+(i+1)+'"></label><div class="c3"><span class="fl">Size</span>':'')
-    +szChon(r.size,['Nam','Nữ','Bé'],'id="rs'+i+'" data-in="rowsize" data-i="'+i+'"','dòng '+(i+1))+(MK()?'</div><label class="c4"><span class="fl">Số bộ</span>':'')
+    +szChon(r.size,0,'id="rs'+i+'" data-in="rowsize" data-i="'+i+'"','dòng '+(i+1))+(MK()?'</div><label class="c4"><span class="fl">Số bộ</span>':'')
     +'<input type="number" inputmode="numeric" id="rq'+i+'" data-in="rowqty" data-i="'+i+'" min="1" max="99" value="'+r.qty+'" aria-label="Số lượng dòng '+(i+1)+'">'+(MK()?'</label>':'')
     +(state.rows.length>1?'<button type="button" class="del" data-act="delrow" data-v="'+i+'" aria-label="Xóa dòng '+(i+1)+'">×</button>':'<span></span>')+'</div>';
   });
@@ -1370,7 +1370,7 @@ function svgToPng(face,cb){
 function makeImages(cb){svgToPng('front',function(a){svgToPng('back',function(b){cb({front:a,back:b});});});}
 function fillShots(){if(MK())return;makeImages(function(r){if(state.tab!=='dat')return;var f=$('#imgF'),b=$('#imgB');if(f&&r.front)f.src=r.front;if(b&&r.back)b.src=r.back;});}
 function syncOrder(){var t=$('#totalBox'),sp=$('#specBox'),p=$('#payBox');if(t)t.textContent=tongNgan();if(sp)sp.value=specText();if(p)p.innerHTML=payHtml();}
-function tongNgan(){if(!MK())return 'Tổng '+totalQty()+' áo, vải '+FABRICS[state.fabric].n+'. Đặt từ '+MIN_QTY+' áo.';var q=totalQty(),c=mkCount(),t=mkTotal();return t?q+' '+DV()+' ('+[c.L?c.L+' người lớn':'',c.B?c.B+' trẻ em':''].filter(Boolean).join(', ')+'), vải '+mkVai().n:'Mới có '+q+' '+DV()+'. Mỗi mẫu đặt từ 3 '+DV()+', bạn bấm "Thêm người".';}
+function tongNgan(){if(!MK())return 'Tổng '+totalQty()+' áo, vải '+FABRICS[state.fabric].n+'. Đặt từ '+MIN_QTY+' áo.';var q=totalQty(),c=mkCount(),t=mkTotal();return t?q+' '+DV()+' ('+[c.L?c.L+' size lớn':'',c.B?c.B+' size nhỏ':''].filter(Boolean).join(', ')+'), vải '+mkVai().n:'Mới có '+q+' '+DV()+'. Mỗi mẫu đặt từ 3 '+DV()+', bạn bấm "Thêm người".';}
 function payHtml(){var t=MK()?mkTotal():unitPrice()*totalQty();if(!t)return '<p class="note">Thêm đủ '+minQ()+' '+DV()+' để xem số tiền.</p>';var c=cocNay();
   return '<table class="tien"><tr><td>Tiền áo ('+totalQty()+' '+DV()+', vải '+(MK()?mkVai().n:FABRICS[state.fabric].n)+')</td><td>'+money(t)+'</td></tr><tr><td>Phí ship</td><td>'+money(SHIP)+'</td></tr><tr class="t"><td>Tổng cộng</td><td>'+money(t+SHIP)+'</td></tr><tr class="c"><td>Cọc trước</td><td>'+money(c)+'</td></tr><tr><td>Trả khi nhận hàng</td><td>'+money(t+SHIP-c)+'</td></tr></table><p class="note">'+(WEBHOOK_URL?'':'Bên mình xác nhận đơn qua Zalo trước khi bạn chuyển khoản. ')+'Áo lỗi thì đổi hoặc hoàn tiền.</p>';}
 /* ===== điều khiển từng bước ===== */
@@ -1398,7 +1398,7 @@ function chonLay(i){var n=CH.ds[i].n,c=state.cust,t=CH.v==='tinh';if(t){if(c.pro
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-chon]');if(b){chonLay(+b.dataset.chon);return;}if(e.target.id==='chon'||(e.target.closest&&e.target.closest('#chonX')))chonDong();});
 document.addEventListener('input',function(e){if(e.target.id==='chonQ')chonVe();});
 document.addEventListener('keydown',function(e){if($('#chon').hidden)return;if(e.key==='Escape')chonDong();else if(e.key==='Enter'&&e.target.id==='chonQ'){e.preventDefault();if(CH.loc&&CH.loc.length&&$('#chonQ').value.trim())chonLay(CH.loc[0].i);}});
-function bangSize(L,ks){return '<table class="bsz"><thead><tr><th>Tên in</th>'+(ks?'':'<th class="so">Số</th>')+'<th>Size</th></tr></thead><tbody>'+L.map(function(r){var g=SIZE_INFO[r.size];return '<tr><td>'+(esc(r.ten)||'<span style="font-weight:500;color:#5B6B86">Không in</span>')+'</td>'+(ks?'':'<td class="so">'+(esc(r.so)||'-')+'</td>')+'<td class="sz">'+esc(r.size.replace(/ \(\d+-\d+kg\)$/,''))+(r.sl>1?' x '+r.sl+(ks?' áo':' bộ'):'')+(g?'<small>'+g[0]+'</small>':'')+'</td></tr>';}).join('')+'</tbody></table>';}
+function bangSize(L,ks){return '<table class="bsz"><thead><tr><th>Tên in</th>'+(ks?'':'<th class="so">Số</th>')+'<th>Size</th></tr></thead><tbody>'+L.map(function(r){var g=String(r.size).match(/\((\d+-\d+kg)\)$/);return '<tr><td>'+(esc(r.ten)||'<span style="font-weight:500;color:#5B6B86">Không in</span>')+'</td>'+(ks?'':'<td class="so">'+(esc(r.so)||'-')+'</td>')+'<td class="sz">'+esc(r.size.replace(/ \(\d+-\d+kg\)$/,''))+(r.sl>1?' x '+r.sl+(ks?' áo':' bộ'):'')+(g?'<small>'+g[1]+'</small>':'')+'</td></tr>';}).join('')+'</tbody></table>';}
 setTimeout(function(){var l=$('#bkp0');if(l)l.innerHTML=bkThanh(0);},0);
 function bkDau(){return MK()?1:2;}
 function tomTat(){var e=MK()?mkEd():null,doi=e&&(Object.keys(e.z).length||e.h||state.mkHue);
@@ -2043,7 +2043,7 @@ document.addEventListener('click',function(e){
   else if(a==='rmitem'){delItems(function(i){return i.id===+v;});}
   else if(a==='clearAll'){delItems(function(){return true;});}
   else if(a==='undo'){if(UNDO){state.items=UNDO;UNDO=null;renderAll();}}
-  else if(a==='addrow'){state.rows.push({note:'',no:'',size:'Bé cỡ 5 (18-22kg)',qty:1});if(MK()){state.mkRow=state.rows.length-1;mkPaint();}renderCtl();}
+  else if(a==='addrow'){state.rows.push({note:'',no:'',size:'5 (18-22kg)',qty:1});if(MK()){state.mkRow=state.rows.length-1;mkPaint();}renderCtl();}
   else if(a==='delrow'){state.rows.splice(+v,1);if(MK()){state.mkRow=0;mkPaint();}renderCtl();}
   else if(a==='send'){sendOrder();}
   else if(a==='rot'){angle+=+v;applyAngle();}
@@ -2436,7 +2436,7 @@ function tcVe(){
     +(ck?'<p class="tc-ghi">Không nhận hàng thì không hoàn cọc. Áo lỗi thì đổi hoặc hoàn tiền.</p>':'');
   h+=gap('ao',(TC.smo&&d.sua?'Thay đổi đơn đặt hàng':'Tên, số, size, địa chỉ'),(TC.smo&&d.sua&&d.rows.length?'<div class="tc-r dau'+(d.vai==='Cotton'?' kso':'')+'"><span>Tên in</span><span>Số</span><span>Số ký, size</span></div>'+d.rows.map(function(r,i){
       
-      return '<div class="tc-r'+(d.vai==='Cotton'?' kso':'')+'" data-r="'+i+'">'+(r.sl>1?'<span class="k">Dòng này '+r.sl+(d.vai==='Cotton'?' áo':' bộ')+'</span>':'')+'<input type="text" data-f="ten" maxlength="18" value="'+esc(r.ten)+'" placeholder="Tên in" aria-label="Tên in, người '+(i+1)+'"><input type="text" data-f="so" inputmode="numeric" maxlength="2" value="'+esc(r.so)+'" placeholder="Số" aria-label="Số áo, người '+(i+1)+'">'+szChon(r.size,/^Bé/.test(r.size)?['Bé']:['Nam','Nữ'],'data-f="size"','người '+(i+1))+'</div>';}).join('')
+      return '<div class="tc-r'+(d.vai==='Cotton'?' kso':'')+'" data-r="'+i+'">'+(r.sl>1?'<span class="k">Dòng này '+r.sl+(d.vai==='Cotton'?' áo':' bộ')+'</span>':'')+'<input type="text" data-f="ten" maxlength="18" value="'+esc(r.ten)+'" placeholder="Tên in" aria-label="Tên in, người '+(i+1)+'"><input type="text" data-f="so" inputmode="numeric" maxlength="2" value="'+esc(r.so)+'" placeholder="Số" aria-label="Số áo, người '+(i+1)+'">'+szChon(r.size,1,'data-f="size"','người '+(i+1))+'</div>';}).join('')
       +'<p class="tc-ghi">Giao tới: '+esc(d.dc)+'</p><input type="text" id="tcDc" maxlength="250" autocomplete="off" placeholder="Địa chỉ mới, nếu muốn đổi" aria-label="Địa chỉ mới"><button type="button" class="btn full" data-tc="sua">Lưu thay đổi</button><button type="button" class="btn ghost full" style="margin-top:8px" data-tc="suathoi">Không đổi nữa</button>'
     :bangSize(d.rows,d.vai==='Cotton')+'<p class="tc-ghi">Giao tới: '+esc(d.dc)+'</p>'+(d.sua&&d.rows.length?'<button type="button" class="btn full tc-doi" data-tc="suamo">✏️ Thay đổi đơn đặt hàng</button>':d.buoc===3?'<p class="tc-ghi">Xưởng đang may nên đơn không tự đổi được. Cần đổi gấp, bạn nhắn shop ở dưới.</p>':'')),true);
   h+=gap('tin','Nhắn shop'+(d.tin.length?' ('+d.tin.length+')':''),(d.tin.length?'<div class="tc-t">'+d.tin.map(function(t){return '<p class="'+(t.ai==='ban'?'ban':t.ai==='shop'?'shop':'he')+'"><small>'+(t.ai==='ban'?'Bạn':t.ai==='shop'?'Shop':'')+' '+esc(t.tg)+'</small>'+esc(t.ai==='he'?t.nd.replace(/^Khách tự sửa/,'Bạn đã sửa'):t.nd)+'</p>';}).join('')+'</div>':'')

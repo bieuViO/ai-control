@@ -167,7 +167,7 @@ function doPost(e) {
   }
   var y = dong_(ss.getSheetByName(T_GUI), d) || {}, con = Math.max(0, d.tong - d.nhan), luc = tuGio_(y.gui) || Date.now();
   return json_({ ok: true, don: { ma: d.ma, xuong: d.xuong, tt: y.tt || '', tl: y.tl || '', mau: tenMau_(d), vai: d.vai, bo: d.bo + dv_(d), ds: dsMay_(d), mota: moTa_(d), von: d.von, han: han_(luc),
-    ten: d.ten, sdt: d.sdt, dc: d.dc, thu: con, ship: d.ship, anh: tep_(d).map(function (f) { return f.getName(); }), xong: d.tt !== 'Đang may' } });
+    ten: d.ten, sdt: d.sdt, dc: d.dc, ghi: (d.nd.match(/^Ghi chú:\s*(.+)$/m) || ['', ''])[1].slice(0, 300), thu: con, ship: d.ship, anh: tep_(d).map(function (f) { return f.getName(); }), xong: d.tt !== 'Đang may' } });
 }
 function dong_(g, d) { var z = null; bang_(g).forEach(function (r, i) { if (r[0] === d.ma && r[1] === d.xuong) z = { row: i + 2, tt: r[2], gui: r[3], tl: r[4] }; }); return z; }
 function tep_(d) {

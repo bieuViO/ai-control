@@ -281,7 +281,7 @@ function daTinXuong(d) {   // không kèm tên, SĐT, địa chỉ khách
 function daDsMay(d) { return d.ds.split("\n").map(function (x) { var i = x.search(/(^|, )(số \d|size )/); return "- " + (i > 0 ? "in tên " + (/viết hoa chữ đầu/.test(d.nd) ? x.slice(0, i).replace(/(^|\s)(\S)/g, function (a, b, c) { return b + c.toUpperCase(); }) : x.slice(0, i).toUpperCase()) + x.slice(i) : x); }).join("\n"); }
 function daGiaoTxt(d) {
   var con = Math.max(0, d.con);
-  return "Người nhận: " + d.ten + " - " + d.sdt + "\nĐịa chỉ: " + d.dc + "\nNgười gửi trên vận đơn ghi: VB, 0918 203 603 (không ghi tên xưởng, không bỏ phiếu giá vào gói)" +
+  return "Người nhận: " + d.ten + " - " + d.sdt + "\nĐịa chỉ: " + d.dc + ((d.nd.match(/^Ghi chú:\s*(.+)$/m) || [])[1] ? "\nGhi chú của khách: " + d.nd.match(/^Ghi chú:\s*(.+)$/m)[1] : "") + "\nNgười gửi trên vận đơn ghi: VB, 0918 203 603 (không ghi tên xưởng, không bỏ phiếu giá vào gói)" +
     (con ? "\nThu của khách khi giao: " + daTien(con) + (d.von && daLech(d) === 0 ? " = tiền may " + daTien(d.von) + (d.ship ? " + ship " + daTien(d.ship) : "") + ". Tiền này là của xưởng." : "") : "\nKhông thu tiền khách, khách đã trả đủ");
 }
 /* nhớ trên máy này: đơn đã gửi cho xưởng nào (đổi xưởng thì phải gửi lại) */

@@ -205,7 +205,7 @@ function daTenNgay(d) {
 function daViec(d) {
   var b = daBuoc(d), cd = daChuaDoc(d), nt = cd.filter(function (t) { return !DA_CK.test(t.nd); }).slice(-1)[0];
   if (nt) return "Khách nhắn: " + nt.nd;
-  if (cd.length && b === 1) return "Khách báo đã chuyển " + daTien(Math.max(0, daTienCoc(d) - d.nhan)) + ", kiểm tra MoMo";
+  if (cd.length && b === 1) return "Khách báo đã chuyển " + daTien(Math.max(0, daTienCoc(d) - d.nhan)) + ", kiểm tra Vietcombank";
   if (b === 1) return "Chờ cọc " + daTien(Math.max(0, daTienCoc(d) - d.nhan));
   if (b === 2) return "Cần giao xưởng may";
   if (daBotLoi(d)) return daBotLoi(d);
@@ -355,7 +355,7 @@ function daMo(row, xem) {
   /* tóm tắt bước đã xong */
   var xongTxt = { 1: d.nhan > 0 ? "Đã nhận " + daTien(d.nhan) : (daThuSau(d) ? "Khách quen, thu sau" : "Chưa ghi tiền"), 2: (d.xuong || "Chưa ghi xưởng") + (d.von ? ", tiền may " + daTien(d.von) : ""), 3: (d.vd ? "Vận đơn " + d.vd : "Đã giao") };
   var than = {
-    1: function () { return (moi.some(function (t) { return DA_CK.test(t.nd); }) ? '<div class="note">Khách báo đã chuyển khoản lúc ' + esc(moi.filter(function (t) { return DA_CK.test(t.nd); }).slice(-1)[0].tg) + '.</div>' : '') + '<p class="da-hd">Mở MoMo, thấy <b>' + daTien(cocV) + '</b> với nội dung <b>' + esc(d.ma) + '</b> thì bấm:</p>' +
+    1: function () { return (moi.some(function (t) { return DA_CK.test(t.nd); }) ? '<div class="note">Khách báo đã chuyển khoản lúc ' + esc(moi.filter(function (t) { return DA_CK.test(t.nd); }).slice(-1)[0].tg) + '.</div>' : '') + '<p class="da-hd">Mở Vietcombank (SHOP PALTAL), thấy <b>' + daTien(cocV) + '</b> với nội dung <b>' + esc(d.ma) + '</b> thì bấm:</p>' +
       nut("daCoc", "Đã nhận cọc " + daTien(cocV)) + '<details class="da-sua"><summary>Khách chuyển số khác</summary><div class="abh-two">' + so("daNhan", "Số tiền đã nhận", d.nhan) + '</div><div class="da-lai" id="daLai" role="status"></div>' +
       '<button class="btn sec" type="button" id="daN2">Lưu số này</button></details>' +
       '<div class="da-nhac"><b>Chưa thấy tiền?</b>' + (daLanNhac(d) ? '<small>Lần nhắc gần nhất: ' + esc(daLanNhac(d)) + '</small>' : '') + '<div class="abh-row2"><button type="button" class="btn sec" id="daNhac">Nhắc đặt cọc</button><button type="button" class="btn sec" id="daChua">Báo chưa nhận được tiền</button></div></div>'; },
@@ -416,7 +416,7 @@ function daMo(row, xem) {
   if (el("daNhan")) {
     var tc = daTienCoc(d), tinh = function () { var n = v("daNhan"); el("daLai").innerHTML = !n ? "Chưa nhập số tiền." : (n < tc ? '<span class="da-no">Thiếu ' + daTien(tc - n) + ' so với tiền cọc.</span>' : (n > tc ? 'Khách trả nhiều hơn cọc, anh sẽ chuyển xưởng <b>' + daTien(n - tc) + '</b>.' : '<b class="da-du">Đúng tiền cọc</b>')); };
     el("daNhan").oninput = tinh; tinh();
-    on("daCoc", function () { if (confirm("MoMo đã nhận " + daTien(cocV) + " cho đơn " + d.ma + "?")) { daCkXong(d); daCocNho(d); luu({ nhan: d.nhan + cocV, tt: "Đã xác nhận" }, "daCoc", "đã nhận cọc " + daTien(cocV)); } });
+    on("daCoc", function () { if (confirm("Vietcombank đã nhận " + daTien(cocV) + " cho đơn " + d.ma + "?")) { daCkXong(d); daCocNho(d); luu({ nhan: d.nhan + cocV, tt: "Đã xác nhận" }, "daCoc", "đã nhận cọc " + daTien(cocV)); } });
     on("daN2", function () { var n = v("daNhan"); if (!n) { toast("Nhập số tiền khách đã chuyển"); el("daNhan").focus(); return; }
       if (n < tc && !confirm("Khách cọc thiếu " + daTien(tc - n) + ". Vẫn cho may?")) return; if (n > d.tong && !confirm("Số tiền " + daTien(n) + " lớn hơn giá trị đơn. Vẫn lưu?")) return; daCkXong(d); luu({ nhan: n, tt: "Đã xác nhận" }, "daN2", "đã ghi " + daTien(n)); });
   }
@@ -483,7 +483,7 @@ function daMauTL(d) {
   return M;
 }
 function daTinNhac(d, k, coc) {
-  return "Chào " + d.ten + ", " + (k === "chua" ? "shop kiểm tra MoMo chưa thấy tiền cọc " + daTien(coc) + " của đơn " + d.ma + ". Bạn xem lại giúp shop đã chuyển thành công chưa, hoặc gửi ảnh chuyển khoản qua Zalo." : "đơn áo " + d.ma + " đang chờ bạn đặt cọc " + daTien(coc) + ". Bạn mở đơn là có mã QR điền sẵn số tiền. Nhận cọc là shop cho may ngay.") + DA_LH;
+  return "Chào " + d.ten + ", " + (k === "chua" ? "shop kiểm tra tài khoản chưa thấy tiền cọc " + daTien(coc) + " của đơn " + d.ma + ". Bạn xem lại giúp shop đã chuyển thành công chưa, hoặc gửi ảnh chuyển khoản qua Zalo." : "đơn áo " + d.ma + " đang chờ bạn đặt cọc " + daTien(coc) + ". Bạn mở đơn là có mã QR điền sẵn số tiền. Nhận cọc là shop cho may ngay.") + DA_LH;
 }
 function daGhiTin(d, t) {
   var g = new Date(), h2 = function (x) { return (x < 10 ? "0" : "") + x; }, tg = h2(g.getDate()) + "/" + h2(g.getMonth() + 1) + "/" + g.getFullYear() + " " + h2(g.getHours()) + ":" + h2(g.getMinutes());

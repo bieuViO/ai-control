@@ -821,10 +821,12 @@ function sizeTable(){
 var NHAN_DON='https://script.google.com/macros/s/AKfycbzl0yRDAPSaf-qzGMD9KDXcNf2w0bfx9MumWpz43QT8LHA-HALZHqjOHmESayNp3sKe/exec';
 var WEBHOOK_URL=/(^|\.)github\.io$/.test(location.hostname)&&NHAN_DON.indexOf('https://')===0?NHAN_DON:'';
 var COC=.7; /* tỷ lệ cọc cho áo tự thiết kế; mẫu có sẵn dùng MKCOC */
-/* QR tự điền số tiền và mã đơn: lấy đúng nội dung QR MoMo của shop (PAY.goc), chỉ thêm số tiền (54) và nội dung (62-08), tính lại mã kiểm tra (63). */
+/* QR tự điền số tiền và mã đơn: lấy đúng nội dung QR Vietcombank của shop (PAY.goc), chỉ thêm số tiền (54) và nội dung (62-08), tính lại mã kiểm tra (63). */
 function qrChuoi(tien,nd){
+  var co62=false;
   var tlv=function(t){var o=[],i=0,n;while(i<t.length){n=+t.substr(i+2,2);o.push([t.substr(i,2),t.substr(i+4,n)]);i+=4+n;}return o;},ghep=function(o){return o.map(function(x){return x[0]+('0'+x[1].length).slice(-2)+x[1];}).join('');};
-  var o=[];tlv(PAY.goc).forEach(function(x){if(x[0]==='63')return;if(x[0]==='01')x[1]='12';if(x[0]==='62')x[1]=ghep(tlv(x[1]).concat([['08',nd]]));o.push(x);if(x[0]==='53')o.push(['54',String(tien)]);});
+  var o=[];tlv(PAY.goc).forEach(function(x){if(x[0]==='63')return;if(x[0]==='62')co62=true;if(x[0]==='01')x[1]='12';if(x[0]==='62')x[1]=ghep(tlv(x[1]).concat([['08',nd]]));o.push(x);if(x[0]==='53')o.push(['54',String(tien)]);});
+  if(!co62)o.push(['62',ghep([['08',nd]])]);
   var s=ghep(o)+'6304',c=0xFFFF,i,k;for(i=0;i<s.length;i++){c^=s.charCodeAt(i)<<8;for(k=0;k<8;k++)c=c&0x8000?(c<<1)^0x1021:c<<1;c&=0xFFFF;}
   return s+('000'+c.toString(16).toUpperCase()).slice(-4);
 }
@@ -839,7 +841,7 @@ function cocNay(){return MK()?mkCoc():tienCoc(unitPrice()*totalQty());}
 function cocText(t){var c=t?cocNay():0;return c?' Cọc trước '+money(c)+', còn '+money(t+SHIP-c)+' trả khi nhận hàng.':'';}
 var KHONG_HOAN='Áo in tên riêng nên không hoàn cọc nếu bạn không nhận hàng. Áo may sai hoặc lỗi thì bên mình đổi hoặc hoàn tiền.';
 function maCK(){return WEBHOOK_URL&&!state.sent?'mã đơn (hiện sau khi bạn bấm Gửi đơn)':(state.sent||orderCode());}
-var PAY={bank:'MoMo hoặc app ngân hàng bất kỳ',acc:'',owner:'VI VAN BIEU',deposit:'',qr:'qr_momo.jpg',goc:'00020101021138630010A000000727013300069710250119PSP26202145000001070208QRIBFTTA53037045802VN62450515MOMOW2W572437450622LUOvochD4XeVwLzKPW_7LA6304B595'};
+var PAY={bank:'Vietcombank, quét bằng app ngân hàng bất kỳ',acc:'1065282044',owner:'HO KINH DOANH SHOP PALTAL',ngan:'SHOP PALTAL',deposit:'',qr:'qr_vcb.png',goc:'00020101021138540010A00000072701240006970436011010652820440208QRIBFTTA53037045802VN6304545D'};
 function totalQty(){return state.rows.reduce(function(a,r){return a+(r.qty||0);},0);}
 function orderCode(){if(!state.code){var d=new Date();state.code='VB'+('0'+d.getDate()).slice(-2)+('0'+(d.getMonth()+1)).slice(-2)+'-Z'+Math.floor(1000+Math.random()*9000);}return state.code;}
 /* GIÁ MẪU CÓ SẴN (bộ áo + quần). Đổi giá: chỉ sửa 3 số ở đây, cả trang tự cập nhật.
@@ -1330,7 +1332,7 @@ function ctlDat(){
   +'<div class="addr2">'+nutChon('cprov','tinh',cu.prov,'Chọn tỉnh/thành phố')+nutChon('cward','xa',cu.ward,cu.prov?'Chọn phường/xã':'Phường/xã')+'</div>'+'<input type="text" id="ca" data-in="cstreet" value="'+esc(cu.street)+'" placeholder="Số nhà, tên đường, ấp/thôn/khu phố" autocomplete="address-line1" aria-label="Số nhà, tên đường">'
   +'<input type="text" id="cm" data-in="cnote" value="'+esc(cu.note)+'" placeholder="Ghi chú thêm (nếu có)" aria-label="Ghi chú thêm"><input type="text" id="hpw" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"></div></section>'+dau(4,'Thanh toán')+tomTat();
   if(!MK())h+='<div class="lbl">🖼 Ảnh thiết kế hoàn chỉnh <small>(gửi kèm đơn)</small></div><div class="shots"><figure><img id="imgF" alt="Ảnh áo mặt trước" width="537" height="674"><figcaption>Mặt trước</figcaption></figure><figure><img id="imgB" alt="Ảnh áo mặt sau" width="537" height="674"><figcaption>Mặt sau</figcaption></figure></div>';
-  h+='<div class="payqr">'+(WEBHOOK_URL?'':'<img src="'+PAY.qr+'" alt="Mã QR chuyển khoản VietQR, chủ tài khoản '+PAY.owner+'" width="160" height="260" loading="lazy">')+'<div id="payBox" style="flex:1">'+payHtml()+'</div></div>';
+  h+='<div class="payqr">'+(WEBHOOK_URL?'':'<img src="'+PAY.qr+'" alt="Mã QR chuyển khoản VietQR, chủ tài khoản '+PAY.owner+'" width="160" height="204" loading="lazy">')+'<div id="payBox" style="flex:1">'+payHtml()+'</div></div>';
   h+='<label class="dongy"><input type="checkbox" id="dongy" data-in="dongy"'+(state.dongy?' checked':'')+'><span>Tôi đã kiểm tra đúng'+(laCt()?', hình in là hình tôi được phép dùng':'')+'. Không nhận hàng thì không hoàn cọc.</span></label>';
   h+='<p class="note" id="orderMsg" role="status">'+(WEBHOOK_URL?'Gửi đơn xong sẽ hiện mã QR để đặt cọc.':'Bấm gửi: trang chép sẵn nội dung đơn, bạn dán vào Zalo và gửi kèm ảnh áo.')+'</p>';
   h+='<p class="zphu"><a href="https://zalo.me/0918203603" id="zaloOrder" target="_blank" rel="noopener">Cần giúp? Nhắn Zalo 0918 203 603</a></p>';
@@ -2408,7 +2410,7 @@ function tcVe(){
   h+='<p class="tc-e" id="tcE" role="status"></p>';
   if(daBao&&d.buoc>=2)h+=theHtml(d);   /* đã cọc: trạng thái nằm trên thẻ */
   if(ck){var tq=Math.max(0,ck-d.nhan)||d.con,sv=qrSvg(tq,d.ma);
-    var qr='<div class="tc-qr"><b class="tien1">Cọc '+money(tq)+'</b>'+(sv||'<img src="'+PAY.qr+'" alt="Mã QR chuyển khoản, chủ tài khoản '+PAY.owner+'" width="130" height="211">')+'<p>'+(sv?'Quét là có sẵn số tiền, nội dung':'Quét rồi nhập số tiền, nội dung')+'</p><p>'+PAY.owner+' · <b>'+esc(sv?d.ma.replace('-',''):d.ma)+'</b></p></div>'
+    var qr='<div class="tc-qr"><b class="tien1">Cọc '+money(tq)+'</b>'+(sv||'<img src="'+PAY.qr+'" alt="Mã QR chuyển khoản, chủ tài khoản '+PAY.owner+'" width="130" height="166">')+'<p>'+(sv?'Quét là có sẵn số tiền, nội dung':'Quét rồi nhập số tiền, nội dung')+'</p><p>'+PAY.ngan+' · Vietcombank · <b>'+PAY.acc+'</b></p><p>Nội dung: <b>'+esc(sv?d.ma.replace('-',''):d.ma)+'</b></p></div>'
       +'<div class="tc-n">'+(sv?'<button type="button" class="btn ghost" data-tc="luuqr">Lưu mã QR</button>':'')+(bao?'':'<button type="button" class="btn gold" data-tc="ck">Đã chuyển khoản</button>')+'</div>'
       +(sv?'<p class="tc-ghi">Trả trên máy này: lưu mã, mở app ngân hàng, quét từ ảnh.</p>':'');h+=bao?gap('qr','Xem lại mã QR',qr):qr;}
   if(!daBao)h+='<table class="tien tc-m"><tr><td>Tổng tiền'+(d.ship?' (gồm ship)':'')+'</td><td>'+money(d.tong)+'</td></tr>'+(d.nhan||!ck?'<tr><td>Đã cọc</td><td>'+money(d.nhan)+'</td></tr>':'')+(d.buoc?'<tr class="c"><td>'+(d.buoc===5?'Đã trả khi nhận':'Trả khi nhận hàng')+'</td><td>'+money(ck?d.tong-Math.max(ck,d.nhan):d.con)+'</td></tr>':'')+'</table>'

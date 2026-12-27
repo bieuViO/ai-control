@@ -28,12 +28,11 @@ function ctvBam_(t) {
 function ctvPin_(sdt, pin) { return 'P' + ctvBam_('pin|' + sdt + '|' + pin); }
 function ctvThe_(r) { return ctvBam_('the|' + ctvSdt_(r[2]) + '|' + r[3]); }        // thẻ nhớ máy; đổi PIN là thẻ cũ hết hiệu lực
 
-/** Gọi từ doPost sau khi đã ghi đơn. Tự đặt bằng SĐT của mình thì không tính. */
-function ctvGhi_(ss, maDon, ma, sdtKhach) {
+/** Gọi từ doPost sau khi đã ghi đơn. CTV tự đặt cho mình vẫn được tính như đơn thường (anh Biểu chốt 27/12/2026). */
+function ctvGhi_(ss, maDon, ma) {
   ma = String(ma || '').toUpperCase(); if (!/^[A-Z]{2,8}\d{3,5}$/.test(ma)) return '';
   var r = ctvBang_(ctvTab_(ss, CTV_TAB), 9).filter(function (x) { return x[0] === ma; })[0]; if (!r || r[8] === 'Khóa') return '';
-  var tu = ctvSdt_(r[2]) === sdtKhach;
-  ctvThem_(ctvTab_(ss, CTV_HH), [maDon, ma, ctvGio_(), '', tu ? 'Đã hủy' : '', '', String(CTV_TIEN), tu ? 'Đơn tự đặt của CTV' : '']);
+  ctvThem_(ctvTab_(ss, CTV_HH), [maDon, ma, ctvGio_(), '', '', '', String(CTV_TIEN), '']);
   return ma;
 }
 /** Trạng thái hoa hồng của 1 đơn. g = dòng HoaHong, d = {tt, nhan} của đơn thật (null nếu đơn đã bị xóa). */

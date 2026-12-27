@@ -83,7 +83,7 @@ function doPost(e) {
       cache.put(kp, String(n), 3600);
     } finally { lock.releaseLock(); }
 
-    try { if (p.ctv) d.ctv = ctvGhi_(sh.getParent(), ma, p.ctv, d.sdt); } catch (x) { console.warn('CTV: ' + x); }
+    try { if (p.ctv) d.ctv = ctvGhi_(sh.getParent(), ma, p.ctv); } catch (x) { console.warn('CTV: ' + x); }
     // Ảnh và email lỗi thì đơn vẫn đã được ghi
     var link = '', coc = 0;
     try { coc = tinhCoc_(sh.getParent(), { tong: d.tong + PHI_SHIP, ship: PHI_SHIP, vai: d.vai, bo: d.soBo }); } catch (x) { console.warn('Cọc: ' + x); }

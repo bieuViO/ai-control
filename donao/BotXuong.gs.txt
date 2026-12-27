@@ -63,15 +63,21 @@ function donHang_(ss) {
 function bang_(s) { var n = s.getLastRow(); return n < 2 ? [] : s.getRange(2, 1, n - 1, s.getLastColumn()).getDisplayValues(); }
 function hex_(b) { return b.map(function (x) { return ('0' + (x & 255).toString(16)).slice(-2); }).join(''); }
 function ky_(ma, xuong) { return hex_(Utilities.computeHmacSha256Signature(ma + '|' + xuong, PropertiesService.getScriptProperties().getProperty('KHOA_LINK'), Utilities.Charset.UTF_8)).slice(0, 32); }
-function dau_(d) { return hex_(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, [d.mau, d.vai, d.ds, d.ten, d.sdt, d.dc, d.von].concat(d.han ? [d.han] : []).join('|'), Utilities.Charset.UTF_8)).slice(0, 12); }
+function dau_(d) { return hex_(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, [d.mau, d.vai, d.ds, d.ten, d.sdt, d.dc, d.von].join('|'), Utilities.Charset.UTF_8)).slice(0, 12); }
 function gio_(t) { return Utilities.formatDate(t || new Date(), TZ, 'dd/MM/yyyy HH:mm'); }
 function tuGio_(s) { var m = String(s).match(/(\d+)\/(\d+)\/(\d+) (\d+):(\d+)/); return m ? Utilities.parseDate(s, TZ, 'dd/MM/yyyy HH:mm').getTime() : 0; }
 function tien_(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ'; }
 function dv_(d) { return d.vai === 'Cotton' ? ' áo' : ' bộ'; }
 function tenMau_(d) { return d.mau.replace(/^COTTON\s*-\s*/, ''); }
 function han_(luc) { return Utilities.formatDate(new Date(luc + NGAY_MAY * 864e5), TZ, 'dd/MM/yyyy'); }
-/* hạn may anh chọn trong AI Control; đơn không có thì 5 ngày từ lúc gửi */
+/* hạn may xưởng chọn lúc bấm nhận; chưa chọn thì 5 ngày từ lúc gửi */
 function hanDon_(d, luc) { var m = d.han.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? ('0' + m[1]).slice(-2) + '/' + ('0' + m[2]).slice(-2) + '/' + m[3] : han_(luc); }
+/* ngày xưởng gửi lên phải là ngày thật, từ hôm nay tới 60 ngày sau */
+function hanXuong_(s) {
+  var m = String(s || '').match(/^(\d{4})-(\d\d)-(\d\d)$/); if (!m) return '';
+  var v = m[3] + '/' + m[2] + '/' + m[1], t = Utilities.parseDate(v + ' 23:59', TZ, 'dd/MM/yyyy HH:mm').getTime();
+  return t >= Date.now() && t < Date.now() + 61 * 864e5 && Utilities.formatDate(new Date(t), TZ, 'dd/MM/yyyy') === v ? v : '';
+}
 /* tên in viết đúng như trên hình: kiểu chữ mềm chỉ viết hoa chữ đầu, còn lại viết hoa hết */
 function dsMay_(d) {
   var dau = /viết hoa chữ đầu/.test(d.nd);
@@ -103,7 +109,7 @@ function chay_() {
       if (cung && (x.tt === 'Bỏ qua' || x.tt === 'Không nhận')) return;
       if (!chat[d.xuong]) return;   // xưởng chưa nối bot: AI Control báo để gửi tay
       if (cung && /^(Đã gửi|Đã nhận)$/.test(x.tt)) {
-        if (x.dau !== dau) { r = nhan_(chat[d.xuong], '✏️ ĐƠN ' + d.ma + ' CÓ THAY ĐỔI\nMay xong trước: ' + hanDon_(d, tuGio_(x.gui)) + '\nXưởng mở lại link để xem bản mới rồi bấm ĐÃ NHẬN ĐƠN:\n' + link_(d)); if (r.ok) { gui.getRange(x.row, 3, 1, 6).setValues([['Đã gửi', gio_(), '', 0, 'Gửi lại vì đơn thay đổi', dau]]); da++; } return; }
+        if (x.dau !== dau) { r = nhan_(chat[d.xuong], '✏️ ĐƠN ' + d.ma + ' CÓ THAY ĐỔI\nXưởng mở lại link để xem bản mới rồi bấm ĐÃ NHẬN ĐƠN:\n' + link_(d)); if (r.ok) { gui.getRange(x.row, 3, 1, 6).setValues([['Đã gửi', gio_(), '', 0, 'Gửi lại vì đơn thay đổi', dau]]); da++; } return; }
         if (x.tt === 'Đã gửi' && x.nhac < NHAC_MAX) { var h = Number(Utilities.formatDate(new Date(), TZ, 'H')); if (h >= 7 && h < 21 && Date.now() - tuGio_(x.gui) > NHAC_GIO * (x.nhac + 1) * 36e5) { r = nhan_(chat[d.xuong], '🔔 Nhắc xưởng: đơn ' + d.ma + ' chưa bấm ĐÃ NHẬN ĐƠN.\n' + link_(d)); if (r.ok) { gui.getRange(x.row, 6).setValue(x.nhac + 1); da++; } } }
         return;
       }
@@ -120,7 +126,7 @@ function link_(d) { return TRANG + d.ma + '.' + ky_(d.ma, d.xuong); }
 /* tin Zalo không có tên, SĐT, địa chỉ khách: xem trong link */
 function tinDon_(d) {
   return '🧵 ĐƠN MAY MỚI ' + d.ma + '\n' + tenMau_(d) + '\nVải: ' + d.vai + ' · ' + d.bo + dv_(d) + '\n' + dsMay_(d).slice(0, 20).map(function (x) { return '- ' + x; }).join('\n') +
-    (d.von ? '\nTiền may: ' + tien_(d.von) : '') + '\nMay xong trước: ' + hanDon_(d, Date.now()) + '\n\n👉 Xem ảnh, đủ đơn, địa chỉ giao và bấm ĐÃ NHẬN ĐƠN:\n' + link_(d);
+    (d.von ? '\nTiền may: ' + tien_(d.von) : '') + '\nMay xong trước: ' + hanDon_(d, Date.now()) + ' (xưởng chọn lại được khi nhận đơn)' + '\n\n👉 Xem ảnh, đủ đơn, địa chỉ giao và bấm ĐÃ NHẬN ĐƠN:\n' + link_(d);
 }
 
 /* ---------- xưởng nhắn cho bot: ghi vào danh sách chờ anh chọn tên xưởng ---------- */
@@ -163,6 +169,11 @@ function doPost(e) {
       if (x.tt === 'Đã gửi' || (x.tt === 'Đã nhận' && p.viec === 'khong')) {
         g.getRange(x.row, 3).setValue(p.viec === 'nhan' ? 'Đã nhận' : 'Không nhận'); g.getRange(x.row, 5).setValue(gio_());
         g.getRange(x.row, 7).setValue(p.viec === 'nhan' ? '' : String(p.lydo || 'Không nêu lý do').replace(/^[=+\-@]+/, '').slice(0, 200));
+      }
+      /* ngày xưởng hẹn: ghi vào cột Hạn may của đơn */
+      if (p.viec === 'nhan' && d.tt === 'Đang may') {
+        var h = hanXuong_(p.han) || hanDon_(d, tuGio_(x.gui) || Date.now()), dh = ss.getSheetByName('DonHang');
+        if (h !== d.han && dh.getMaxColumns() >= 23 && dh.getRange(d.row, 1).getDisplayValue() === d.ma) { dh.getRange(d.row, 23).setValue(h); d.han = h; }
       }
       SpreadsheetApp.flush();
     } finally { kh.releaseLock(); }

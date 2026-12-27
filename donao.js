@@ -92,7 +92,7 @@ function daLoad() {
     DA.gui = a[4].map(function (r) { var c = r.cells || []; return { row: r.row, ma: String(c[0] || "").trim(), xuong: String(c[1] || "").trim(), tt: String(c[2] || "").trim(), gui: String(c[3] || ""), tl: String(c[4] || ""), ghi: String(c[6] || "").trim() }; }).filter(function (x) { return /^VB/i.test(x.ma); }).sort(function (x, y) { return x.row - y.row; });
     DA.tin = a[2].filter(function (r) { return /^VB/i.test(String((r.cells || [])[1] || "")); }).map(function (r) { var c = r.cells; return { row: r.row, tg: String(c[0] || ""), ma: String(c[1]).trim(), ai: String(c[2] || "").trim(), nd: String(c[3] || "").replace(/^'(?=[=+\-@])/, ""), xong: !!String(c[4] || "").trim() || !!(DA.xongCk || {})[r.row + String(c[1]).trim()] }; }).sort(function (x, y) { return x.row - y.row; });
     DA.xuong = a[1].filter(function (r) { return String((r.cells || [])[0] || "").trim() && abhNorm(r.cells[0]) !== "ten xuong"; }).map(function (r) {
-      var c = r.cells; return { ten: String(c[0]).trim(), zalo: abhPhone(c[1]), meau: abhNum(c[2]), airflow: abhNum(c[3]), inan: abhNum(c[4]), coIn: String(c[4] == null ? "" : c[4]).trim() !== "", nhan: !/^(khong|het|tam)/.test(abhNorm(c[7])), ngay: abhNum(c[6]) || 5 };
+      var c = r.cells; return { ten: String(c[0]).trim(), zalo: abhPhone(c[1]), meau: abhNum(c[2]), airflow: abhNum(c[3]), inan: abhNum(c[4]), coIn: String(c[4] == null ? "" : c[4]).trim() !== "", nhan: !/^(khong|het|tam)/.test(abhNorm(c[7])) };
     });
     daDem(); return DA.ds;
   });
@@ -128,7 +128,7 @@ function daBotKhung(d) {   /* khung tình trạng gửi, đầu bước 3 */
   var g = daBot(d), x = esc(d.xuong), k = function (c, t) { return '<div class="da-bot ' + c + '" role="status">' + t + '</div>'; };
   if ((!g || g.tt === "Gửi lại") && DA.choHet === d.ma) return k("do", "✕ Bot chưa trả lời<small>Bot tự thử lại trong 10 phút. Cần gấp thì chép đơn gửi tay.</small>");
   if (!g || g.tt === "Gửi lại") return k("cho", "⏳ Đang gửi đơn cho " + x + "…");
-  if (g.tt === "Đã nhận") return k("ok", "✓ " + x + " đã nhận đơn<small>" + esc(g.tl) + "</small>");
+  if (g.tt === "Đã nhận") { var tre = daHanTre(d, g); return k(tre ? "cho" : "ok", "✓ " + x + " đã nhận đơn<small>" + esc(g.tl) + (daHan(d) ? "<br><b>Hẹn may xong trước " + daHan(d) + "</b>" : "") + (tre ? "<br>Trễ hơn 5 ngày đã báo khách. Anh nhắn khách biết trước." : "") + "</small>"); }
   if (g.tt === "Đã gửi") return k(daPhut(g.gui) > 240 ? "do" : "cho", "✓ Đã gửi Zalo cho " + x + "<small>" + esc(g.gui) + ". " + (daPhut(g.gui) > 240 ? "Xưởng chưa bấm nhận, anh gọi nhắc." : "Chờ xưởng bấm nhận. Quá 2 giờ bot tự nhắc.") + "</small>");
   if (g.tt === "Không nhận") return k("do", "✕ " + x + " không nhận đơn<small>" + esc(g.ghi) + "</small>");
   return k("do", "✕ Chưa gửi được cho " + x + "<small>" + esc(g.ghi || "Lỗi Zalo") + "</small>");
@@ -339,11 +339,12 @@ function daTenBuoc(d) {
 function daNgay(d) { var m = d.tg.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (!m) return 0; var a = new Date(+m[3], m[2] - 1, +m[1]), n = new Date(); return Math.max(0, Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - a) / 864e5)); }
 /* đơn để lâu: chưa thu tiền hoặc chưa giao xưởng quá 1 ngày, đang may quá 7 ngày kể từ ngày đặt */
 function daTre(d) { var b = daBuoc(d), n = daNgay(d), h = daHanT(d.han); return ((b === 1 || b === 2) && n > 1) || (b === 3 && (h ? Date.now() > h + 864e5 : n > 7)); }
-/* hạn may: anh chọn ở mục 2, lưu dạng 01/01/2027; không chọn thì hôm nay + số ngày may của xưởng (thường 5) */
+/* hạn may: xưởng chọn lúc bấm nhận đơn, bot ghi vào cột Hạn may dạng 01/01/2027; xưởng gửi tay thì anh tự ghi */
 function daHanT(s) { var m = String(s || "").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? new Date(+m[3], m[2] - 1, +m[1]).getTime() : 0; }
 function daHanV(t) { var x = new Date(t), p = function (n) { return ("0" + n).slice(-2); }; return p(x.getDate()) + "/" + p(x.getMonth() + 1) + "/" + x.getFullYear(); }
 function daHanI(s) { var m = String(s || "").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? m[3] + "-" + ("0" + m[2]).slice(-2) + "-" + ("0" + m[1]).slice(-2) : ""; }
-function daHanMac(ten) { var x = daXuong(ten), n = new Date(); return daHanV(new Date(n.getFullYear(), n.getMonth(), n.getDate() + (x ? x.ngay : 5)).getTime()); }
+/* xưởng hẹn lâu hơn 5 ngày kể từ lúc gửi đơn */
+function daHanTre(d, g) { var a = daHanT(d.han), b = g ? daHanT(g.gui) : 0; return !!(a && b) && a > b + 5.5 * 864e5; }
 /* đơn giao trước khi có ô chọn ngày: tính từ lúc bot gửi, giống trang xưởng */
 function daHan(d) { var g = daBot(d), t = d.han ? 0 : g ? daHanT(g.gui) : 0; return d.han || (t ? daHanV(t + 5 * 864e5) : ""); }
 /* máy để tiếng Anh thì ô ngày hiện tháng trước ngày: ghi rõ kiểu Việt Nam ở dưới */
@@ -376,24 +377,24 @@ function daMo(row, xem) {
       nut("daCoc", "Đã nhận cọc " + daTien(cocV)) + '<details class="da-sua"><summary>Khách chuyển số khác</summary><div class="abh-two">' + so("daNhan", "Số tiền đã nhận", d.nhan) + '</div><div class="da-lai" id="daLai" role="status"></div>' +
       '<button class="btn sec" type="button" id="daN2">Lưu số này</button></details>' +
       '<div class="da-nhac"><b>Chưa thấy tiền?</b>' + (daLanNhac(d) ? '<small>Lần nhắc gần nhất: ' + esc(daLanNhac(d)) + '</small>' : '') + '<div class="abh-row2"><button type="button" class="btn sec" id="daNhac">Nhắc đặt cọc</button><button type="button" class="btn sec" id="daChua">Báo chưa nhận được tiền</button></div></div>'; },
-    2: function () { var g0 = d.von || daGiaXuong(d, daXuong(xuTu)); return '<p class="da-hd da-to" id="daTom">' + daTomX(d, xuTu, g0) + '</p>' + daHanO("daHan", "May xong trước ngày", daHanT(d.han) >= Date.now() ? d.han : daHanMac(xuTu)) + nut("daN3", xuTu ? "Giao cho " + esc(xuTu) : "Chọn xưởng ở dưới") +
+    2: function () { var g0 = d.von || daGiaXuong(d, daXuong(xuTu)); return '<p class="da-hd da-to" id="daTom">' + daTomX(d, xuTu, g0) + '</p>' + nut("daN3", xuTu ? "Giao cho " + esc(xuTu) : "Chọn xưởng ở dưới") +
       '<details class="da-sua"' + (xuTu && g0 && DA.doi !== d.ma ? '' : ' open') + '><summary>Đổi xưởng hoặc tiền may</summary>' + '<div class="da-xs" id="daX" role="group" aria-label="Chọn xưởng">' + (tens.length ? tens.map(function (t) { var x = daXuong(t), g = daGiaXuong(d, x); return '<button type="button" data-x="' + esc(t) + '" aria-pressed="' + (t === xuTu) + '"' + (t === xuTu ? ' class="on"' : '') + '><i></i><span><b>' + esc(t) + '</b><small>' + (x && !x.nhan ? "Đang tạm ngưng nhận" : (g ? daTien(g) + " cho " + esc(d.bo) + " bộ" + (x.coIn ? "" : ", chưa gồm phí in") : "Chưa có giá cho vải này")) + '</small></span></button>'; }).join("") : '') + '</div>' +
       '<div class="abh-two">' + so("daVon", "Tiền trả xưởng", g0) + '</div><a class="da-lk" href="' + DA_URL + '#gid=101" target="_blank" rel="noopener">+ Thêm xưởng khác</a></details>' +
       '<details class="da-sua"><summary>Xem mẫu, tên, size</summary>' + bang([["Mẫu áo", d.mau], ["Vải", d.vai], ["Tên, số, size", d.ds]]) + '</details>'; },
     3: function () {
       var tx = esc(d.xuong || "Xưởng"), thuHo = !con ? '<div class="note info">Khách đã trả đủ, xưởng không thu gì khi giao.</div>' : '<div class="note info">Khi giao, ' + tx + ' thu của khách <b>' + daTien(con) + '</b>' + (d.von && no <= 0 && du <= 0 ? ' = tiền may ' + daTien(d.von) + (d.ship ? ' + ship ' + daTien(d.ship) : '') + '. Tiền này là của xưởng.' : '.') + '</div>';
       var lech = no > 0 ? '<div class="note">Khách trả trước nhiều hơn cọc. Anh chuyển ' + tx + ' <b>' + daTien(no) + '</b>.</div><button type="button" class="btn sec" id="daTraDu">Đã chuyển xưởng ' + daTien(no) + '</button>' : (du > 0 ? '<div class="note">Khách cọc thiếu. ' + tx + ' thu hộ và chuyển lại anh <b>' + daTien(du) + '</b>.</div>' : '');
-      return (choNhan ? '<div class="da-bot cho">' + tx + ' chưa ' + (tuGui ? 'bấm nhận đơn' : 'được gửi đơn') + '<small>Xem ở mục 2.</small></div>' : '') + '<p class="da-hd">Chờ ' + tx + ' may' + (daHan(d) ? ' xong trước <b>' + daHan(d) + '</b>' : ' (khoảng 5 ngày)') + ' và giao thẳng cho khách hàng.' + (con ? ' ' + tx + ' tự thu <b>' + daTien(con) + '</b>, anh không phải thu.' : '') + '</p>' + lech +
+      return (choNhan ? '<div class="da-bot cho">' + tx + ' chưa ' + (tuGui ? 'bấm nhận đơn' : 'được gửi đơn') + '<small>Xem ở mục 2.</small></div>' : '') + '<p class="da-hd">Chờ ' + tx + ' may' + (daHanTre(d, bg) ? ' (hẹn trễ hơn 5 ngày)' : '') + (daHan(d) ? ' xong trước <b>' + daHan(d) + '</b>' : ' (khoảng 5 ngày)') + ' và giao thẳng cho khách hàng.' + (con ? ' ' + tx + ' tự thu <b>' + daTien(con) + '</b>, anh không phải thu.' : '') + '</p>' + lech +
         '<label for="daVd">Mã vận đơn (nếu có)</label><input id="daVd" type="text" autocomplete="off" value="' + esc(d.vd) + '">' + nut("daN4", tx + " đã gửi hàng cho khách"); }
   };
   /* mục 2 sau khi đã giao xưởng: gửi đơn, chờ xưởng bấm nhận, gửi lại, đổi xưởng */
   var guiX = function () {
     var tx = esc(d.xuong || "Xưởng"), doi = '<button type="button" class="da-lk" id="daDoi">Đổi xưởng khác</button>', chep = '<button type="button" class="da-lk" id="daMay">Chép đơn để tự gửi</button>';
     var phu = anh ? '<a class="da-lk" href="' + esc(d.anh) + '" target="_blank" rel="noopener">Xem ảnh mẫu áo</a>' : '';
-    var doiHan = '<details class="da-sua"><summary>May xong trước ' + (daHan(d) || 'chưa đặt') + ' · Đổi ngày</summary>' + daHanO("daHan2", "Ngày mới", daHan(d)) + '<button type="button" class="btn sec" id="daHanL">Lưu ngày' + (tuGui ? ' và báo ' + tx : '') + '</button></details>';
+    var doiHan = '<details class="da-sua"><summary>May xong trước ' + (daHan(d) || 'chưa đặt') + ' · Ghi ngày xưởng hẹn</summary>' + daHanO("daHan2", "Ngày xưởng hẹn", daHan(d)) + '<button type="button" class="btn sec" id="daHanL">Lưu ngày</button></details>';
     if (tuGui && (!bg || bg.tt === "Gửi lại")) { if (DA.dangCho !== d.ma && DA.choHet !== d.ma) daCho(d.ma, 0); return daBotKhung(d) + (DA.choHet === d.ma ? nut("daGl2", "Thử gửi lại") + chep : '') + doi; }
     if (tuGui && (bg.tt === "Không nhận" || bg.tt === "Lỗi")) return daBotKhung(d) + nut("daDoi", "🔄 Đổi xưởng khác") + '<button type="button" class="btn sec" id="daGl2">Gửi lại cho ' + tx + '</button>' + (bg.tt === "Lỗi" ? chep : '');
-    if (tuGui) return daBotKhung(d) + doiHan + phu + '<button type="button" class="da-lk" id="daGl2">Gửi lại đơn cho ' + tx + '</button>' + doi;
+    if (tuGui) return daBotKhung(d) + phu + '<button type="button" class="da-lk" id="daGl2">Gửi lại đơn cho ' + tx + '</button>' + doi;
     if (!daDaGui(d)) return '<p class="da-hd"><b>' + tx + ' may xong sẽ giao thẳng cho khách hàng.</b> Anh gửi đơn này cho ' + tx + ' qua Zalo, tin đã viết sẵn đủ mẫu, size, địa chỉ khách.</p>' + nut("daMay", "Gửi đơn cho " + tx) + phu + '<button type="button" class="da-lk" id="daRoi">Tôi đã gửi rồi</button>' + doi;
     return '<div class="da-bot ok">✓ Đã gửi đơn cho ' + tx + '</div>' + doiHan + phu + '<button type="button" class="da-lk" id="daMay">Gửi lại đơn cho ' + tx + '</button>' + doi;
   };
@@ -448,16 +449,15 @@ function daMo(row, xem) {
     }; });
     on("daN3", function () { if (!xu) { toast("Chưa chọn xưởng"); el("daX").scrollIntoView({ block: "center" }); return; }
       var vo = v("daVon"); if (!vo) { toast("Nhập tiền trả xưởng"); el("daVon").focus(); return; }
-      var han = daHanDoc("daHan", daHanMac(xu)); if (!han) return;
       if (moi.length && !confirm("Khách có " + moi.length + " tin chưa trả lời:\n" + moi.slice(-1)[0].nd + "\n\nVẫn giao xưởng?")) return;
-      if (!confirm("Đơn " + d.ma + " của " + d.ten + "\n" + d.bo + daDv(d) + ", giao xưởng " + xu + ", " + daTien(vo) + ".\nMay xong trước " + han + ".\n" + (daNoi(xu) ? "Đơn tự gửi vào Zalo " + xu + ".\n" : "") + "Giao xong khách không tự sửa đơn được nữa.\nĐúng chưa?")) return;
+      if (!confirm("Đơn " + d.ma + " của " + d.ten + "\n" + d.bo + daDv(d) + ", giao xưởng " + xu + ", " + daTien(vo) + ".\n" + (daNoi(xu) ? "Đơn tự gửi vào Zalo " + xu + ".\n" : "") + "Giao xong khách không tự sửa đơn được nữa.\nĐúng chưa?")) return;
       /* khóa đơn trước, rồi tải lại để lấy đúng bản khách sửa sau cùng */
-      luu({ xuong: xu, von: vo, tt: "Đang may", han: han }, "daN3", "đã giao " + xu, function () { DA.doi = null;
+      luu({ xuong: xu, von: vo, tt: "Đang may", han: "" }, "daN3", "đã giao " + xu, function () { DA.doi = null;
         return daLoad().then(function () { var m = DA.ds.filter(function (x) { return x.ma === d.ma; })[0]; if (!m) return; DA.mo = m; DA.tb = null; daMo(m.row); if (daNoi(xu)) { toast("Đã giao " + xu + ", bot đang gửi đơn"); daCho(m.ma, 0); } else toast("Đã giao " + xu + ". Giờ bấm Gửi đơn cho " + xu); });
       }); });
   }
   on("daHanL", function () { var cu = daHan(d), h = daHanDoc("daHan2", cu); if (!h) return; if (h === cu) { toast("Ngày không đổi"); return; }
-    luu({ han: h }, "daHanL", "hạn may " + h, function () { if (!tuGui) { toast("Đã lưu. Anh nhắn " + d.xuong + " ngày mới"); daMo(d.row); return; } toast("Bot đang báo " + d.xuong + " ngày mới"); return daPing(1).then(daLoad).then(function () { if (DA.mo && DA.mo.ma === d.ma) { var m = DA.ds.filter(function (x) { return x.ma === d.ma; })[0]; if (m) daMo(m.row); } }); }); });
+    luu({ han: h }, "daHanL", "hẹn may xong " + h, function () { daMo(d.row); }); });
   on("daMay", function () { daGui(daTinXuong(d), "Đã chép đơn. Mở Zalo xưởng rồi dán"); daGhiGui(d); daMo(d.row); });
   on("tnLink", function () { daGui("Chào " + d.ten + ", đây là link theo dõi đơn áo " + d.ma + " của bạn:\nhttps://bieuvio.github.io/ai-control/ao/?don=" + encodeURIComponent(d.ma) + "\nBạn nhập số điện thoại đã đặt hàng để xem tiến độ và nhắn tin với shop.", "Đã chép link. Mở Zalo khách rồi dán"); });
   /* nhắc cọc / báo chưa thấy tiền: chép sẵn tin để dán Zalo, đồng thời hiện trong mục Tra cứu đơn hàng của khách */
@@ -473,7 +473,7 @@ function daMo(row, xem) {
     abhApi("sheet.update", { file: DA.file, tab: "BotGui", row: g.row, check: { col: 1, value: d.ma }, changes: [{ col: 3, value: "Gửi lại" }] }).then(function () { g.tt = "Gửi lại"; daMo(d.row); daCho(d.ma, 0); }).catch(function (e) { n.disabled = false; toast("Không gửi được: " + e.message); }); });
   on("daDung", function () { var n = el("daDung"); n.disabled = true; dungL.reduce(function (p, g) { return p.then(function () { return abhApi("sheet.update", { file: DA.file, tab: "BotGui", row: g.row, check: { col: 1, value: d.ma }, changes: [{ col: 3, value: "Đã báo dừng" }] }).then(function () { g.tt = "Đã báo dừng"; }); }); }, Promise.resolve()).then(function () { daDem(); daMo(d.row); }).catch(function (e) { n.disabled = false; toast("Không lưu được: " + e.message); }); });
   on("daRoi", function () { daGhiGui(d); daMo(d.row); });
-  on("daDoi", function () { if (confirm("Đổi xưởng cho đơn " + d.ma + "?\nĐơn rút khỏi " + d.xuong + ", anh chọn xưởng mới ở màn tiếp theo." + (daNoi(d.xuong) ? "\n\nBot tự nhắn " + d.xuong + " dừng may." : daDaGui(d) ? "\n\n" + d.xuong + " đã nhận đơn qua Zalo, anh nhớ báo họ dừng may." : "") + (d.tra > 0 ? "\n\nAnh đã chuyển " + d.xuong + " " + daTien(d.tra) + ", nhớ đòi lại." : ""))) { DA.doi = d.ma; luu({ xuong: "", von: 0, tt: "Đã xác nhận" }, "daDoi", "chọn xưởng mới", function () { daPing(1); DA.tb = { ma: d.ma, b: daBuoc(d), k: 2 }; daMo(d.row); }); } });
+  on("daDoi", function () { if (confirm("Đổi xưởng cho đơn " + d.ma + "?\nĐơn rút khỏi " + d.xuong + ", anh chọn xưởng mới ở màn tiếp theo." + (daNoi(d.xuong) ? "\n\nBot tự nhắn " + d.xuong + " dừng may." : daDaGui(d) ? "\n\n" + d.xuong + " đã nhận đơn qua Zalo, anh nhớ báo họ dừng may." : "") + (d.tra > 0 ? "\n\nAnh đã chuyển " + d.xuong + " " + daTien(d.tra) + ", nhớ đòi lại." : ""))) { DA.doi = d.ma; luu({ xuong: "", von: 0, tt: "Đã xác nhận", han: "" }, "daDoi", "chọn xưởng mới", function () { daPing(1); DA.tb = { ma: d.ma, b: daBuoc(d), k: 2 }; daMo(d.row); }); } });
   if (document.querySelector(".da-ml")) document.querySelector(".da-ml").onclick = function (e) { var b = e.target.closest("[data-ml]"); if (!b) return; var t = el("tnNd"); t.value = daMauTL(d)[+b.getAttribute("data-ml")].t; Array.prototype.forEach.call(this.children, function (x) { x.classList.toggle("on", x === b); }); t.focus(); };
   on("tnGui", function () { var t = el("tnNd").value.trim(); if (!t) { toast("Nhập nội dung trả lời"); return; } var n = el("tnGui"); n.disabled = true; n.textContent = "Đang gửi…";
     daGhiTin(d, t).then(function () { return daDaDoc(moi); }).then(function () { toast("Đã trả lời, khách xem trong Tra cứu đơn hàng"); return daLoad(); }).then(function () { if (DA.mo && DA.mo.ma === d.ma) daMo(d.row); })

@@ -3,7 +3,7 @@
 <title>Đơn may - VB</title><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#EEF3FA;color:#101828;font:400 17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:620px;margin:0 auto;padding:14px 14px 190px}h1{font-size:23px;line-height:1.3;margin:4px 0 2px}h2{font-size:17px;margin:0 0 8px;color:#0B4A8F}
+main{max-width:620px;margin:0 auto;padding:14px 14px 290px}h1{font-size:23px;line-height:1.3;margin:4px 0 2px}h2{font-size:17px;margin:0 0 8px;color:#0B4A8F}
 section{background:#fff;border:1px solid #D5DFEC;border-radius:16px;padding:14px;margin-top:12px}
 .han{display:inline-block;margin-top:6px;padding:4px 12px;border-radius:999px;background:#FFF0D0;color:#5C3B00;font-weight:700}
 .anh{display:grid;gap:10px}.anh a{display:block}.anh img{display:block;width:100%;border-radius:12px;border:1px solid #E1E8F2;background:#F4F6FA}.anh small{display:block;color:#475467}.anh .cho{min-height:180px;display:grid;place-items:center;border-radius:12px;background:#F4F6FA;color:#475467}
@@ -15,6 +15,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #F
 .chinh{background:#0E6B4C;border-color:#0E6B4C;color:#fff;font-size:19px;min-height:60px}.phu{min-height:46px;border:0;background:none;color:#8E2A20;text-decoration:underline;font-size:16px}
 #chan{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #D5DFEC;box-shadow:0 -6px 20px rgba(16,24,40,.08);padding:12px 14px calc(12px + env(safe-area-inset-bottom))}#chan>div{max-width:592px;margin:0 auto}
 .xong{background:#E8F6EF;border:1px solid #9FD3B9;color:#0A5239;border-radius:14px;padding:12px;font-weight:700;text-align:center}.do{background:#FDEDEB;border-color:#F0B8B2;color:#8E2A20}
+.ngay{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center;margin-bottom:10px}.ngay input{font:inherit;font-weight:700;min-height:48px;width:100%;padding:6px 10px;border:1.5px solid #98A9C0;border-radius:12px;background:#fff;color:#101828}.ngay small{grid-column:1/-1;color:#0E6B4C;font-weight:700;font-size:15px}.hai{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hai .xanh{color:#0B4A8F}
 textarea{width:100%;min-height:80px;font:inherit;padding:10px;border:1.5px solid #98A9C0;border-radius:12px;margin:6px 0 10px}label{font-weight:700}
 .bao{text-align:center;padding:40px 10px}[hidden]{display:none!important}
 </style></head><body><main id="m"><p class="bao" role="status">Đang tải đơn…</p></main><div id="chan" hidden><div id="ch"></div></div>
@@ -29,7 +30,7 @@ textarea{width:100%;min-height:80px;font:inherit;padding:10px;border:1.5px solid
   function tai() { if (!K || !BOT_URL) return bao(LOI.khong_thay); goi({}).then(function (r) { if (!r.ok) return bao(LOI[r.loi] || LOI.ban, r.loi === "ban"); D = r.don; ve(); anh(); }).catch(function () { bao("Không có mạng hoặc mạng yếu.", true); }); }
   function ve() {
     var d = D; document.title = "Đơn " + d.ma;
-    $("m").innerHTML = '<h1>Đơn may ' + e(d.ma) + '</h1><div>' + e(d.mau) + ' · ' + e(d.vai) + ' · <b>' + e(d.bo) + '</b></div><span class="han">May xong trước ' + e(d.han) + '</span>' +
+    $("m").innerHTML = '<h1>Đơn may ' + e(d.ma) + '</h1><div>' + e(d.mau) + ' · ' + e(d.vai) + ' · <b>' + e(d.bo) + '</b></div><span class="han" id="han">May xong trước ' + e(d.han) + '</span>' +
       '<section><h2>Hình mẫu</h2><div class="anh" id="anh">' + (d.anh.length ? d.anh.map(function (x, i) { return '<div id="a' + i + '"><div class="cho">Đang tải ảnh…</div></div>'; }).join("") : '<p>Đơn này chưa có ảnh. Xưởng nhắn shop để lấy ảnh.</p>') + '</div></section>' +
       '<section><h2>Tên in, số, size</h2><table>' + d.ds.map(function (x, i) { var p = x.split(", "); return '<tr><td>' + (i + 1) + '</td><td><b>' + e(p[0]) + '</b>' + (p.length > 1 ? '<br>' + e(p.slice(1).join(", ")) : '') + '</td></tr>'; }).join("") + '</table></section>' +
       (d.mota.length ? '<section><h2>Mô tả mẫu</h2><ul>' + d.mota.map(function (x) { return '<li>' + e(x.replace(/^- /, "")) + '</li>'; }).join("") + '</ul></section>' : '') +
@@ -41,13 +42,19 @@ textarea{width:100%;min-height:80px;font:inherit;padding:10px;border:1.5px solid
   function chan() {
     var d = D, h = $("ch"); $("chan").hidden = false;
     if (d.xong) { h.innerHTML = '<div class="xong">Đơn đã giao xong</div>'; return; }
-    if (d.tt === "Đã nhận") h.innerHTML = '<div class="xong" role="status">✓ Xưởng đã nhận đơn' + (d.tl ? " lúc " + e(d.tl) : "") + '</div><button type="button" class="phu" id="kh">Có vấn đề, không may được</button>';
+    if (d.tt === "Đã nhận") h.innerHTML = '<div class="xong" role="status">✓ Xưởng đã nhận đơn' + (d.tl ? " lúc " + e(d.tl) : "") + '<br>Hẹn may xong trước ' + e(d.han) + '</div><div class="hai"><button type="button" class="phu xanh" id="dn">Đổi ngày</button><button type="button" class="phu" id="kh">Không may được</button></div>';
     else if (d.tt === "Không nhận") { h.innerHTML = '<div class="xong do" role="status">Xưởng đã báo không nhận. Shop sẽ liên hệ.</div>'; return; }
-    else h.innerHTML = '<button type="button" class="chinh" id="nh">✓ Đã nhận đơn</button><button type="button" class="phu" id="kh">Không nhận được</button>';
-    if ($("nh")) $("nh").onclick = function () { gui(this, { viec: "nhan" }); };
+    else h.innerHTML = oNgay() + '<button type="button" class="chinh" id="nh">✓ Đã nhận đơn</button><button type="button" class="phu" id="kh">Không nhận được</button>';
+    if ($("nh")) { noiNgay(); $("nh").onclick = function () { nhan(this); }; }
+    if ($("dn")) $("dn").onclick = function () { h.innerHTML = oNgay() + '<button type="button" class="chinh" id="ln">Lưu ngày mới</button><button type="button" class="phu" style="color:#0B4A8F" id="ql">Quay lại</button>'; noiNgay(); $("ql").onclick = chan; $("ln").onclick = function () { nhan(this); }; };
     $("kh").onclick = function () { h.innerHTML = '<label for="ly">Lý do không nhận</label><textarea id="ly" maxlength="200" placeholder="Ví dụ: hết vải, không kịp ngày"></textarea><button type="button" class="chinh" style="background:#A32018;border-color:#A32018" id="gk">Báo shop không nhận</button><button type="button" class="phu" style="color:#0B4A8F" id="ql">Quay lại</button>'; $("ly").focus(); $("ql").onclick = chan; $("gk").onclick = function () { gui(this, { viec: "khong", lydo: $("ly").value.trim() }); }; };
   }
-  function gui(b, o) { var c = b.textContent; b.disabled = true; b.textContent = "Đang gửi…"; goi(o).then(function (r) { if (!r.ok) { if (r.loi === "ban") throw 0; return bao(LOI[r.loi] || LOI.ban); } D = r.don; chan(); }).catch(function () { b.disabled = false; b.textContent = "Chưa gửi được, bấm lại"; setTimeout(function () { if (!b.disabled) b.textContent = c; }, 3000); }); }
+  /* ngày may xong do xưởng chọn, điền sẵn ngày mặc định */
+  var hai = function (n) { return ("0" + n).slice(-2); }, iso = function (x) { return x.getFullYear() + "-" + hai(x.getMonth() + 1) + "-" + hai(x.getDate()); }, cong = function (n) { var x = new Date(); x.setDate(x.getDate() + n); return iso(x); };
+  function oNgay() { var m = String(D.han).split("/"), v = m.length === 3 ? m[2] + "-" + m[1] + "-" + m[0] : cong(5); if (v < cong(0)) v = cong(0); return '<div class="ngay"><label for="ng">May xong trước</label><input type="date" id="ng" min="' + cong(0) + '" max="' + cong(60) + '" value="' + v + '"><small id="nc" role="status"></small></div>'; }
+  function noiNgay() { var f = function () { var m = $("ng").value.split("-"); $("nc").textContent = m.length === 3 ? ["Chủ nhật", "Thứ hai", "Thứ ba", "Thứ tư", "Thứ năm", "Thứ sáu", "Thứ bảy"][new Date(+m[0], m[1] - 1, +m[2]).getDay()] + ", ngày " + m[2] + "/" + m[1] + "/" + m[0] : "Chưa chọn, lấy ngày " + D.han; $("nc").style.color = ""; }; $("ng").oninput = f; f(); }
+  function nhan(b) { var v = $("ng").value; if (v && (v < cong(0) || v > cong(60))) { $("nc").textContent = v < cong(0) ? "Ngày này đã qua, xưởng chọn lại." : "Ngày quá xa, xưởng chọn trong 60 ngày."; $("nc").style.color = "#A32018"; $("ng").focus(); return; } gui(b, { viec: "nhan", han: v }); }
+  function gui(b, o) { var c = b.textContent; b.disabled = true; b.textContent = "Đang gửi…"; goi(o).then(function (r) { if (!r.ok) { if (r.loi === "ban") throw 0; return bao(LOI[r.loi] || LOI.ban); } D = r.don; $("han").textContent = "May xong trước " + D.han; chan(); }).catch(function () { b.disabled = false; b.textContent = "Chưa gửi được, bấm lại"; setTimeout(function () { if (!b.disabled) b.textContent = c; }, 3000); }); }
   /* ảnh tải lần lượt, ảnh áo trước, hình gốc để in sau */
   function anh() { D.anh.reduce(function (p, ten, i) { return p.then(function () { return goi({ viec: "anh", i: i }).then(function (r) { if (!r.ok) throw 0; var h = $("a" + i), a = document.createElement("a"), m = new Image(), s = document.createElement("small"); m.alt = ten; m.src = r.u; a.href = r.u; a.download = r.ten; a.appendChild(m); s.textContent = (/hinh_in/.test(ten) ? "Hình gốc để in. " : "") + "Bấm hoặc giữ vào ảnh để lưu"; h.textContent = ""; h.appendChild(a); h.appendChild(s); }).catch(function () { $("a" + i).innerHTML = '<div class="cho">Không tải được ảnh, xưởng tải lại trang</div>'; }); }); }, Promise.resolve()); }
   window.addEventListener("hashchange", function () { location.reload(); }); tai();

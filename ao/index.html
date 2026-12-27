@@ -185,7 +185,6 @@ body{background:#EEF4FC;color:var(--ink)}
 .sl.core{filter:brightness(.93)}
 .sl{position:absolute;top:0;height:100%;background-repeat:no-repeat;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .steps span{display:inline-flex;align-items:center;gap:8px}.steps i{font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--goldL);color:var(--navy);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800}
-.perks{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:#E9EEF7}.perks span::before{content:'✓';color:var(--goldL);font-weight:800;margin-right:6px}
 .hero p b{color:#fff}
 
 .wrap{max-width:1460px!important}
@@ -247,7 +246,7 @@ body{background:#EEF4FC;color:var(--ink)}
 .tnav button{font:inherit;font-weight:800;font-size:14px;border-radius:999px;padding:7px 14px;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--navy)}
 .tnav .tnext{background:var(--navy);color:#fff;border-color:var(--navy)}
 .tnav .tskip{margin-right:auto;border:0;color:#6B7A93;padding-left:0}
-.hero-right{flex:0 1 480px;display:flex;flex-direction:column;gap:14px;min-width:0}.hero-right .fam{flex:none}.hero-right .steps{justify-content:center}.hero-right .perks{justify-content:center}
+.hero-right{flex:0 1 480px;display:flex;flex-direction:column;gap:14px;min-width:0}.hero-right .fam{flex:none}.hero-right .steps{justify-content:center}
 @media (max-width:760px){.hero-right{flex-basis:auto}}
 .fromimg{margin-top:10px;background:#F4F8FE;border:1px dashed var(--navy2);border-radius:12px;padding:8px 10px}.fromimg summary{font-weight:800;color:var(--navy);cursor:pointer;font-size:14px}.fromimg p{font-size:12.5px;margin:6px 0;color:#2A3A55}.fromimg select{margin:4px 0 8px}.fibtn{cursor:pointer}.fimsg{font-weight:700;color:var(--navy2)!important}
 .fibtns{gap:6px;flex-wrap:wrap}.fibtns .btn{font-size:13px;min-height:40px;padding:0 12px}.pastetip{font-size:12px!important;color:#4A5B78!important}
@@ -462,7 +461,7 @@ body:not(.vtool) #tool,.vtool:not([data-bk="1"]) .gt,.vtool:not(.mkmode) .gt,.vt
 .gt h1{font-family:'Playfair Display',Georgia,serif;font-size:36px;line-height:1.2;font-weight:800;margin:4px 0 8px;text-wrap:balance}.gt h1 em,.hero h2 em{font-style:normal;color:var(--goldL)}
 .gt p{margin:0;color:#DCE6F5;font-size:16px;max-width:560px}.gt-n{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;margin-top:12px}.gt-n .btn{min-height:46px;padding:0 24px}.gt-n .lnk{color:#fff}
 .gt .fam{flex:none}.gt .fam img{aspect-ratio:1/1.25;object-fit:cover;object-position:top}
-.gt-b{grid-column:1/-1;display:flex;flex-direction:column;gap:10px}.gt-b .steps,.gt-b .perks{justify-content:center;margin:0}.gt-b .steps span{padding:6px 14px}
+.gt-b{grid-column:1/-1;display:flex;flex-direction:column;gap:10px}.gt-b .steps{justify-content:center;margin:0}.gt-b .steps span{padding:6px 14px}
 .hero h2{font-family:'Playfair Display',Georgia,serif;font-size:30px;font-weight:800;margin:0;color:#fff}
 #tool{scroll-margin-top:0}
 .mkc small.doi{display:flex;flex-wrap:wrap;align-items:center;gap:4px;color:#3D4C66;font-size:13px}.doi i{width:12px;height:12px;border-radius:50%;background:#d01c24}.doi i:nth-child(2){background:#ffd200}.doi i:nth-child(3){background:#1f8f3f}.doi i:nth-child(4){background:#1c55c8;margin-right:3px}
@@ -548,11 +547,10 @@ body[data-bk] .stephead{display:none}
 </div></header>
 
 <section class="gt" aria-label="Giới thiệu"><div class="gt-in">
-  <div class="gt-txt"><h1>Mỗi nhà một mẫu áo, <em>không trùng ai</em></h1><p>Áo thể thao và áo thun cotton cho cả nhà. Chọn mẫu, đổi màu, điền tên, size<span class="dai">, đặt cọc là xong. Áo may trong 5 ngày, giao tận nhà</span>.</p>
+  <div class="gt-txt"><h1>Mỗi nhà một mẫu áo, <em>không trùng ai</em></h1><p>Áo thể thao và áo thun cotton cho cả nhà. Chọn mẫu, đổi màu, điền tên, size<span class="dai">, đặt cọc là xong. Giao tận nhà</span>.</p>
     <div class="gt-n"><button type="button" class="btn gold" data-act="thietke">Thiết kế ngay</button><button type="button" class="lnk" data-act="tuve">Tự thiết kế từ áo trắng</button></div></div>
   <div class="fam" aria-label="Áo gia đình mẫu"><figure><img src="models/hero_nam.jpg" alt="Bố mặc áo mẫu thể thao trắng cam" width="300" height="482"><figcaption>Bố</figcaption></figure><figure><img src="models/hero_betrai.jpg" alt="Bé trai mặc áo mẫu thể thao trắng cam" width="300" height="482"><figcaption>Bé trai</figcaption></figure><figure><img src="models/hero_begai.jpg" alt="Bé gái mặc áo mẫu thể thao trắng cam" width="300" height="482"><figcaption>Bé gái</figcaption></figure><figure><img src="models/hero_nu.jpg" alt="Mẹ mặc áo mẫu thể thao trắng cam" width="300" height="482"><figcaption>Mẹ</figcaption></figure></div>
-  <div class="gt-b"><div class="steps"><span><i>1</i>Thiết kế online trong 3 phút</span><span><i>2</i>Đặt hàng, theo dõi đơn ngay trên web</span><span><i>3</i>Xưởng may, giao tận nhà toàn quốc</span></div>
-  <div class="perks"><span>Vải thể thao 4 chiều</span><span>In tên riêng từng người</span><span>Size từ bé 10kg đến 4XL (90kg)</span><span>Mẫu có sẵn đặt từ 3 bộ</span></div></div>
+  <div class="gt-b"><div class="steps"><span><i>1</i>Thiết kế online trong 3 phút</span><span><i>2</i>Đặt hàng, theo dõi đơn ngay trên web</span><span><i>3</i>Xưởng may, giao tận nhà toàn quốc</span></div></div>
 </div></section>
 <section class="hero" aria-label="Thử đổi màu và tên ngay trên áo"><div class="hero-in">
   <div class="hero-txt"><h2>Thử ngay: <em>bấm màu, gõ tên</em></h2><p>Áo đổi theo liền, vừa ý thì sửa tiếp.</p></div>

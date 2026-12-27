@@ -272,6 +272,7 @@ function daGhim() {
 var DA_SIZE = { "Bé 3-5 tuổi": "12-18kg, 95-110cm", "Bé 6-8 tuổi": "18-25kg, 110-128cm", "Bé 9-11 tuổi": "25-35kg, 128-145cm", "Bé 12-14 tuổi": "35-45kg, 145-158cm", "S": "45-52kg, 150-158cm", "M": "52-60kg, 158-165cm", "L": "60-68kg, 165-172cm", "XL": "68-76kg, 170-176cm", "2XL": "76-84kg, 174-180cm", "3XL": "84-92kg, 176-185cm" };
 function daSizeDon(d) {
   var co = []; (d.ds || d.nd).split("\n").forEach(function (x) { var m = x.match(/size\s+(Bé \d+-\d+ tuổi|3XL|2XL|XL|L|M|S)(?=\s*(,|x\d|$))/); if (m && co.indexOf(m[1]) < 0) co.push(m[1]); });
+  if (/\(\d+-\d+kg\)/.test(d.ds)) return "\n(Số ký là cân nặng người mặc, xưởng lấy cỡ theo số ký.)";
   return co.length ? "\n\nMay theo bảng size của shop:\n" + Object.keys(DA_SIZE).filter(function (k) { return co.indexOf(k) >= 0; }).map(function (k) { return "- " + k + ": " + DA_SIZE[k]; }).join("\n") : "";
 }
 function daTinXuong(d) {   // không kèm tên, SĐT, địa chỉ khách

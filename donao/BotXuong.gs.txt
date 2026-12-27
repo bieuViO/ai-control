@@ -12,7 +12,7 @@ var TRANG = 'https://bieuvio.github.io/ai-control/xuong/#';
 var API = 'https://bot-api.zaloplatforms.com/bot';
 var WEB = 'https://script.google.com/macros/s/AKfycbz7vx8fAisBLNvz3AL1S3sbF3INeVi3JEeffGG7XrNiHEnhFL-rzLXLg_N0iEy1Vc0NWQ/exec';   // địa chỉ triển khai của dự án này
 var T_NOI = 'BotZalo', T_GUI = 'BotGui';
-var NHAC_GIO = 2, NHAC_MAX = 2, NGAY_MAY = 5;   // quá 2 giờ chưa bấm nhận thì nhắc, tối đa 2 lần, chỉ nhắc 7h-21h
+var NHAC_GIO = 2, NHAC_MAX = 2, NGAY_MAY = 2;   // quá 2 giờ chưa bấm nhận thì nhắc, tối đa 2 lần, chỉ nhắc 7h-21h
 var LH = 'Cần trao đổi, nhắn Zalo shop 0918 203 603.';
 
 /* ---------- cài đặt ---------- */
@@ -70,7 +70,7 @@ function tien_(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ
 function dv_(d) { return d.vai === 'Cotton' ? ' áo' : ' bộ'; }
 function tenMau_(d) { return d.mau.replace(/^COTTON\s*-\s*/, ''); }
 function han_(luc) { return Utilities.formatDate(new Date(luc + NGAY_MAY * 864e5), TZ, 'dd/MM/yyyy'); }
-/* hạn may xưởng chọn lúc bấm nhận; chưa chọn thì 5 ngày từ lúc gửi */
+/* hạn may xưởng chọn lúc bấm nhận; chưa chọn thì 2 ngày từ lúc gửi (khách được báo 2-3 ngày) */
 function hanDon_(d, luc) { var m = d.han.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? ('0' + m[1]).slice(-2) + '/' + ('0' + m[2]).slice(-2) + '/' + m[3] : han_(luc); }
 /* ngày xưởng gửi lên phải là ngày thật, từ hôm nay tới 60 ngày sau */
 function hanXuong_(s) {

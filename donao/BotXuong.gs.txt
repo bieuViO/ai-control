@@ -57,7 +57,7 @@ function donHang_(ss) {
   var so = function (v) { return Number(String(v).replace(/[^\d]/g, '')) || 0; }, dau = Math.max(2, n - 399), cot = Math.min(23, sh.getMaxColumns());
   return sh.getRange(dau, 1, n - dau + 1, cot).getDisplayValues().map(function (a, i) {
     var c = a.map(function (x) { return String(x).trim(); }), sdt = c[3].replace(/\D/g, ''); if (/^\d{9}$/.test(sdt)) sdt = '0' + sdt;
-    return { row: dau + i, ma: c[0], ten: c[2], sdt: sdt, dc: c[4], mau: c[5], vai: c[6], bo: c[7], ds: c[8], tong: so(c[9]), nhan: so(c[10]), xuong: c[12], von: so(c[13]), ship: so(c[15]), tt: c[17], anh: c[18], nd: c[20], han: c[22] || '' };
+    return { row: dau + i, ma: c[0], ten: c[2], sdt: sdt, dc: c[4], mau: c[5], vai: c[6], bo: c[7], ds: c[8], tong: so(c[9]), nhan: so(c[10]), xuong: c[12], von: so(c[13]), ship: so(c[15]), tt: c[17], anh: c[18], nd: c[20], han: c[22] || '', bom: /\[Khách không nhận\]/i.test(c[19]) };
   }).filter(function (d) { return /^VB/i.test(d.ma); });
 }
 function bang_(s) { var n = s.getLastRow(); return n < 2 ? [] : s.getRange(2, 1, n - 1, s.getLastColumn()).getDisplayValues(); }
@@ -99,8 +99,8 @@ function chay_() {
     donHang_(ss).forEach(function (d) {
       var x = cuoi[d.ma], may = d.tt === 'Đang may' && d.xuong, r;
       /* đổi xưởng, rút đơn hoặc hủy: báo xưởng cũ dừng */
-      if (x && /^(Đã gửi|Đã nhận)$/.test(x.tt) && (d.tt === 'Hủy' || d.tt === 'Mới' || d.tt === 'Đã xác nhận' || (may && d.xuong !== x.xuong))) {
-        r = chat[x.xuong] ? nhan_(chat[x.xuong], '⛔ DỪNG MAY đơn ' + d.ma + '\nShop đã ' + (d.tt === 'Hủy' ? 'hủy đơn này' : 'rút đơn này') + '. Xưởng không may nữa.\nLỡ cắt hoặc may rồi thì báo shop ngay. ' + LH) : { ok: false, loi: 'Xưởng chưa nối Zalo' };
+      if (x && /^(Đã gửi|Đã nhận)$/.test(x.tt) && ((d.tt === 'Hủy' && !d.bom) || d.tt === 'Xóa, dừng may' || d.tt === 'Mới' || d.tt === 'Đã xác nhận' || (may && d.xuong !== x.xuong))) {
+        r = chat[x.xuong] ? nhan_(chat[x.xuong], '⛔ DỪNG MAY đơn ' + d.ma + '\nShop đã ' + (/^(Hủy|Xóa)/.test(d.tt) ? 'hủy đơn này' : 'rút đơn này') + '. Xưởng không may nữa.\nLỡ cắt hoặc may rồi thì báo shop ngay. ' + LH) : { ok: false, loi: 'Xưởng chưa nối Zalo' };
         if (!r.ok && x.nhac >= 9) return;
         gui.getRange(x.row, 3).setValue(r.ok ? 'Đã báo dừng' : 'Lỗi báo dừng'); gui.getRange(x.row, 7).setValue(r.ok ? 'Báo dừng lúc ' + gio_() : r.loi); x = null; da++;
       }
@@ -119,8 +119,28 @@ function chay_() {
       var dong = [d.ma, d.xuong, r.ok ? 'Đã gửi' : 'Lỗi', gio_(), '', r.ok ? 0 : (cung && x.tt === 'Lỗi' ? x.nhac + 1 : 1), r.ok ? '' : r.loi, dau];
       if (cung && x.tt === 'Lỗi') gui.getRange(x.row, 1, 1, 8).setValues([dong]); else gui.appendRow(dong);
     });
-    return { ok: true, gui: da };
+    var xoa = xoaDon_(ss, gui);
+    return { ok: true, gui: da, xoa: xoa };
   } finally { kh.releaseLock(); }
+}
+/* Đơn anh bấm "Xóa đơn" trong AI Control (trạng thái Xóa; đang may thì ghi "Xóa, dừng may" để báo xưởng trước): cất 1 bản ở tab DaXoa rồi làm trống dòng đơn, tin nhắn, lịch sử gửi xưởng.
+   Làm trống chứ không rút dòng, để nơi khác đang ghi theo số dòng không ghi nhầm sang đơn khác. Bot chưa báo được xưởng dừng thì giữ lại thành đơn Hủy. */
+function xoaDon_(ss, gui) {
+  var dh = ss.getSheetByName('DonHang'), n = dh.getLastRow(), so = 0; if (n < 2) return 0;
+  dh.getRange(2, 1, n - 1, 18).getDisplayValues().forEach(function (a, i) {
+    var ma = String(a[0]).trim(), row = i + 2, tt = String(a[17]).trim(); if (!/^Xóa(, dừng may)?$/.test(tt) || !/^VB[\w-]{4,20}$/i.test(ma)) return;
+    var G = bang_(gui), cuoi = G.filter(function (r) { return r[0] === ma; }).slice(-1)[0];
+    if (tt !== 'Xóa' && cuoi && /^(Đã gửi|Đã nhận|Lỗi báo dừng)$/.test(cuoi[2])) { dh.getRange(row, 18).setValue('Hủy'); return; }
+    var cot = dh.getMaxColumns(), r = dh.getRange(row, 1, 1, cot).getDisplayValues()[0], s = ss.getSheetByName('DaXoa');
+    if (!s) { s = ss.insertSheet('DaXoa'); var dau = dh.getRange(1, 1, 1, cot).getDisplayValues()[0].concat('Xóa lúc'); s.getRange(1, 1, 1, dau.length).setValues([dau]).setFontWeight('bold'); s.setFrozenRows(1); }
+    var kq = r.concat(gio_()).map(function (v) { return /^[=+\-@]/.test(v) ? ' ' + v : v; });
+    s.getRange(s.getLastRow() + 1, 1, 1, kq.length).setNumberFormat('@').setValues([kq]); SpreadsheetApp.flush();
+    dh.getRange(row, 1, 1, cot).clearContent();
+    G.forEach(function (x, j) { if (x[0] === ma) gui.getRange(j + 2, 1, 1, 8).clearContent(); });
+    var t = ss.getSheetByName('TinNhan'); if (t) bang_(t).forEach(function (x, j) { if (x[1] === ma) t.getRange(j + 2, 1, 1, 5).clearContent(); });
+    so++;
+  });
+  return so;
 }
 function link_(d) { return TRANG + d.ma + '.' + ky_(d.ma, d.xuong); }
 /* tin Zalo không có tên, SĐT, địa chỉ khách: xem trong link */

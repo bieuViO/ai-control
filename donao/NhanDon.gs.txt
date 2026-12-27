@@ -28,6 +28,9 @@ var SIZE_KG = {
   'Nữ ': ['XS 35-39', 'S 40-44', 'M 45-49', 'M 50-54', 'L 55-59', 'L 60-64', 'XL 65-69', 'XL 70-74', '2XL 75-79', '2XL 80-84'],
   'Bé cỡ ': ['1 11-13', '3 14-17', '5 18-22', '7 23-27', '9 28-32', '11 33-36', '11 37-39', '13 40-44', '13 45-47']
 };
+/* bảng đang dùng (anh Biểu chốt 27/12/2026): tới 45kg là size số, từ 46kg là size chữ. Bảng Nam/Nữ/Bé ở trên giữ lại cho đơn đã đặt. */
+['1 10-13', '3 14-17', '5 18-22', '7 23-27', '9 28-32', '11 33-36', '11 37-39', '13 40-45'].forEach(function (q) { SIZE_BE.push(q.replace(' ', ' (') + 'kg)'); });
+['S 46-50', 'M 51-55', 'M 56-60', 'L 61-65', 'XL 66-70', 'XL 71-75', '2XL 76-81', '3XL 82-86', '3XL 87-90'].forEach(function (q) { SIZE_LON.push(q.replace(' ', ' (') + 'kg)'); });
 Object.keys(SIZE_KG).forEach(function (n) { SIZE_KG[n].forEach(function (q) { (n === 'Bé cỡ ' ? SIZE_BE : SIZE_LON).push(n + q.replace(' ', ' (') + 'kg)'); }); });
 
 function doGet(e) {

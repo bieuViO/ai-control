@@ -10,6 +10,7 @@
 var SHEET_ID = '1Tp4_mP3j4lIONRc8BbwCGkSpf8963YvO0yhwgwIWY8k', TZ = 'Asia/Ho_Chi_Minh';
 var TRANG = 'https://bieuvio.github.io/ai-control/xuong/#';
 var API = 'https://bot-api.zaloplatforms.com/bot';
+var WEB = 'https://script.google.com/macros/s/AKfycbz7vx8fAisBLNvz3AL1S3sbF3INeVi3JEeffGG7XrNiHEnhFL-rzLXLg_N0iEy1Vc0NWQ/exec';   // địa chỉ triển khai của dự án này
 var T_NOI = 'BotZalo', T_GUI = 'BotGui';
 var NHAC_GIO = 2, NHAC_MAX = 2, NGAY_MAY = 5;   // quá 2 giờ chưa bấm nhận thì nhắc, tối đa 2 lần, chỉ nhắc 7h-21h
 var LH = 'Cần trao đổi, nhắn Zalo shop 0918 203 603.';
@@ -25,9 +26,14 @@ function CAI_BOT() {
   if (g.getLastRow() < 2) donHang_(ss).forEach(function (d) { if (d.xuong && d.tt === 'Đang may') g.appendRow([d.ma, d.xuong, 'Bỏ qua', '', '', 0, 'Giao trước khi có bot', '']); });
   ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'CHAY') ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger('CHAY').timeBased().everyMinutes(10).create();
-  var r = goi_('getMe', {});
-  console.log(r.ok ? 'XONG. Đã kết nối bot: ' + (r.result.account_name || r.result.id) : 'Zalo chưa nhận mã bot: ' + r.loi);
+  var r = goi_('getMe', {}); if (!r.ok) { console.log('Zalo chưa nhận mã bot: ' + r.loi); return; }
+  /* Zalo tự báo tin về đây. Apps Script không đọc được header nên khóa bí mật nằm trong địa chỉ, không in ra nhật ký */
+  var w = goi_('setWebhook', { url: WEB + '?z=' + khoa_('web'), secret_token: khoa_('header') }), v = (w.result && w.result.verification) || {};
+  console.log('Đã kết nối bot: ' + (r.result.account_name || r.result.id) + '. Nhận tin: ' + (w.ok ? (v.outcome || 'đã lưu') : 'LỖI ' + w.loi));
 }
+/* kiểm tra Zalo có báo tin về được không */
+function KIEM_TRA() { var w = goi_('testWebhook', {}), v = w.result || {}; console.log(w.ok ? 'Nhận tin: ' + v.outcome + ' ' + (v.ok ? 'TỐT' : 'LỖI') : 'LỖI ' + w.loi); }
+function khoa_(viec) { return hex_(Utilities.computeHmacSha256Signature('zalo-' + viec, PropertiesService.getScriptProperties().getProperty('KHOA_LINK'), Utilities.Charset.UTF_8)).slice(0, 48); }
 function tab_(ss, ten, dau) {
   var s = ss.getSheetByName(ten); if (s) return s;
   s = ss.insertSheet(ten); s.getRange(1, 1, 50, dau.length).setNumberFormat('@'); s.getRange('A:H').setNumberFormat('@');
@@ -73,13 +79,12 @@ function dsMay_(d) {
 function moTa_(d) { return d.nd.split('\n').filter(function (x) { return x.trim() && !/^(Người nhận|Địa chỉ|Ghi chú:|Mã đơn|Tổng |Danh sách|- Dòng \d|ĐƠN )/.test(x.trim()); }).slice(0, 30); }
 
 /* ---------- vòng chạy chính: gọi khi anh bấm trong AI Control, và tự chạy mỗi 10 phút ---------- */
-function CHAY() { return chay_(true); }
-function chay_(docTin) {
+function CHAY() { return chay_(); }
+function chay_() {
   var kh = LockService.getScriptLock(); if (!kh.tryLock(25000)) return { ok: false, loi: 'ban' };
   try {
     var ss = SpreadsheetApp.openById(SHEET_ID), noi = ss.getSheetByName(T_NOI), gui = ss.getSheetByName(T_GUI);
     if (!noi || !gui) return { ok: false, loi: 'chua_cai' };
-    if (docTin) docTin_(noi);
     var chat = {}; bang_(noi).forEach(function (r) { if (r[3] && r[0]) chat[r[3].trim()] = r[0]; });
     var L = bang_(gui).map(function (r, i) { return { row: i + 2, ma: r[0], xuong: r[1], tt: r[2], gui: r[3], tl: r[4], nhac: Number(r[5]) || 0, ghi: r[6], dau: r[7] }; }), cuoi = {}, da = 0;
     L.forEach(function (x) { cuoi[x.ma] = x; });
@@ -117,22 +122,19 @@ function tinDon_(d) {
 }
 
 /* ---------- xưởng nhắn cho bot: ghi vào danh sách chờ anh chọn tên xưởng ---------- */
-function docTin_(noi) {
-  var co = {}, ca = CacheService.getScriptCache(); bang_(noi).forEach(function (r) { co[r[0]] = r; });
-  for (var i = 0; i < 8; i++) {
-    var r = goi_('getUpdates', { timeout: 1 }); if (!r.ok || !r.result) return;
-    var ds = [].concat(r.result).filter(function (u) { return u && u.message && u.message.chat; }); if (!ds.length) return;
-    /* Zalo trả lại tin đã đọc: dừng, không trả lời lần nữa */
-    ds = ds.filter(function (u) { var k = 'm' + (u.message.message_id || u.message.date || ''); if (k === 'm') return true; if (ca.get(k)) return false; ca.put(k, '1', 21600); return true; }); if (!ds.length) return;
-    ds.forEach(function (u) {
-      var m = u.message, id = String(m.chat.id), f = m.from || {}; if (f.is_bot) return;
-      if (co[id]) { if (ca.get('tl' + id)) return; ca.put('tl' + id, '1', 600); nhan_(id, co[id][3] ? 'Đây là bot gửi đơn, không đọc được tin nhắn. ' + LH : 'Shop đang gắn xưởng của bạn. Mã kết nối: ' + co[id][2]); return; }
-      if (Object.keys(co).length >= 40) return;
-      var ma = String(1000 + parseInt(hex_(Utilities.computeHmacSha256Signature(id, PropertiesService.getScriptProperties().getProperty('KHOA_LINK'), Utilities.Charset.UTF_8)).slice(0, 7), 16) % 9000);
-      var d = [id, String(f.display_name || 'Không rõ tên').replace(/^[=+\-@]+/, '').slice(0, 60), ma, '', gio_()]; noi.appendRow(d); co[id] = d;
-      nhan_(id, 'Chào ' + d[1] + '! Đây là bot gửi đơn may của shop VB.\nMã kết nối của bạn: ' + ma + '\nBạn đọc mã này cho shop. Shop gắn xong thì có đơn mới bot sẽ gửi vào đây.'); ca.put('tl' + id, '1', 600);
-    });
-  }
+function nhanTin_(p) {
+  var m = p && (p.message || (p.result && p.result.message)); if (!m || !m.chat || !m.chat.id) return;
+  var id = String(m.chat.id), f = m.from || {}, ca = CacheService.getScriptCache(), k = 'm' + (m.message_id || m.date || ''); if (f.is_bot) return;
+  var kh = LockService.getScriptLock(); if (!kh.tryLock(20000)) return;
+  try {
+    if (k !== 'm') { if (ca.get(k)) return; ca.put(k, '1', 21600); }   // Zalo gửi lại cùng 1 tin thì bỏ qua
+    var noi = SpreadsheetApp.openById(SHEET_ID).getSheetByName(T_NOI), co = {}; if (!noi) return; bang_(noi).forEach(function (r) { co[r[0]] = r; });
+    if (co[id]) { if (ca.get('tl' + id)) return; ca.put('tl' + id, '1', 600); nhan_(id, co[id][3] ? 'Đây là bot gửi đơn, không đọc được tin nhắn. ' + LH : 'Shop đang gắn xưởng của bạn. Mã kết nối: ' + co[id][2]); return; }
+    if (Object.keys(co).length >= 40) return;
+    var ma = String(1000 + parseInt(khoa_('noi' + id).slice(0, 7), 16) % 9000);
+    var d = [id, String(f.display_name || 'Không rõ tên').replace(/^[=+\-@]+/, '').slice(0, 60), ma, '', gio_()]; noi.appendRow(d); SpreadsheetApp.flush();
+    nhan_(id, 'Chào ' + d[1] + '! Đây là bot gửi đơn may của shop VB.\nMã kết nối của bạn: ' + ma + '\nBạn đọc mã này cho shop. Shop gắn xong thì có đơn mới bot sẽ gửi vào đây.'); ca.put('tl' + id, '1', 600);
+  } finally { kh.releaseLock(); }
 }
 
 /* ---------- web: AI Control gọi để chạy ngay; trang của xưởng xem và trả lời đơn ---------- */
@@ -140,10 +142,12 @@ function doGet(e) {
   var c = CacheService.getScriptCache(), q = (e && e.parameter) || {};
   if (!q.chay) return json_({ ok: true, name: 'bot-xuong-vb' });
   if (c.get('vua')) { Utilities.sleep(3500); if (c.get('vua')) return json_({ ok: true, cho: 1 }); }
-  c.put('vua', '1', 3); var r = chay_(q.chay === 'noi'); return json_({ ok: !!r.ok });
+  c.put('vua', '1', 3); var r = chay_(); return json_({ ok: !!r.ok });
 }
 function doPost(e) {
   var p; try { p = JSON.parse(e.postData.contents); } catch (x) { return json_({ ok: false, loi: 'sai' }); }
+  /* tin từ Zalo: trả trang HTML để Zalo nhận mã 200, không bị chuyển hướng */
+  if (e.parameter && e.parameter.z) { if (e.parameter.z === khoa_('web')) nhanTin_(p); return HtmlService.createHtmlOutput('ok'); }
   var m = String(p.k || '').match(/^(VB[\w-]{4,20})\.([0-9a-f]{32})$/i), c = CacheService.getScriptCache(), sai = Number(c.get('sai')) || 0;
   if (sai > 200) return json_({ ok: false, loi: 'ban' });
   var ss = SpreadsheetApp.openById(SHEET_ID), d = m && donHang_(ss).filter(function (x) { return x.ma === m[1]; })[0];

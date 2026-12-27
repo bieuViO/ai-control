@@ -128,7 +128,7 @@ function daBotKhung(d) {   /* khung tình trạng gửi, đầu bước 3 */
   var g = daBot(d), x = esc(d.xuong), k = function (c, t) { return '<div class="da-bot ' + c + '" role="status">' + t + '</div>'; };
   if ((!g || g.tt === "Gửi lại") && DA.choHet === d.ma) return k("do", "✕ Bot chưa trả lời<small>Bot tự thử lại trong 10 phút. Cần gấp thì chép đơn gửi tay.</small>");
   if (!g || g.tt === "Gửi lại") return k("cho", "⏳ Đang gửi đơn cho " + x + "…");
-  if (g.tt === "Đã nhận") { var tre = daHanTre(d, g); return k(tre ? "cho" : "ok", "✓ " + x + " đã nhận đơn<small>" + esc(g.tl) + (daHan(d) ? "<br><b>Hẹn may xong trước " + daHan(d) + "</b>" : "") + (tre ? "<br>Trễ hơn 5 ngày đã báo khách. Anh nhắn khách biết trước." : "") + "</small>"); }
+  if (g.tt === "Đã nhận") { var tre = daHanTre(d, g); return k(tre ? "cho" : "ok", "✓ " + x + " đã nhận đơn<small>" + esc(g.tl) + (daHan(d) ? "<br><b>Hẹn may xong trước " + daHan(d) + "</b>" : "") + (tre ? "<br>Ngày hẹn hơi lâu. Anh nhắn khách biết trước." : "") + "</small>"); }
   if (g.tt === "Đã gửi") return k(daPhut(g.gui) > 240 ? "do" : "cho", "✓ Đã gửi Zalo cho " + x + "<small>" + esc(g.gui) + ". " + (daPhut(g.gui) > 240 ? "Xưởng chưa bấm nhận, anh gọi nhắc." : "Chờ xưởng bấm nhận. Quá 2 giờ bot tự nhắc.") + "</small>");
   if (g.tt === "Không nhận") return k("do", "✕ " + x + " không nhận đơn<small>" + esc(g.ghi) + "</small>");
   return k("do", "✕ Chưa gửi được cho " + x + "<small>" + esc(g.ghi || "Lỗi Zalo") + "</small>");
@@ -163,7 +163,7 @@ function daNoiZalo(tai) {
 function daHead(sub) { return '<div class="sh-h"><span class="ic">' + svg("sale") + '</span><div><b>AI Bán Hàng</b><div class="sub">' + esc(sub || "Đơn áo gia đình đặt từ trang web") + '</div></div></div>'; }
 /* link gửi khách vào chọn mẫu, đặt áo từ đầu */
 var DA_WEB = "https://bieuvio.github.io/ai-control/ao/";
-var DA_MOI = "Áo gia đình in tên và số riêng cho từng người.\nMỗi bộ gồm áo, quần, in tên và số. Có 79 mẫu, đổi màu theo ý bạn. Có cả áo thun cotton in hình của bạn.\n\nBạn chọn mẫu và tự thiết kế tại đây:\n" + DA_WEB + "\n\nMay trong 5 ngày, giao tận nhà, theo dõi đơn ngay trên web.\nCần hỗ trợ, nhắn Zalo 0918 203 603.";
+var DA_MOI = "Áo gia đình in tên và số riêng cho từng người.\nMỗi bộ gồm áo, quần, in tên và số. Có 79 mẫu, đổi màu theo ý bạn. Có cả áo thun cotton in hình của bạn.\n\nBạn chọn mẫu và tự thiết kế tại đây:\n" + DA_WEB + "\n\nGiao tận nhà, theo dõi đơn ngay trên web.\nCần hỗ trợ, nhắn Zalo 0918 203 603.";
 function daFoot() { return '<div class="abh-row2"><a class="btn sec" href="' + DA_URL + '" target="_blank" rel="noopener">Mở Sheet</a><button class="btn sec" type="button" id="daReload">Tải lại</button></div><button class="btn sec" type="button" id="daClose">Đóng</button>'; }
 function daBind() { if (el("daReload")) el("daReload").onclick = function () { openDonAo(true); }; if (el("daClose")) el("daClose").onclick = closeSheet; }
 function openDonAo(reload) {
@@ -385,7 +385,7 @@ function daMo(row, xem) {
     3: function () {
       var tx = esc(d.xuong || "Xưởng"), thuHo = !con ? '<div class="note info">Khách đã trả đủ, xưởng không thu gì khi giao.</div>' : '<div class="note info">Khi giao, ' + tx + ' thu của khách <b>' + daTien(con) + '</b>' + (d.von && no <= 0 && du <= 0 ? ' = tiền may ' + daTien(d.von) + (d.ship ? ' + ship ' + daTien(d.ship) : '') + '. Tiền này là của xưởng.' : '.') + '</div>';
       var lech = no > 0 ? '<div class="note">Khách trả trước nhiều hơn cọc. Anh chuyển ' + tx + ' <b>' + daTien(no) + '</b>.</div><button type="button" class="btn sec" id="daTraDu">Đã chuyển xưởng ' + daTien(no) + '</button>' : (du > 0 ? '<div class="note">Khách cọc thiếu. ' + tx + ' thu hộ và chuyển lại anh <b>' + daTien(du) + '</b>.</div>' : '');
-      return (choNhan ? '<div class="da-bot cho">' + tx + ' chưa ' + (tuGui ? 'bấm nhận đơn' : 'được gửi đơn') + '<small>Xem ở mục 2.</small></div>' : '') + '<p class="da-hd">Chờ ' + tx + ' may' + (daHanTre(d, bg) ? ' (hẹn trễ hơn 5 ngày)' : '') + (daHan(d) ? ' xong trước <b>' + daHan(d) + '</b>' : ' (khoảng 5 ngày)') + ' và giao thẳng cho khách hàng.' + (con ? ' ' + tx + ' tự thu <b>' + daTien(con) + '</b>, anh không phải thu.' : '') + '</p>' + lech +
+      return (choNhan ? '<div class="da-bot cho">' + tx + ' chưa ' + (tuGui ? 'bấm nhận đơn' : 'được gửi đơn') + '<small>Xem ở mục 2.</small></div>' : '') + '<p class="da-hd">Chờ ' + tx + ' may' + (daHanTre(d, bg) ? ' (hẹn hơi lâu)' : '') + (daHan(d) ? ' xong trước <b>' + daHan(d) + '</b>' : '') + ' và giao thẳng cho khách hàng.' + (con ? ' ' + tx + ' tự thu <b>' + daTien(con) + '</b>, anh không phải thu.' : '') + '</p>' + lech +
         '<label for="daVd">Mã vận đơn (nếu có)</label><input id="daVd" type="text" autocomplete="off" value="' + esc(d.vd) + '">' + nut("daN4", tx + " đã gửi hàng cho khách"); }
   };
   /* mục 2 sau khi đã giao xưởng: gửi đơn, chờ xưởng bấm nhận, gửi lại, đổi xưởng */
@@ -494,12 +494,12 @@ var DA_LH = " Cần gấp bạn gọi hoặc nhắn Zalo 0918 203 603.";
 function daMauTL(d) {
   var nhan = abhNum(d.nhan) || 0, con = Math.max(0, (abhNum(d.tong) || 0) - nhan), tt = d.tt, dau = "Chào " + d.ten + ", ", chua = tt === "Mới" || tt === "Đã xác nhận", M = [];
   var them = function (k, n, t) { M.push({ k: k, n: n, t: dau + t + DA_LH }); };
-  if (tt === "Đang may") them("may", "Đang may", "shop đã nhận cọc và giao xưởng may đơn " + d.ma + ". Áo xong trong khoảng 5 ngày, gửi hàng shop báo bạn ngay.");
-  if (nhan > 0 && chua) them("coc", "Đã nhận cọc", "shop đã nhận " + daTien(nhan) + " tiền cọc đơn " + d.ma + ". Cảm ơn bạn! Shop chuyển xưởng may, khoảng 5 ngày là xong.");
+  if (tt === "Đang may") them("may", "Đang may", "shop đã nhận cọc và giao xưởng may đơn " + d.ma + ". Gửi hàng shop báo bạn ngay.");
+  if (nhan > 0 && chua) them("coc", "Đã nhận cọc", "shop đã nhận " + daTien(nhan) + " tiền cọc đơn " + d.ma + ". Cảm ơn bạn! Shop chuyển xưởng may ngay, gửi hàng shop báo bạn.");
   if (!nhan && chua) { them("kt", "Đang kiểm tra tiền", "shop đã nhận tin và đang kiểm tra tiền cọc đơn " + d.ma + ". Thấy tiền về shop báo bạn ngay."); var cv = Math.max(0, daTienCoc(d) - nhan); M.push({ k: "chua", n: "Chưa thấy tiền", t: daTinNhac(d, "chua", cv) }); M.push({ k: "nhac", n: "Nhắc đặt cọc", t: daTinNhac(d, "nhac", cv) }); }
   if (tt === "Đang giao") them("giao", "Đã gửi hàng", "đơn " + d.ma + " đã gửi đi" + (d.vd ? ", mã vận đơn " + d.vd : "") + ". Khi nhận áo bạn trả " + daTien(con) + " cho người giao.");
   if (tt === "Hoàn tất") them("cam", "Cảm ơn", "cảm ơn cả nhà đã đặt áo. Áo có lỗi gì bạn chụp gửi shop, shop đổi hoặc hoàn tiền.");
-  if (chua || tt === "Đang may") them("ngay", "Ngày giao", chua ? "áo may khoảng 5 ngày kể từ khi shop nhận cọc, sau đó gửi hàng tới bạn. Gửi hàng shop báo ngay." : "đơn " + d.ma + " đang may, xong trong khoảng 5 ngày rồi gửi hàng tới bạn. Gửi hàng shop báo ngay.");
+  if (chua || tt === "Đang may") them("ngay", "Ngày giao", chua ? "bạn nhận áo từ 2-3 ngày sau khi shop nhận cọc, tùy số lượng áo và nơi nhận. Gửi hàng shop báo bạn ngay." : "đơn " + d.ma + " đang may, " + (d.han ? "dự kiến xong trước " + d.han : "bạn nhận áo từ 2-3 ngày, tùy số lượng áo và nơi nhận") + ". Gửi hàng shop báo bạn ngay.");
   if (chua) { them("mau", "Đổi mẫu", "đơn chưa may nên vẫn đổi được. Bạn nhắn tên mẫu và màu muốn đổi, shop sửa rồi gửi bạn xem lại."); them("them", "Thêm người", "bạn gửi giúp shop tên in, số và size của người muốn thêm. Shop tính tiền rồi báo lại bạn."); }
   if (tt === "Đang may") them("mau", "Không đổi được nữa", "đơn " + d.ma + " xưởng đã bắt đầu may nên shop không đổi được nữa, mong bạn thông cảm.");
   if (chua || tt === "Đang may") them("huy", "Khách muốn hủy", "shop đã nhận yêu cầu hủy đơn " + d.ma + ". Shop sẽ gọi bạn để xác nhận trước khi hủy.");

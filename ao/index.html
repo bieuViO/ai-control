@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tự thiết kế áo gia đình</title>
-<meta name="description" content="Áo thể thao, áo thun cotton cho cả nhà. Chọn mẫu, đổi màu, in tên. May xong trong 5 ngày, giao tận nhà.">
+<meta name="description" content="Áo thể thao, áo thun cotton cho cả nhà. Chọn mẫu, đổi màu, in tên. Giao tận nhà toàn quốc.">
 <meta property="og:title" content="Tự thiết kế áo gia đình">
-<meta property="og:description" content="Áo thể thao, áo thun cotton cho cả nhà. Chọn mẫu, đổi màu, in tên. May xong trong 5 ngày, giao tận nhà.">
+<meta property="og:description" content="Áo thể thao, áo thun cotton cho cả nhà. Chọn mẫu, đổi màu, in tên. Giao tận nhà toàn quốc.">
 <meta property="og:image" content="https://bieuvio.github.io/ai-control/ao/makan/KH2282.jpg">
 <meta name="claude:search" content="Công cụ tự thiết kế áo bằng các mảnh ghép. Chọn kiểu áo, đổi màu và họa tiết từng mảnh, thêm chữ và hình dán, xem mặt trước, mặt sau và xoay 3D, rồi sao chép thông số để đặt may. Màu đỏ, vàng, nâu theo phong cách áo gia đình dịp Tết. Còn gọi là custom shirt designer, áo thiết kế riêng.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Barlow+Condensed:wght@800&family=Playfair+Display:wght@800&family=Pacifico&family=Dancing+Script:wght@700&family=Lobster&family=Oswald:wght@700&family=Bungee&family=Patrick+Hand&display=swap">
@@ -618,7 +618,7 @@ body[data-bk] .stephead{display:none}
   <div class="qa">
     <div><b>Đặt tối thiểu bao nhiêu áo?</b>Mẫu có sẵn (bộ áo + quần): từ 3 bộ mỗi mẫu. Áo thun cotton: từ 3 áo. Áo thiết kế từ áo trắng: từ 2 áo. Mỗi người chọn size, tên và số riêng.</div>
     <div><b>Khi nào tôi biết giá?</b>Giá tùy số người, size và loại vải. Bạn chọn mẫu, chỉnh áo ưng ý, phần Thanh toán hiện đủ tiền áo, phí ship, tiền cọc và tiền trả khi nhận hàng. Xem rõ rồi mới bấm gửi đơn. Bạn chỉ cọc trước một phần, còn lại trả khi nhận hàng. Áo in tên riêng nên không hoàn cọc nếu bạn không nhận hàng. Áo may sai hoặc lỗi thì bên mình đổi hoặc hoàn tiền.</div>
-    <div><b>Bao lâu nhận được áo?</b>Bên mình nhận may quanh năm: du lịch, sinh nhật, họp mặt, đội nhóm. Áo may trong vòng 5 ngày sau khi nhận chuyển khoản, cộng thêm thời gian vận chuyển tùy nơi nhận. Riêng áo mặc Tết, bạn chốt đơn chậm nhất ngày 20 tháng Chạp (27/1/2027), nhà ở xa nên đặt sớm hơn vài ngày.</div>
+    <div><b>Bao lâu nhận được áo?</b>Từ 2-3 ngày, tùy số lượng áo và nơi nhận. Riêng áo mặc Tết, bạn chốt đơn chậm nhất ngày 20 tháng Chạp (27/1/2027), nhà ở xa nên đặt sớm hơn vài ngày.</div>
     <div><b>Có xem trước khi may không?</b>Có. Ảnh áo hiện ngay khi bạn thiết kế. Đặt xong, bạn vẫn tự sửa được tên, số, size ở mục Tra cứu đơn hàng tới khi áo vào may.</div>
     <div><b>Có thêm chữ lên áo được không?</b>Có. Ở bước Đặt may, bạn gõ tên từng người, chọn 1 trong 20 kiểu chữ và màu. Tên in sau lưng áo.</div>
     <div><b>Chọn size thế nào?</b>Chọn theo số ký người mặc ở phần đặt hàng. Chưa chắc thì nhắn số ký, chiều cao từng người qua Zalo để bên mình tư vấn.</div>
@@ -1879,7 +1879,7 @@ function mkGhimTai(){if(!WEBHOOK_URL)return;fetch(WEBHOOK_URL+'?mau=1').then(fun
 /* Hai dòng hàng: tt = áo thể thao (MAKAN), ct = áo thun cotton. Áo cotton: khách tự đưa hình lên áo (cot.js), đặt hàng và cọc như áo thể thao, giá tạm bằng bộ Mè Âu. */
 var LOAI='tt',LOAI_N={tt:['⚽','Áo thể thao'],ct:['👕','Áo thun cotton']};
 function loaiHtml(){return Object.keys(LOAI_N).map(function(k){return '<button type="button" data-act="loai" data-v="'+k+'" class="'+(LOAI===k?'on':'')+'" aria-pressed="'+(LOAI===k)+'"><i aria-hidden="true">'+LOAI_N[k][0]+'</i><span>'+LOAI_N[k][1]+'<small>'+(k==='tt'?MAKAN.length+' mẫu':'Sọc, caro, trơn')+'</small></span></button>';}).join('');}
-function cottonHtml(){return '<div class="cot"><img src="cotton2.jpg?v=2" alt="Ba áo thun cotton: sọc ngang xanh navy, trơn xanh rêu, caro đỏ đô" width="1200" height="750" loading="lazy" decoding="async"><div><b>Áo thun cotton</b><p>Chọn thun trơn, sọc ngang, sọc đứng hay caro. Đổi màu từng phần, thêm hình của bạn.</p><p class="cot-t"><span>Mặc nhà</span><span>Đi chơi</span><span>Áo đôi, cả nhà</span></p><button type="button" class="btn gold" data-act="cot">'+(laCt()?'✓ Đang làm áo này':'🎨 Tự thiết kế áo này')+'</button><p class="cot-s">Đặt từ 3 áo, may xong trong 5 ngày.</p><a class="lnk" href="https://zalo.me/0918203603" target="_blank" rel="noopener">Hỏi mẫu qua Zalo</a></div></div>';}
+function cottonHtml(){return '<div class="cot"><img src="cotton2.jpg?v=2" alt="Ba áo thun cotton: sọc ngang xanh navy, trơn xanh rêu, caro đỏ đô" width="1200" height="750" loading="lazy" decoding="async"><div><b>Áo thun cotton</b><p>Chọn thun trơn, sọc ngang, sọc đứng hay caro. Đổi màu từng phần, thêm hình của bạn.</p><p class="cot-t"><span>Mặc nhà</span><span>Đi chơi</span><span>Áo đôi, cả nhà</span></p><button type="button" class="btn gold" data-act="cot">'+(laCt()?'✓ Đang làm áo này':'🎨 Tự thiết kế áo này')+'</button><p class="cot-s">Đặt từ 3 áo.</p><a class="lnk" href="https://zalo.me/0918203603" target="_blank" rel="noopener">Hỏi mẫu qua Zalo</a></div></div>';}
 function loaiVe(){['#mkLoai','#galLoai'].forEach(function(q){var e=$(q);if(e)e.innerHTML=loaiHtml();});var ct=LOAI==='ct';['#mkFil','#galFil'].forEach(function(q){var e=$(q);if(e)e.hidden=ct;});
   var m=$('#mkMoTa');if(m)m.textContent=ct?'Áo thun cotton cho cả nhà, tự thiết kế theo ý thích.':'Mẫu nào cũng đổi được màu áo, màu quần, tên và số. Mỗi bộ gồm áo và quần, đặt từ 3 bộ.';}
 function mkChips(){return MKG.map(function(g){var n=g[0]?MAKAN.filter(function(m){return m.g===g[0];}).length:MAKAN.length;return n?'<button type="button" class="mkchip'+(mkF===g[0]?' on':'')+'" aria-pressed="'+(mkF===g[0])+'" data-act="mkfil" data-v="'+g[0]+'" title="'+g[1]+'"><u class="m-'+(g[0]||'all')+'"></u><span>'+g[1]+' <i>'+n+'</i></span></button>':'';}).join('');}
@@ -2326,7 +2326,7 @@ var TC_B=['Đã nhận đơn','Đã nhận tiền cọc','Đã giao xưởng may
 /* 4 trạng thái khách thấy, ứng với buoc 2..5; buoc 1 = chưa cọc nên chưa sáng bước nào */
 var TC_S=['Đã nhận tiền cọc','Giao xưởng may','Đang giao hàng','Đã nhận hàng'];
 function tcThanh(b){return '<ol class="tcb" aria-label="Trạng thái đơn hàng">'+TC_S.map(function(t,i){var n=i+2,c=n<b||b===5?'x':n===b?'n':'';return '<li class="'+c+'"'+(n===b?' aria-current="step"':'')+'><i>'+(c==='x'?'✓':i+1)+'</i>'+t+'</li>';}).join('')+'</ol>';}
-var TC_G={1:'Chờ bạn chuyển khoản để vào may.',2:'Đang xếp lịch may. Bạn vẫn sửa được đơn.',3:'May xong trong 5 ngày, sau đó gửi hàng.',4:'Hàng đang trên đường tới bạn.',5:'Cảm ơn bạn đã đặt áo.'};
+var TC_G={1:'Chờ bạn chuyển khoản để vào may.',2:'Đang xếp lịch may. Bạn vẫn sửa được đơn.',3:'Xưởng đang may, xong là gửi hàng ngay.',4:'Hàng đang trên đường tới bạn.',5:'Cảm ơn bạn đã đặt áo.'};
 var TC_L={khong_thay:'Không tìm thấy đơn. Bạn kiểm tra lại mã đơn và số điện thoại đã đặt.',thu_lai_sau:'Nhập sai nhiều lần. Bạn thử lại sau 1 giờ, hoặc nhắn Zalo 0918 203 603.',nhieu_tin:'Bạn gửi hơi nhiều, thử lại sau 1 giờ nhé.',dang_may:'Áo vừa vào may nên không tự sửa được. Bạn nhắn shop ở dưới.',khong_doi:'Bạn chưa thay đổi gì.',doi_nhom_size:'Đổi giữa size bé và size người lớn làm thay đổi giá. Bạn nhắn shop ở dưới.',thieu_dia_chi:'Địa chỉ mới chưa đủ.',thieu_nd:'Bạn nhập nội dung cần nhắn.',khong_co_don:'Số này chưa có đơn nào. Bạn kiểm tra lại số điện thoại đã ghi khi đặt.'};
 function tcNho(){try{return JSON.parse(localStorage.getItem('don_da_dat')||'[]');}catch(e){return [];}}
 function tcGhi(ma,sdt){try{var L=tcNho().filter(function(o){return o.ma!==ma;});L.unshift({ma:ma,sdt:sdt});localStorage.setItem('don_da_dat',JSON.stringify(L.slice(0,5)));}catch(e){}}
@@ -2417,7 +2417,7 @@ function tcVe(){
   var bao=tcBao(d);
   /* tiến độ: 1 thanh 5 vạch + 1 dòng */
   if(!d.buoc)h+='<p class="tc-tt" style="margin-top:12px;color:#B3261E">Đơn đã hủy</p><p class="tc-ghi">Bạn cần hỏi gì, nhắn shop ở dưới.</p>';
-  else h+=tcThanh(d.buoc)+'<div class="tc-tt"><span>'+(d.buoc===1?(bao?'Shop đang kiểm tra tiền':'Chờ bạn đặt cọc'):TC_B[d.buoc-1])+(bao?'<small>Bạn không cần làm gì thêm. Nhận được tiền, bước 1 sẽ sáng lên.</small>':d.buoc===2?'<small>Shop đang chuyển đơn cho xưởng may</small>':d.buoc===3?'<small>Xưởng may trong 5 ngày</small>':d.buoc===4&&d.vd?'<small>Mã vận đơn: '+esc(d.vd)+'</small>':'')+'</span><button type="button" data-tc="lai">↻ Cập nhật</button></div>';
+  else h+=tcThanh(d.buoc)+'<div class="tc-tt"><span>'+(d.buoc===1?(bao?'Shop đang kiểm tra tiền':'Chờ bạn đặt cọc'):TC_B[d.buoc-1])+(bao?'<small>Bạn không cần làm gì thêm. Nhận được tiền, bước 1 sẽ sáng lên.</small>':d.buoc===2?'<small>Shop đang chuyển đơn cho xưởng may</small>':d.buoc===3?'<small>May xong là gửi hàng ngay</small>':d.buoc===4&&d.vd?'<small>Mã vận đơn: '+esc(d.vd)+'</small>':'')+'</span><button type="button" data-tc="lai">↻ Cập nhật</button></div>';
   h+='<p class="tc-e" id="tcE" role="status"></p>';
   if(daBao&&d.buoc>=2)h+=theHtml(d);   /* đã cọc: trạng thái nằm trên thẻ */
   if(ck){var tq=Math.max(0,ck-d.nhan)||d.con,sv=qrSvg(tq,d.ma);

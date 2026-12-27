@@ -36,7 +36,7 @@ function toi(){return sang(S.p.than)<125;}
 function chuHop(){return CHU[toi()?1:0][1];}
 /* nhuộm từng phần áo theo độ sáng tối của nếp vải; sọc trên thân võng nhẹ theo người, sọc trên tay chạy theo ống tay */
 function bang(h){var c=so(h),dam=(c[0]+c[1]+c[2])/3<100,T=new Float32Array(768),i,v,a,b;for(i=0;i<256;i++){v=Math.min(1.08,i/230);a=Math.pow(v,dam?1.6:1.25);b=dam?Math.max(0,v-.9)*60:0;T[i*3]=c[0]*a+b;T[i*3+1]=c[1]*a+b;T[i*3+2]=c[2]*a+b;}return T;}
-function vach(t,p,r){t=t/p;t=(t-Math.floor(t))*p;var m=p*r;return t<m?Math.min(1,Math.min(t,m-t)+.5):0;}   /* 1 = nằm trên sọc, mép mịn */
+function vach(t,p,r){t=t/p;t=(t-Math.floor(t))*p;var m=p*r,d=t<m?Math.min(t,m-t):-Math.min(t-m,p-t);return Math.max(0,Math.min(1,d+.5));}   /* 1 = nằm trên sọc, mép mịn */
 function hoa(k,u,v,p){if(k==='ngang')return vach(v,p,.45);if(k==='dung')return vach(u,p,.42);if(k==='cheo')return vach((u+v)*.7071,p,.42);if(k==='caro')return (vach(u,p,.5)+vach(v,p,.5))/2;
   if(k==='bi'){var q=p*1.15,h=Math.floor(v/q),x=(h&1?u+q/2:u)/q,a=(x-Math.floor(x)-.5)*q,b=(v/q-h-.5)*q;return Math.max(0,Math.min(1,q*.24-Math.sqrt(a*a+b*b)+.5));}return 0;}
 function aoVe(m,F){var c=lop(W,H),x=c.getContext('2d'),d,p,V=vung[m],N=nep[m],i=0,X,Y,co=F.kieu!=='tron',P=CO[F.co][1],T=[bang(F.than),bang(F.tay),bang(F.coao),bang(F.vt),bang(F.soc)],r,g,b,l,w=new Float32Array(4),t,q,u,v,k,sx,s4=T[4];

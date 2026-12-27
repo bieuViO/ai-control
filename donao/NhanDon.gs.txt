@@ -2,6 +2,7 @@
  * NHẬN ĐƠN ÁO GIA ĐÌNH - VB
  * Trang đặt áo gửi đơn tới đây -> cấp mã đơn (VB2412-01) -> lưu ảnh vào Drive -> ghi tab DonHang -> gửi email báo anh Biểu.
  * Khách tra cứu, tự sửa đơn khi chưa may, nhắn shop: phải nhập đúng CẢ mã đơn và SĐT đặt hàng. Địa chỉ trả về có che số nhà.
+ * Quên mã đơn: nhập đúng SĐT đặt hàng là mở được đơn (anh Biểu chốt 26/12/2026). Số nhà vẫn che, khách sửa gì shop cũng nhận email.
  *
  * Cài đặt 1 lần: chọn hàm CAI_DAT rồi bấm Chạy để cấp quyền. Sau đó:
  * Triển khai -> Tùy chọn triển khai mới -> Ứng dụng web -> Thực thi bằng: Tôi | Ai có quyền truy cập: Bất kỳ ai.
@@ -17,10 +18,28 @@ var TAB_XUONG = 'Xuong';      // cọc = tổng đơn - phí ship - tiền xư�
 var COC_DU_PHONG = 0.7;       // mẫu chưa có giá xưởng thì cọc 70% tiền áo
 var TAB_TIN = 'TinNhan';
 var TRAN_SAI = 8;             // tối đa số lần nhập sai SĐT cho 1 mã đơn trong 1 giờ
+var TRAN_TIM = 20;            // tra bằng SĐT: tối đa số lần mỗi SĐT trong 1 giờ
+var TRAN_TIM_CHUNG = 300;     // tra bằng SĐT: tối đa tổng số lần trong 1 giờ, chống dò số hàng loạt
 var TRAN_TIN = 10;            // tối đa số tin nhắn + lần sửa của 1 đơn trong 1 giờ
-var SIZE_BE = ['Bé 3-5 tuổi', 'Bé 6-8 tuổi', 'Bé 9-11 tuổi', 'Bé 12-14 tuổi'], SIZE_LON = ['S', 'M', 'L', 'XL', '2XL', '3XL'];
+var SIZE_BE = ['Bé 3-5 tuổi', 'Bé 6-8 tuổi', 'Bé 9-11 tuổi', 'Bé 12-14 tuổi'], SIZE_LON = ['S', 'M', 'L', 'XL', '2XL', '3XL'];   // size kiểu cũ, vẫn nhận cho đơn đã đặt
+/* bảng size kèm số ký, trùng SZ trong ao/index.html: sửa thì sửa cả 2 nơi */
+var SIZE_KG = {
+  'Nam ': ['S 48-53', 'M 54-59', 'L 60-64', 'L 65-68', 'XL 69-74', 'XL 75-79', '2XL 80-85', '3XL 86-90'],
+  'Nữ ': ['XS 35-39', 'S 40-44', 'M 45-49', 'M 50-54', 'L 55-59', 'L 60-64', 'XL 65-69', 'XL 70-74', '2XL 75-79', '2XL 80-84'],
+  'Bé cỡ ': ['1 11-13', '3 14-17', '5 18-22', '7 23-27', '9 28-32', '11 33-36', '11 37-39', '13 40-44', '13 45-47']
+};
+Object.keys(SIZE_KG).forEach(function (n) { SIZE_KG[n].forEach(function (q) { (n === 'Bé cỡ ' ? SIZE_BE : SIZE_LON).push(n + q.replace(' ', ' (') + 'kg)'); }); });
 
-function doGet() { return json_({ ok: true, name: 'nhan-don-ao-vb' }); }
+function doGet(e) {
+  if (e && e.parameter && e.parameter.mau) return json_({ ok: true, ghim: ghim_() });
+  return json_({ ok: true, name: 'nhan-don-ao-vb' });
+}
+/** Mẫu áo anh Biểu ghim lên đầu trang: ô A2 của tab Mau, các mã KH cách nhau dấu phẩy. Nhớ tạm 3 phút. */
+function ghim_() {
+  var c = CacheService.getScriptCache(), t = c.get('ghim');
+  if (t === null) { var sh = SpreadsheetApp.openById(SHEET_ID).getSheetByName('Mau'); t = sh ? String(sh.getRange(2, 1).getDisplayValue()) : ''; c.put('ghim', t, 180); }
+  return (t.match(/KH\d{4}/g) || []).slice(0, 40);
+}
 
 function doPost(e) {
   try {
@@ -76,10 +95,11 @@ function docTien_(t) {
   return { so: m ? Number(m[1].replace(/\D/g, '')) : 0, vao: /nhận|\+\s*\d|về (túi|ví)/i.test(x) && !/bạn (đã|vừa) (chuyển|thanh toán)/i.test(x), ma: c ? 'VB' + c[1] + '-' + c[2] : '' };
 }
 function duCoc_(nhan, coc) { return nhan > 0 && nhan >= coc; }
+/* TẠM: áo thun Cotton bán và cọc bằng giá bộ Mè Âu, chờ giá riêng (27/12/2026). */
 /** Tiền cọc khách chuyển cho shop, phần còn lại xưởng tự thu khi giao. Không trả giá xưởng ra ngoài. */
 function tinhCoc_(ss, h) {
   var ao = h.tong - h.ship; if (ao <= 0) return 0;
-  var sh = ss.getSheetByName(TAB_XUONG), n = sh ? sh.getLastRow() : 0, ds = n > 1 ? sh.getRange(2, 1, n - 1, 8).getDisplayValues() : [], cot = h.vai === 'Mè Âu' ? 2 : (h.vai === 'Airflow' ? 3 : -1), so = function (v) { return Number(String(v).replace(/\D/g, '')) || 0; };
+  var sh = ss.getSheetByName(TAB_XUONG), n = sh ? sh.getLastRow() : 0, ds = n > 1 ? sh.getRange(2, 1, n - 1, 8).getDisplayValues() : [], cot = h.vai === 'Mè Âu' || h.vai === 'Cotton' ? 2 : (h.vai === 'Airflow' ? 3 : -1), so = function (v) { return Number(String(v).replace(/\D/g, '')) || 0; };
   ds = ds.filter(function (r) { return cot > 0 && so(r[cot]) > 0 && !/^(không|hết|tạm)/i.test(String(r[7]).trim()); });
   var x = ds.filter(function (r) { return /^makan$/i.test(String(r[0]).trim()); })[0] || ds[0], coc = x ? ao - (so(x[cot]) + so(x[4])) * h.bo : 0;
   return coc > 0 ? coc : Math.ceil(ao * COC_DU_PHONG / 1000) * 1000;
@@ -115,6 +135,7 @@ function tienVe_(raw) {
 function khach_(p) {
   var s = function (v, n) { return String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, n); };
   var ma = s(p.ma, 20).toUpperCase(), sdt = s(p.sdt, 20).replace(/\D/g, ''), cache = CacheService.getScriptCache();
+  if (p.action === 'timsdt') return timSdt_(sdt, s(p.k, 40), cache);
   if (!/^VB\d{4}-[A-Z0-9]{1,6}$/.test(ma) || !/^0\d{9}$/.test(sdt)) return { ok: false, error: 'khong_thay' };
   var ks = 'sai_' + ma, sai = Number(cache.get(ks) || 0);
   if (sai >= TRAN_SAI) return { ok: false, error: 'thu_lai_sau' };
@@ -146,6 +167,25 @@ function khach_(p) {
   } finally { lock.releaseLock(); }
   try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), (p.action === 'nhan' ? 'Khách nhắn đơn ' : 'Khách sửa đơn ') + ma, h.ten + ' - ' + h.sdt + '\n\n' + bao + '\n\nMở AI Control > AI Bán Hàng > Đơn áo để xem.'); } catch (x) { console.warn('Email: ' + x); }
   return traDon_(h, tin);
+}
+/** Quên mã đơn: tra bằng SĐT. Có 1 đơn thì mở luôn; nhiều đơn thì trả danh sách, gửi lại k (đơn nào) để mở. */
+function timSdt_(sdt, k, cache) {
+  if (!/^0\d{9}$/.test(sdt)) return { ok: false, error: 'khong_co_don' };
+  var kc = 'tim_' + sdt, n = Number(cache.get(kc) || 0) + 1, gio = 'timc_' + Math.floor(Date.now() / 3600000), c = Number(cache.get(gio) || 0) + 1;
+  if (n > TRAN_TIM || c > TRAN_TIM_CHUNG) return { ok: false, error: 'thu_lai_sau' };
+  cache.put(kc, String(n), 3600); cache.put(gio, String(c), 3600);
+  var ss = SpreadsheetApp.openById(SHEET_ID), sh = ss.getSheetByName(TAB), cuoi = dongTrong_(sh) - 1, dem = {}, ds = [];
+  if (cuoi < 2) return { ok: false, error: 'khong_co_don' };
+  sh.getRange(2, 4, cuoi - 1, 1).getDisplayValues().forEach(function (r, i) {
+    var x = String(r[0]).replace(/\D/g, ''); if (x.length === 9) x = '0' + x; if (x !== sdt) return;
+    var h = docDong_(sh, i + 2); if (!h.ma) return; dem[h.tg] = (dem[h.tg] || 0) + 1; h.k = h.tg + '|' + dem[h.tg]; ds.push(h);
+  });
+  if (!ds.length) return { ok: false, error: 'khong_co_don' };
+  if (k || ds.length === 1) {
+    var mo = k ? ds.filter(function (q) { return q.k === k; })[0] : ds[0];
+    return mo ? traDon_(mo, ss.getSheetByName(TAB_TIN)) : { ok: false, error: 'khong_thay' };
+  }
+  return { ok: true, ds: ds.slice(-8).reverse().map(function (h) { return { k: h.k, tg: h.tg, mau: h.mau.replace(/^(KH\d+|COTTON)\s*-\s*/, ''), bo: h.bo, buoc: buoc_(h, h.nhan > 0 ? tinhCoc_(ss, h) : 0) }; }) };
 }
 function docDong_(sh, dong) {
   var a = sh.getRange(dong, 1, 1, 18).getDisplayValues()[0], so = function (v) { return Number(String(v).replace(/[^\d]/g, '')) || 0; };
@@ -182,13 +222,13 @@ function suaDon_(h, p, s) {
   return kq;
 }
 function ghiTin_(tin, ma, ai, nd, xong) { tin.appendRow([Utilities.formatDate(new Date(), TZ, 'dd/MM/yyyy HH:mm'), ma, ai, sach_(nd), xong]); }
+function buoc_(h, coc) { return h.tt === 'Hủy' ? 0 : h.tt === 'Hoàn tất' ? 5 : h.tt === 'Đang giao' ? 4 : h.tt === 'Đang may' ? 3 : (h.nhan > 0 && h.tt === 'Đã xác nhận') || duCoc_(h.nhan, coc) ? 2 : 1; }
 /** Chỉ trả những gì khách cần: không có tên xưởng, giá vốn, ghi chú nội bộ, SĐT, số nhà. */
 function traDon_(h, tin) {
   var coc = tinhCoc_(tin.getParent(), h);
   var n = tin.getLastRow(), ds = n > 1 ? tin.getRange(2, 1, n - 1, 4).getDisplayValues().filter(function (r) { return r[1] === h.ma; }).slice(-30) : [];
   var dc = h.dc.split(','), xem = dc.length > 1 ? '***,' + dc.slice(1).join(',') : '***';
-  var buoc = h.tt === 'Hủy' ? 0 : h.tt === 'Hoàn tất' ? 5 : h.tt === 'Đang giao' ? 4 : h.tt === 'Đang may' ? 3 : (h.nhan > 0 && h.tt === 'Đã xác nhận') || duCoc_(h.nhan, coc) ? 2 : 1;
-  return { ok: true, don: { ma: h.ma, tg: h.tg, buoc: buoc, mau: h.mau.replace(/^KH\d+\s*-\s*/, ''), vai: h.vai, bo: h.bo, rows: tachDs_(h.ds), dc: xem, tong: h.tong, coc: coc, nhan: h.nhan, con: Math.max(0, h.tong - h.nhan), ship: h.ship, vd: h.vd, sua: duocSua_(h.tt),
+  return { ok: true, don: { ma: h.ma, tg: h.tg, buoc: buoc_(h, coc), mau: h.mau.replace(/^(KH\d+|COTTON)\s*-\s*/, ''), vai: h.vai, bo: h.bo, rows: tachDs_(h.ds), dc: xem, tong: h.tong, coc: coc, nhan: h.nhan, con: Math.max(0, h.tong - h.nhan), ship: h.ship, vd: h.vd, sua: duocSua_(h.tt),
     tin: ds.map(function (r) { return { tg: r[0], ai: r[2] === 'Khách' ? 'ban' : (r[2] === 'Shop' ? 'shop' : 'he'), nd: r[3] }; }) } };
 }
 
@@ -216,12 +256,12 @@ function kiemTra_(p) {
   if (d.tong < 0) return { loi: 'thieu_size' };
   if (bao !== d.tong) d.ghiChu = ('[Giá web gửi lên ' + tien_(bao) + ' khác giá đúng ' + tien_(d.tong) + '] ' + d.ghiChu).slice(0, 380);
   d.noiDung = s(p.spec, 6000);
-  var im = p.images || {}; d.anh = [im.front, im.back].filter(function (u) { return /^data:image\/(png|jpeg);base64,/.test(u || ''); });
+  var im = p.images || {}; d.anh = [['truoc', im.front], ['sau', im.back], ['hinh_in_truoc', im.in1], ['hinh_in_sau', im.in2]].filter(function (u) { return /^data:image\/(png|jpeg);base64,/.test(u[1] || ''); });
   return d;
 }
 
 /* Bảng giá bán, trùng MKP / MKVAI / FABRICS / MIN_QTY trong ao/index.html: đổi giá thì đổi cả 2 nơi */
-var GIA_BO = { combo: 699000, lon: 230000, be: 200000, vai: { 'Mè Âu': 0, 'Airflow': 40000 } };
+var GIA_BO = { combo: 699000, lon: 230000, be: 200000, vai: { 'Mè Âu': 0, 'Airflow': 40000, 'Cotton': 0 } };
 var GIA_AO = { 'Standard': [249000, 239000], 'Luxury': [259000, 249000], 'Premium': [269000, 259000], 'Ultimate': [289000, 279000] };
 /** Trả tiền áo đúng theo bảng giá; -1 nếu đơn không hợp lệ (loại vải lạ, dưới số lượng tối thiểu). */
 function tinhGia_(rows, mau, vai) {
@@ -255,17 +295,20 @@ function timDong_(sh, ma) {
 function luuAnh_(ma, ds) {
   if (!ds || !ds.length) return '';
   var it = DriveApp.getFoldersByName(THU_MUC_ANH), tm = it.hasNext() ? it.next() : DriveApp.createFolder(THU_MUC_ANH), dau = '';
-  ds.forEach(function (u, i) {
-    var png = u.indexOf('data:image/png') === 0, b = Utilities.base64Decode(u.slice(u.indexOf(',') + 1));
-    var f = tm.createFile(Utilities.newBlob(b, png ? 'image/png' : 'image/jpeg', ma + (ds.length > 1 ? (i ? '_sau' : '_truoc') : '') + (png ? '.png' : '.jpg')));
+  /* đơn có hình khách gửi để in: gom vào 1 thư mục riêng, link trong đơn mở ra thấy đủ hình */
+  var rieng = ds.some(function (u) { return /^hinh_in/.test(u[0]); }); if (rieng) tm = tm.createFolder(ma);
+  ds.forEach(function (a, i) {
+    var u = a[1], png = u.indexOf('data:image/png') === 0, b = Utilities.base64Decode(u.slice(u.indexOf(',') + 1));
+    var f = tm.createFile(Utilities.newBlob(b, png ? 'image/png' : 'image/jpeg', ma + (ds.length > 1 ? '_' + a[0] : '') + (png ? '.png' : '.jpg')));
     if (!i) dau = f.getUrl();
   });
+  if (rieng) dau = tm.getUrl();
   return dau;
 }
 function baoEmail_(ma, d, link, coc) {
   var tien = d.tong ? tien_(d.tong + PHI_SHIP) : 'chờ báo giá';
   MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'Đơn áo mới ' + ma + ' - ' + tien,
-    'Khách: ' + d.ten + '\nSĐT/Zalo: ' + d.sdt + '\nĐịa chỉ: ' + d.diaChi + '\nMẫu: ' + d.mau + '\nVải: ' + d.vai + '\nSố bộ: ' + d.soBo + '\n' + d.danhSach +
+    'Khách: ' + d.ten + '\nSĐT/Zalo: ' + d.sdt + '\nĐịa chỉ: ' + d.diaChi + '\nMẫu: ' + d.mau + '\nVải: ' + d.vai + '\n' + (d.vai === 'Cotton' ? 'Số áo: ' : 'Số bộ: ') + d.soBo + '\n' + d.danhSach +
     '\nTổng: ' + tien + (coc ? '\nKhách cọc cho anh: ' + tien_(coc) + '\nXưởng thu khi giao: ' + tien_(d.tong + PHI_SHIP - coc) : '') + (d.ghiChu ? '\nGhi chú: ' + d.ghiChu : '') + (link ? '\nẢnh: ' + link : '') + '\n\nMở AI Control > AI Bán Hàng > Đơn áo để xử lý.');
 }
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }

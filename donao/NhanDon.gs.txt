@@ -53,6 +53,7 @@ function doPost(e) {
     if (raw.length > 6000000) return json_({ ok: false, error: 'qua_lon' });
     if (raw.slice(0, 5) === 'TIEN|') return json_(tienVe_(raw));
     var p = JSON.parse(raw || '{}');
+    if (/^ctv_/.test(p.action)) return json_(raw.length > 5000 ? { ok: false, error: 'qua_lon' } : ctv_(p));   // cộng tác viên: tệp Ctv.gs
     if (p.action) return json_(raw.length > 20000 ? { ok: false, error: 'qua_lon' } : khach_(p));
     var d = kiemTra_(p);
     if (d.loi) return json_({ ok: false, error: d.loi });
@@ -82,6 +83,7 @@ function doPost(e) {
       cache.put(kp, String(n), 3600);
     } finally { lock.releaseLock(); }
 
+    try { if (p.ctv) d.ctv = ctvGhi_(sh.getParent(), ma, p.ctv, d.sdt); } catch (x) { console.warn('CTV: ' + x); }
     // Ảnh và email lỗi thì đơn vẫn đã được ghi
     var link = '', coc = 0;
     try { coc = tinhCoc_(sh.getParent(), { tong: d.tong + PHI_SHIP, ship: PHI_SHIP, vai: d.vai, bo: d.soBo }); } catch (x) { console.warn('Cọc: ' + x); }
@@ -315,7 +317,7 @@ function baoEmail_(ma, d, link, coc) {
   var tien = d.tong ? tien_(d.tong + PHI_SHIP) : 'chờ báo giá';
   MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'Đơn áo mới ' + ma + ' - ' + tien,
     'Khách: ' + d.ten + '\nSĐT/Zalo: ' + d.sdt + '\nĐịa chỉ: ' + d.diaChi + '\nMẫu: ' + d.mau + '\nVải: ' + d.vai + '\n' + (d.vai === 'Cotton' ? 'Số áo: ' : 'Số bộ: ') + d.soBo + '\n' + d.danhSach +
-    '\nTổng: ' + tien + (coc ? '\nKhách cọc cho anh: ' + tien_(coc) + '\nXưởng thu khi giao: ' + tien_(d.tong + PHI_SHIP - coc) : '') + (d.ghiChu ? '\nGhi chú: ' + d.ghiChu : '') + (link ? '\nẢnh: ' + link : '') + '\n\nMở AI Control > AI Bán Hàng > Đơn áo để xử lý.');
+    '\nTổng: ' + tien + (coc ? '\nKhách cọc cho anh: ' + tien_(coc) + '\nXưởng thu khi giao: ' + tien_(d.tong + PHI_SHIP - coc) : '') + (d.ghiChu ? '\nGhi chú: ' + d.ghiChu : '') + (d.ctv ? '\nCộng tác viên giới thiệu: ' + d.ctv : '') + (link ? '\nẢnh: ' + link : '') + '\n\nMở AI Control > AI Bán Hàng > Đơn áo để xử lý.');
 }
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 

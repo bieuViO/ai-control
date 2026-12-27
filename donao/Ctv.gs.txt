@@ -1,0 +1,102 @@
+/**
+ * CỘNG TÁC VIÊN (CTV) - VB. Nằm cùng dự án "Nhận đơn áo - VB", dùng chung hàm của NhanDon.gs.
+ * CTV tự đăng ký ở https://bieuvio.github.io/ai-control/ao/ctv/ -> có mã riêng (LAN101) và link ...ao/?ctv=LAN101
+ * Khách đặt qua link: ghi 1 dòng vào tab HoaHong. Tiền hoa hồng KHÔNG lưu cộng dồn, luôn tính từ trạng thái đơn thật:
+ *   chưa cọc -> chờ | đã cọc -> tạm tính | Hoàn tất -> đối soát CTV_NGAY ngày -> đến hạn trả | đơn Hủy hoặc anh bấm hủy -> hủy.
+ * Đổi cách tính thì sửa cả ctvTt_ ở đây và ctvTt trong ctv.js của AI Control.
+ */
+var CTV_TIEN = 50000, CTV_NGAY = 7, CTV_TAB = 'CTV', CTV_HH = 'HoaHong';
+var CTV_DK_GIO = 40, CTV_XEM_GIO = 60, CTV_SAI_GIO = 6;     // mỗi giờ: số người đăng ký, số lần xem mỗi SĐT, số lần sai PIN
+
+function ctvTab_(ss, ten) {
+  var s = ss.getSheetByName(ten); if (s) return s;
+  var dau = ten === CTV_TAB ? ['Mã CTV', 'Tên', 'SĐT Zalo', 'PIN (đã khóa)', 'Ngân hàng', 'Số tài khoản', 'Chủ tài khoản', 'Ngày đăng ký', 'Trạng thái']
+    : ['Mã đơn', 'Mã CTV', 'Ngày đặt', 'Ngày giao', 'Trạng thái', 'Ngày trả', 'Số tiền', 'Ghi chú'];
+  s = ss.insertSheet(ten); s.getRange(1, 1, s.getMaxRows(), dau.length).setNumberFormat('@');
+  s.getRange(1, 1, 1, dau.length).setValues([dau]).setFontWeight('bold'); s.setFrozenRows(1); return s;
+}
+function ctvBang_(s, cot) { var n = s.getLastRow(); return n < 2 ? [] : s.getRange(2, 1, n - 1, cot).getDisplayValues(); }
+function ctvThem_(s, dong) { var r = s.getLastRow() + 1; if (r > s.getMaxRows()) s.insertRowsAfter(s.getMaxRows(), 200); s.getRange(r, 1, 1, dong.length).setNumberFormat('@').setValues([dong.map(function (v) { v = String(v == null ? '' : v); return /^[=+\-@]/.test(v) ? ' ' + v : v; })]); }
+function ctvSdt_(v) { v = String(v == null ? '' : v).replace(/\D/g, ''); if (/^84\d{9}$/.test(v)) v = '0' + v.slice(2); if (v.length === 9) v = '0' + v; return v; }
+function ctvGio_() { return Utilities.formatDate(new Date(), TZ, 'dd/MM/yyyy HH:mm'); }
+function ctvLuc_(t) { var m = String(t).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/); return m ? Date.UTC(+m[3], m[2] - 1, +m[1], (+m[4] || 0) - 7, +m[5] || 0) : 0; }
+function ctvBam_(t) {
+  var pr = PropertiesService.getScriptProperties(), k = pr.getProperty('KHOA_CTV'); if (!k) { k = Utilities.getUuid() + Utilities.getUuid(); pr.setProperty('KHOA_CTV', k); }
+  return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(t, k)).replace(/=+$/, '');
+}
+/** PIN lưu dạng đã khóa. Anh gõ thẳng 4 số vào ô PIN cũng dùng được (đặt lại khi CTV quên). */
+function ctvPin_(sdt, pin) { return 'P' + ctvBam_('pin|' + sdt + '|' + pin); }
+function ctvThe_(r) { return ctvBam_('the|' + ctvSdt_(r[2]) + '|' + r[3]); }        // thẻ nhớ máy; đổi PIN là thẻ cũ hết hiệu lực
+
+/** Gọi từ doPost sau khi đã ghi đơn. Tự đặt bằng SĐT của mình thì không tính. */
+function ctvGhi_(ss, maDon, ma, sdtKhach) {
+  ma = String(ma || '').toUpperCase(); if (!/^[A-Z]{2,8}\d{3,5}$/.test(ma)) return '';
+  var r = ctvBang_(ctvTab_(ss, CTV_TAB), 9).filter(function (x) { return x[0] === ma; })[0]; if (!r || r[8] === 'Khóa') return '';
+  var tu = ctvSdt_(r[2]) === sdtKhach;
+  ctvThem_(ctvTab_(ss, CTV_HH), [maDon, ma, ctvGio_(), '', tu ? 'Đã hủy' : '', '', String(CTV_TIEN), tu ? 'Đơn tự đặt của CTV' : '']);
+  return ma;
+}
+/** Trạng thái hoa hồng của 1 đơn. g = dòng HoaHong, d = {tt, nhan} của đơn thật (null nếu đơn đã bị xóa). */
+function ctvTt_(g, d, nay) {
+  if (g[4] === 'Đã trả') return 'tra';
+  if (g[4] === 'Đã hủy' || !d || d.tt === 'Hủy') return 'huy';
+  if (d.tt === 'Hoàn tất') { var t = ctvLuc_(g[3]); return t && nay - t >= CTV_NGAY * 864e5 ? 'han' : 'soat'; }
+  return d.tt === 'Đang may' || d.tt === 'Đang giao' || (d.tt === 'Đã xác nhận' && d.nhan > 0) ? 'tam' : 'cho';
+}
+
+function ctv_(p) {
+  var s = function (v, n) { return String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n); };
+  var cache = CacheService.getScriptCache(), sdt = ctvSdt_(s(p.sdt, 20)), pin = s(p.pin, 4);
+  if (s(p.website, 50)) return { ok: false, error: 'tu_choi' };
+  if (!/^0\d{9}$/.test(sdt)) return { ok: false, error: 'sai_sdt' };
+  var ss = SpreadsheetApp.openById(SHEET_ID), sh = ctvTab_(ss, CTV_TAB);
+  var tim = function () { var b = ctvBang_(sh, 9); for (var i = 0; i < b.length; i++) if (ctvSdt_(b[i][2]) === sdt) return { r: b[i], dong: i + 2 }; return null; };
+
+  if (p.action === 'ctv_dk') {
+    var ten = s(p.ten, 40); if (ten.length < 2) return { ok: false, error: 'thieu_ten' };
+    if (!/^\d{4}$/.test(pin)) return { ok: false, error: 'sai_pin' };
+    var kd = 'cdk_' + Math.floor(Date.now() / 36e5), n = Number(cache.get(kd) || 0) + 1; if (n > CTV_DK_GIO) return { ok: false, error: 'thu_lai_sau' };
+    var lock = LockService.getScriptLock(), ma, moi; lock.waitLock(20000);
+    try {
+      if (tim()) return { ok: false, error: 'da_co' };
+      cache.put(kd, String(n), 3600);
+      var chu = ten.replace(/đ/g, 'd').replace(/Đ/g, 'D').normalize('NFD').replace(/[^A-Za-z ]/g, '').trim().toUpperCase().split(/\s+/).pop().slice(0, 8); if (chu.length < 2) chu = 'CTV';
+      ma = chu + (101 + ctvBang_(sh, 1).reduce(function (a, r) { var m = r[0].match(/(\d+)$/); return Math.max(a, m ? m[1] - 100 : 0); }, 0));
+      ctvThem_(sh, [ma, ten, sdt, ctvPin_(sdt, pin), '', '', '', ctvGio_(), 'Đang chạy']); SpreadsheetApp.flush(); moi = tim();
+    } finally { lock.releaseLock(); }
+    try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'CTV mới: ' + ma + ' - ' + ten, ten + ' vừa đăng ký làm cộng tác viên.\nZalo: ' + sdt + '\nMã: ' + ma + '\n\nXem ở AI Control > AI Bán Hàng > Đơn áo > Cộng tác viên.'); } catch (x) { console.warn('Email: ' + x); }
+    return ctvXem_(ss, moi.r);
+  }
+
+  var kx = 'cxem_' + sdt, nx = Number(cache.get(kx) || 0) + 1; if (nx > CTV_XEM_GIO) return { ok: false, error: 'thu_lai_sau' }; cache.put(kx, String(nx), 3600);
+  var o = tim(), ks = 'csai_' + sdt, sai = Number(cache.get(ks) || 0), the = s(p.the, 80);
+  if (!(o && the && the === ctvThe_(o.r))) {                              // không có thẻ nhớ máy thì phải đúng PIN
+    if (the && !pin) return { ok: false, error: 'dang_nhap_lai' };
+    if (sai >= CTV_SAI_GIO) return { ok: false, error: 'thu_lai_sau' };
+    var luu = o ? String(o.r[3]).trim() : '';
+    if (!o || !/^\d{4}$/.test(pin) || (luu !== pin && luu !== ctvPin_(sdt, pin))) { cache.put(ks, String(sai + 1), 3600); return { ok: false, error: 'sai_dn' }; }
+    if (luu === pin) { sh.getRange(o.dong, 4).setValue(ctvPin_(sdt, pin)); o.r[3] = ctvPin_(sdt, pin); }
+  }
+  if (p.action === 'ctv_nh') {                                            // tài khoản nhận tiền: chỉ điền được khi còn trống, muốn đổi phải nhắn shop
+    if (o.r[5]) return { ok: false, error: 'da_co_tk' };
+    var nh = s(p.nh, 40), stk = s(p.stk, 30).replace(/[^0-9A-Za-z]/g, ''), chuTk = s(p.chu, 50).toUpperCase();
+    if (nh.length < 2 || stk.length < 6 || chuTk.length < 3) return { ok: false, error: 'thieu_tk' };
+    ctvThem2_(sh, o.dong, [nh, stk, chuTk]); SpreadsheetApp.flush(); o = tim();
+  }
+  return ctvXem_(ss, o.r);
+}
+function ctvThem2_(sh, dong, a) { sh.getRange(dong, 5, 1, 3).setNumberFormat('@').setValues([a.map(function (v) { return /^[=+\-@]/.test(v) ? ' ' + v : v; })]); }
+
+/** CTV chỉ thấy mã đơn, ngày, số bộ, trạng thái: không có tên, SĐT, địa chỉ khách. */
+function ctvXem_(ss, r) {
+  var hh = ctvTab_(ss, CTV_HH), b = ctvBang_(hh, 8), nay = Date.now(), ds = [], tong = { tam: 0, soat: 0, tra: 0 }, dh = ss.getSheetByName(TAB), n = dongTrong_(dh) - 1, don = {};
+  if (b.some(function (g) { return g[1] === r[0]; }) && n > 1) dh.getRange(2, 1, n - 1, 18).getDisplayValues().forEach(function (a) { don[a[0]] = { tt: String(a[17]).trim() || 'Mới', nhan: Number(String(a[10]).replace(/\D/g, '')) || 0, bo: a[7] }; });
+  b.forEach(function (g, i) {
+    if (g[1] !== r[0]) return; var d = don[g[0]] || null;
+    if (d && d.tt === 'Hoàn tất' && !g[3] && !g[4]) { g[3] = ctvGio_(); hh.getRange(i + 2, 4).setNumberFormat('@').setValue(g[3]); }   // mốc bắt đầu đối soát
+    var t = ctvTt_(g, d, nay), tien = Number(g[6]) || CTV_TIEN;
+    if (t === 'tam') tong.tam += tien; if (t === 'soat' || t === 'han') tong.soat += tien; if (t === 'tra') tong.tra += tien;
+    ds.push({ ma: g[0], tg: g[2].slice(0, 10), tt: t, bo: d ? d.bo : '', tien: tien, han: t === 'soat' ? Utilities.formatDate(new Date(ctvLuc_(g[3]) + CTV_NGAY * 864e5), TZ, 'dd/MM') : '', tra: g[5].slice(0, 10), ghi: t === 'huy' && g[7] ? g[7] : '' });
+  });
+  return { ok: true, the: ctvThe_(r), ctv: { ma: r[0], ten: r[1], sdt: ctvSdt_(r[2]), khoa: r[8] === 'Khóa', tk: r[5] ? r[4] + ' ••••' + r[5].trim().slice(-4) : '', tong: tong, soDon: ds.length, ds: ds.reverse().slice(0, 60) } };
+}

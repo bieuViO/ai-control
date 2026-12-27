@@ -1,0 +1,85 @@
+/* =====================================================================
+   CỘNG TÁC VIÊN (CTV) của trang áo. Nạp sau donao.js, dùng lại hàm của donao.js, không sửa vào tệp đó.
+   CTV tự đăng ký ở ao/ctv/. Máy chủ (donao/Ctv.gs.txt) ghi tab CTV và HoaHong của Sheet đơn áo.
+   Ở đây: xem ai đến hạn trả, đánh dấu đã chuyển 50k, hủy hoa hồng đơn ảo, đặt lại PIN, khóa CTV.
+   Cách tính trạng thái phải trùng ctvTt_ trong Ctv.gs.
+   ===================================================================== */
+"use strict";
+var CTV = { TIEN: 50000, NGAY: 7, WEB: "https://bieuvio.github.io/ai-control/ao/ctv/", ds: [], hh: [], mo: "" };
+var CTV_MOI = "Tuyển cộng tác viên bán áo gia đình.\nBạn chỉ cần chia sẻ link, khách đặt cọc là có 50.000đ mỗi đơn. Không cần vốn, không ôm hàng.\nNhận link của bạn tại đây:\n" + CTV.WEB;
+(function () {
+  var st = document.createElement("style");
+  st.textContent = ".ctv-n{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;min-height:56px;margin-top:8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;font-family:inherit;text-align:left;color:#101828}.ctv-n.can{background:#FDEDEB;border-color:#F0B8B2}.ctv-n b{font-size:15.5px}.ctv-n small{display:block;font-size:13px;color:#475467}.ctv-n .r{text-align:right;font-weight:700;font-size:14.5px;white-space:nowrap}" +
+    ".ctv-d{padding:10px 0;border-top:1px solid var(--line);font-size:14.5px}.ctv-d .h{display:flex;justify-content:space-between;gap:10px}.ctv-d small{color:#475467}.ctv-d button{min-height:44px;border:0;background:none;color:#B3261E;font-weight:700;font-family:inherit;font-size:14px;padding:0;text-decoration:underline}.ctv-o{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:#fff}";
+  document.head.appendChild(st);
+})();
+function ctvNay() { var d = new Date(), h = function (n) { return ("0" + n).slice(-2); }; return h(d.getDate()) + "/" + h(d.getMonth() + 1) + "/" + d.getFullYear() + " " + h(d.getHours()) + ":" + h(d.getMinutes()); }
+function ctvLuc(t) { var m = String(t).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/); return m ? +new Date(+m[3], m[2] - 1, +m[1], +m[4] || 0, +m[5] || 0) : 0; }
+function ctvDon(g) { return (DA.ds || []).filter(function (d) { return d.ma === g.don; })[0] || null; }
+function ctvTt(g) {
+  var d = ctvDon(g); if (g.tt === "Đã trả") return "tra"; if (g.tt === "Đã hủy" || !d || d.tt === "Hủy") return "huy";
+  if (d.tt === "Hoàn tất") { var t = ctvLuc(g.giao); return t && Date.now() - t >= CTV.NGAY * 864e5 ? "han" : "soat"; }
+  return d.tt === "Đang may" || d.tt === "Đang giao" || (d.tt === "Đã xác nhận" && d.nhan > 0) ? "tam" : "cho";
+}
+var CTV_TEN = { cho: "Chờ khách cọc", tam: "Đã cọc, đang làm", soat: "Đang đối soát", han: "Đến hạn trả", tra: "Đã trả", huy: "Đã hủy" };
+function ctvCua(ma, tt) { return CTV.hh.filter(function (g) { return g.ma === ma && (!tt || ctvTt(g) === tt); }); }
+function ctvCong(L) { return L.reduce(function (a, g) { return a + g.tien; }, 0); }
+function ctvSua(tab, row, khoa, ch) { return abhApi("sheet.update", { file: DA.file, tab: tab, row: row, check: { col: 1, value: khoa }, changes: ch }); }
+function ctvTai() {
+  return Promise.all([daRead("CTV", 500).catch(function () { return []; }), daRead("HoaHong", 500, "desc").catch(function () { return []; })]).then(function (a) {
+    var s = function (v) { return String(v == null ? "" : v).trim(); };
+    CTV.ds = a[0].map(function (r) { var c = r.cells || []; return { row: r.row, ma: s(c[0]), ten: s(c[1]), sdt: abhPhone(c[2]), nh: s(c[4]), stk: s(c[5]), chu: s(c[6]), khoa: s(c[8]) === "Khóa" }; }).filter(function (x) { return /^[A-Z]{2,8}\d{3,5}$/.test(x.ma); });
+    CTV.hh = a[1].map(function (r) { var c = r.cells || []; return { row: r.row, don: s(c[0]), ma: s(c[1]), tg: s(c[2]), giao: s(c[3]), tt: s(c[4]), tra: s(c[5]), tien: abhNum(c[6]) || CTV.TIEN, ghi: s(c[7]) }; }).filter(function (x) { return /^VB/i.test(x.don); });
+    /* đơn vừa Hoàn tất: ghi mốc bắt đầu đối soát */
+    CTV.hh.filter(function (g) { var d = ctvDon(g); return !g.giao && !g.tt && d && d.tt === "Hoàn tất"; }).slice(0, 10).forEach(function (g) { var n = ctvNay(); g.giao = n; ctvSua("HoaHong", g.row, g.don, [{ col: 4, value: n }]).catch(function () { g.giao = ""; }); });
+  });
+}
+/* tải kèm mỗi lần tải đơn áo; lỗi thì đơn áo vẫn chạy như cũ */
+(function () {
+  if (typeof daLoad !== "function" || typeof daVe !== "function" || typeof daMo !== "function") return;
+  var tai = daLoad; daLoad = function () { return tai().then(function (r) { return ctvTai().catch(function () {}).then(function () { return r; }); }); };
+  var ve = daVe; daVe = function () {
+    ve(); var g = document.querySelector(".da-gl"); if (!g) return;
+    var han = CTV.hh.filter(function (x) { return ctvTt(x) === "han"; }), b = document.createElement("div"); b.className = "da-gl";
+    b.innerHTML = '<b>Cộng tác viên</b><button type="button" class="btn' + (han.length ? "" : " sec") + '" id="ctvMo" style="margin-top:8px">' + (han.length ? "Cần trả " + daTien(ctvCong(han)) : "Xem " + CTV.ds.length + " cộng tác viên") + '</button>';
+    g.parentNode.insertBefore(b, g.nextSibling); el("ctvMo").onclick = function () { ctvVe(); };
+  };
+  var mo = daMo; daMo = function (row, xem) {
+    mo(row, xem); var d = DA.mo; if (!d || d.row !== row) return; var g = CTV.hh.filter(function (x) { return x.don === d.ma; })[0], h = document.querySelector("#sheet .sh-h"); if (!g || !h) return;
+    var c = CTV.ds.filter(function (x) { return x.ma === g.ma; })[0], n = document.createElement("div"); n.className = "note info"; n.textContent = "CTV " + g.ma + (c ? " - " + c.ten : "") + " giới thiệu. Hoa hồng " + daTien(g.tien) + ": " + CTV_TEN[ctvTt(g)].toLowerCase() + "."; h.parentNode.insertBefore(n, h.nextSibling);
+  };
+})();
+function ctvVe() {
+  DA.mo = null; CTV.mo = ""; ++DA.seq;
+  var L = CTV.ds.map(function (c) { return { c: c, han: ctvCong(ctvCua(c.ma, "han")), cho: ctvCong(ctvCua(c.ma, "tam").concat(ctvCua(c.ma, "soat"))), n: ctvCua(c.ma).length }; }).sort(function (a, b) { return b.han - a.han || b.cho - a.cho || b.c.row - a.c.row; });
+  openSheet(daHead("Cộng tác viên bán áo") + '<div class="da-gl"><b>Link tuyển cộng tác viên</b><div class="abh-row2"><button type="button" class="btn" id="ctvGui">Gửi link tuyển</button><button type="button" class="btn sec" id="ctvChep">Chép link</button></div></div>' +
+    (L.length ? L.map(function (x) { return '<button type="button" class="ctv-n' + (x.han ? " can" : "") + '" data-ctv="' + esc(x.c.ma) + '"><span><b>' + esc(x.c.ten) + '</b><small>' + esc(x.c.ma) + ", " + x.n + " đơn" + (x.c.khoa ? ", đang khóa" : "") + '</small></span><span class="r">' + (x.han ? "Cần trả " + daTien(x.han) : x.cho ? "Tạm tính " + daTien(x.cho) : "") + '</span></button>'; }).join("") : '<div class="note info">Chưa có ai đăng ký. Anh gửi link tuyển ở trên.</div>') +
+    '<button type="button" class="da-lk" id="ctvLui">← Về đơn áo</button>');
+  el("ctvGui").onclick = function () { daGui(CTV_MOI, "Đã chép bài tuyển, dán vào Zalo hoặc Facebook"); }; el("ctvChep").onclick = function () { daChep(CTV.WEB, "Đã chép link tuyển"); };
+  el("ctvLui").onclick = function () { openDonAo(); };
+  Array.prototype.forEach.call(document.querySelectorAll("[data-ctv]"), function (b) { b.onclick = function () { ctvMot(b.getAttribute("data-ctv")); }; });
+}
+function ctvMot(ma) {
+  var c = CTV.ds.filter(function (x) { return x.ma === ma; })[0]; if (!c) return; CTV.mo = ma;
+  var han = ctvCua(ma, "han"), tong = ctvCong(han), all = ctvCua(ma), con = function () { return CTV.mo === ma && el("sheet").classList.contains("open"); }, loi = function (e) { toast("Không lưu được: " + e.message); if (con()) ctvMot(ma); };
+  openSheet(daHead(c.ten + " (" + c.ma + ")") +
+    (tong ? '<div class="ctv-o"><b>Cần trả ' + daTien(tong) + '</b> cho ' + han.length + ' đơn<br>' + (c.stk ? esc(c.nh) + '<br><b>' + esc(c.stk) + '</b><br>' + esc(c.chu) + '<div class="abh-row2"><button type="button" class="btn sec" id="ctvStk">Chép số TK</button><button type="button" class="btn" id="ctvTra">Đã chuyển</button></div><p class="da-hd">Kiểm tra khách đã nhận áo rồi mới chuyển. Chuyển xong mới bấm Đã chuyển.</p>' : 'CTV chưa điền tài khoản. Anh nhắn CTV vào trang của họ để điền.') + '</div>' : c.stk ? '<div class="ctv-o">Tài khoản: ' + esc(c.nh) + ", " + esc(c.stk) + ", " + esc(c.chu) + '</div>' : '') +
+    '<div class="abh-row2"><a class="btn sec" href="https://zalo.me/' + esc(c.sdt) + '" target="_blank" rel="noopener">Nhắn Zalo</a><button type="button" class="btn sec" id="ctvLk">Chép link CTV</button></div>' +
+    '<div class="ctv-o"><b>Đơn giới thiệu</b>' + (all.length ? all.map(function (g, i) { var t = ctvTt(g), d = ctvDon(g); return '<div class="ctv-d"><div class="h"><span><b>' + esc(g.don) + '</b> ' + (d ? esc(d.ten) : "") + '<br><small>' + esc(g.tg.slice(0, 10)) + (g.ghi ? ", " + esc(g.ghi) : "") + '</small></span><span>' + CTV_TEN[t] + (t === "tra" ? '<br><small>' + esc(g.tra.slice(0, 10)) + '</small>' : '') + '</span></div>' + (t === "tra" || t === "huy" ? '' : '<button type="button" data-huy="' + i + '">Đơn ảo, hủy ' + daTien(g.tien) + '</button>') + '</div>'; }).join("") : '<p class="da-hd">Chưa có đơn.</p>') + '</div>' +
+    '<button type="button" class="da-lk" id="ctvPin">CTV quên PIN: đặt PIN mới</button><button type="button" class="da-lk" id="ctvKhoa">' + (c.khoa ? "Mở khóa cộng tác viên" : "Khóa cộng tác viên") + '</button><button type="button" class="da-lk" id="ctvLui">← Tất cả cộng tác viên</button>');
+  el("ctvLui").onclick = ctvVe; el("ctvLk").onclick = function () { daChep(DA_WEB + "?ctv=" + c.ma, "Đã chép link của " + c.ten); };
+  if (el("ctvStk")) el("ctvStk").onclick = function () { daChep(c.stk, "Đã chép số tài khoản"); };
+  if (el("ctvTra")) el("ctvTra").onclick = function () {
+    if (!confirm("Anh đã chuyển " + daTien(tong) + " cho " + c.chu + "?")) return; this.disabled = true; var n = ctvNay();
+    han.reduce(function (p, g) { return p.then(function () { return ctvSua("HoaHong", g.row, g.don, [{ col: 5, value: "Đã trả" }, { col: 6, value: n }]).then(function () { g.tt = "Đã trả"; g.tra = n; }); }); }, Promise.resolve()).then(function () { toast("Đã ghi trả " + daTien(tong)); if (con()) ctvMot(ma); }).catch(loi);
+  };
+  Array.prototype.forEach.call(document.querySelectorAll("[data-huy]"), function (b) { b.onclick = function () {
+    var g = all[+b.getAttribute("data-huy")]; if (!confirm("Hủy hoa hồng đơn " + g.don + "? CTV sẽ thấy đơn này bị hủy.")) return; b.disabled = true;
+    ctvSua("HoaHong", g.row, g.don, [{ col: 5, value: "Đã hủy" }, { col: 8, value: "Đơn không hợp lệ" }]).then(function () { g.tt = "Đã hủy"; g.ghi = "Đơn không hợp lệ"; toast("Đã hủy"); if (con()) ctvMot(ma); }).catch(loi);
+  }; });
+  el("ctvPin").onclick = function () {
+    var a = new Uint32Array(1); crypto.getRandomValues(a); var p = String(1000 + a[0] % 9000); if (!confirm("Đặt PIN mới cho " + c.ten + "? PIN cũ không dùng được nữa.")) return; this.disabled = true;
+    ctvSua("CTV", c.row, c.ma, [{ col: 4, value: p }]).then(function () { alert("PIN mới của " + c.ten + ": " + p + "\nAnh chỉ gửi vào đúng Zalo " + c.sdt + "."); if (con()) ctvMot(ma); }).catch(loi);
+  };
+  el("ctvKhoa").onclick = function () { var m = !c.khoa; if (!confirm(m ? "Khóa " + c.ten + "? Đơn mới qua link sẽ không tính hoa hồng." : "Mở khóa " + c.ten + "?")) return; this.disabled = true; ctvSua("CTV", c.row, c.ma, [{ col: 9, value: m ? "Khóa" : "Đang chạy" }]).then(function () { c.khoa = m; if (con()) ctvMot(ma); }).catch(loi); };
+}

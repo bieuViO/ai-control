@@ -557,7 +557,7 @@ body[data-bk] .stephead{display:none}
     <div class="gt-n"><button type="button" class="btn gold" data-act="thietke">Thiết kế ngay</button><button type="button" class="lnk" data-act="tuve">Tự thiết kế từ áo trắng</button></div></div>
   <div class="fam" aria-label="Áo gia đình mẫu"><figure><img src="models/hero_nam.jpg" alt="Bố mặc áo mẫu thể thao trắng cam" width="300" height="482"><figcaption>Bố</figcaption></figure><figure><img src="models/hero_betrai.jpg" alt="Bé trai mặc áo mẫu thể thao trắng cam" width="300" height="482"><figcaption>Bé trai</figcaption></figure><figure><img src="models/hero_begai.jpg" alt="Bé gái mặc áo mẫu thể thao trắng cam" width="300" height="482"><figcaption>Bé gái</figcaption></figure><figure><img src="models/hero_nu.jpg" alt="Mẹ mặc áo mẫu thể thao trắng cam" width="300" height="482"><figcaption>Mẹ</figcaption></figure></div>
   <div class="gt-b"><div class="steps"><span><i>1</i>Thiết kế online trong 3 phút</span><span><i>2</i>Đặt hàng, theo dõi đơn ngay trên web</span><span><i>3</i>Xưởng may, giao tận nhà toàn quốc</span></div>
-  <div class="perks"><span>Vải thể thao 4 chiều</span><span>In tên riêng từng người</span><span>Size từ bé 3 tuổi đến 3XL</span><span>Mẫu có sẵn đặt từ 3 bộ</span></div></div>
+  <div class="perks"><span>Vải thể thao 4 chiều</span><span>In tên riêng từng người</span><span>Size từ bé 10kg đến 4XL (90kg)</span><span>Mẫu có sẵn đặt từ 3 bộ</span></div></div>
 </div></section>
 <section class="hero" aria-label="Thử đổi màu và tên ngay trên áo"><div class="hero-in">
   <div class="hero-txt"><h2>Thử ngay: <em>bấm màu, gõ tên</em></h2><p>Áo đổi theo liền, vừa ý thì sửa tiếp.</p></div>
@@ -801,7 +801,7 @@ var ICONS={
 };
 
 /* ---------- Trạng thái ---------- */
-var state={agree:false,fabric:'std',who:'nam',type:'raglan',mode:'front',tab:'kieu',selPanel:null,selItem:null,panels:{},items:[],nid:1,preset:0,rows:[{note:'',no:'',size:'L (61-65kg)',qty:1},{note:'',no:'',size:'S (46-50kg)',qty:1},{note:'',no:'',size:'5 (18-22kg)',qty:1}],mkRow:0,mkFab:'meau',mkE:{},mkSel:null,mkItem:null,cust:{name:'',phone:'',addr:'',prov:'',ward:'',street:'',note:''},code:null,
+var state={agree:false,fabric:'std',who:'nam',type:'raglan',mode:'front',tab:'kieu',selPanel:null,selItem:null,panels:{},items:[],nid:1,preset:0,rows:[{note:'',no:'',size:'XL (61-65kg)',qty:1},{note:'',no:'',size:'M (46-50kg)',qty:1},{note:'',no:'',size:'5 (18-22kg)',qty:1}],mkRow:0,mkFab:'meau',mkE:{},mkSel:null,mkItem:null,cust:{name:'',phone:'',addr:'',prov:'',ward:'',street:'',note:''},code:null,
   draft:{text:'TẾT NHÀ MÌNH',font:'be',color:'#1B2A4A'}};
 var angle=0, auto=false, ROT=null;
 var MIN_QTY=2; /* tối thiểu mỗi đơn: xưởng xác nhận 2 áo */
@@ -814,10 +814,10 @@ var FABRICS={
 };
 function unitPrice(){var f=FABRICS[state.fabric],q=totalQty();return q>=3?f.combo:f.one;}
 function money(n){return n.toLocaleString('vi-VN')+'đ';}
-/* Bảng size chung của shop cho mọi xưởng: theo mức phổ biến ở Việt Nam, mỗi khoảng rộng tối đa 5kg. Đổi ở đây thì đổi cả SIZE_KG trong NhanDon.gs.
-   Tên size luôn kèm số ký người mặc, ví dụ "M (51-55kg)", để xưởng nào cũng lấy đúng cỡ của họ. */
-var SZ=[['1','10-13'],['3','14-17'],['5','18-22'],['7','23-27'],['9','28-32'],['11','33-36'],['11','37-39'],['13','40-45'],
- ['S','46-50'],['M','51-55'],['M','56-60'],['L','61-65'],['XL','66-70'],['XL','71-75'],['2XL','76-81'],['3XL','82-86'],['3XL','87-90']];
+/* Bảng size chung của shop cho mọi xưởng: anh Biểu chốt 27/12/2026, mỗi size một khoảng số ký. Đổi ở đây thì đổi cả SIZE_KG trong NhanDon.gs.
+   Tên size luôn kèm số ký người mặc, ví dụ "L (51-60kg)", để xưởng nào cũng lấy đúng cỡ của họ. */
+var SZ=[['1','10-13'],['3','14-17'],['5','18-22'],['7','23-27'],['9','28-32'],['11','33-39'],['13','40-45'],
+ ['M','46-50'],['L','51-60'],['XL','61-65'],['2XL','66-75'],['3XL','76-81'],['4XL','82-90']];
 var SIZES=[],SIZE_INFO={};
 SZ.forEach(function(q){var z=q[0]+' ('+q[1]+'kg)';SIZES.push(z);SIZE_INFO[z]=[q[1]+'kg','size '+q[0]];});
 /* size số (tới 45kg) tính giá bé, size chữ tính giá người lớn; tên kiểu cũ "Bé ..." vẫn hiểu */

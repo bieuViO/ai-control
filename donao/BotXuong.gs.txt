@@ -1,0 +1,178 @@
+/**
+ * BOT GỬI ĐƠN CHO XƯỞNG - VB
+ * Anh bấm "Giao cho (xưởng)" trong AI Control -> đơn trong tab DonHang chuyển "Đang may" -> bot nhắn Zalo đúng xưởng đó.
+ * Xưởng mở link riêng, xem đủ đơn, bấm Đã nhận đơn hoặc Không nhận được. AI Control đọc kết quả ở tab BotGui.
+ * Dự án này tách khỏi "Nhận đơn áo - VB": bot có lỗi thì trang bán hàng vẫn nhận đơn bình thường.
+ *
+ * Cài 1 lần: Cài đặt dự án -> Thuộc tính tập lệnh -> thêm BOT_TOKEN. Rồi chọn hàm CAI_BOT, bấm Chạy, cấp quyền.
+ * Mã bot chỉ nằm trong Thuộc tính tập lệnh, không ghi vào mã nguồn, Sheet hay nhật ký.
+ */
+var SHEET_ID = '1Tp4_mP3j4lIONRc8BbwCGkSpf8963YvO0yhwgwIWY8k', TZ = 'Asia/Ho_Chi_Minh';
+var TRANG = 'https://bieuvio.github.io/ai-control/xuong/#';
+var API = 'https://bot-api.zaloplatforms.com/bot';
+var T_NOI = 'BotZalo', T_GUI = 'BotGui';
+var NHAC_GIO = 2, NHAC_MAX = 2, NGAY_MAY = 5;   // quá 2 giờ chưa bấm nhận thì nhắc, tối đa 2 lần, chỉ nhắc 7h-21h
+var LH = 'Cần trao đổi, nhắn Zalo shop 0918 203 603.';
+
+/* ---------- cài đặt ---------- */
+function CAI_BOT() {
+  var p = PropertiesService.getScriptProperties(), ss = SpreadsheetApp.openById(SHEET_ID);
+  if (!p.getProperty('BOT_TOKEN')) throw new Error('Chưa có BOT_TOKEN trong Thuộc tính tập lệnh');
+  if (!p.getProperty('KHOA_LINK')) p.setProperty('KHOA_LINK', Utilities.getUuid() + Utilities.getUuid());
+  tab_(ss, T_NOI, ['Chat ID', 'Tên Zalo', 'Mã kết nối', 'Xưởng', 'Nối lúc']);
+  var g = tab_(ss, T_GUI, ['Mã đơn', 'Xưởng', 'Trạng thái', 'Gửi lúc', 'Trả lời lúc', 'Số lần nhắc', 'Ghi chú', 'Dấu nội dung']);
+  /* đơn đã giao từ trước khi có bot: không gửi lại */
+  if (g.getLastRow() < 2) donHang_(ss).forEach(function (d) { if (d.xuong && d.tt === 'Đang may') g.appendRow([d.ma, d.xuong, 'Bỏ qua', '', '', 0, 'Giao trước khi có bot', '']); });
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'CHAY') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('CHAY').timeBased().everyMinutes(10).create();
+  var r = goi_('getMe', {});
+  console.log(r.ok ? 'XONG. Đã kết nối bot: ' + (r.result.account_name || r.result.id) : 'Zalo chưa nhận mã bot: ' + r.loi);
+}
+function tab_(ss, ten, dau) {
+  var s = ss.getSheetByName(ten); if (s) return s;
+  s = ss.insertSheet(ten); s.getRange(1, 1, 50, dau.length).setNumberFormat('@'); s.getRange('A:H').setNumberFormat('@');
+  s.getRange(1, 1, 1, dau.length).setValues([dau]).setFontWeight('bold'); s.setFrozenRows(1); return s;
+}
+
+/* ---------- gọi Zalo: không bao giờ để lộ mã bot trong lỗi ---------- */
+function goi_(ham, body) {
+  var tk = PropertiesService.getScriptProperties().getProperty('BOT_TOKEN') || '', r;
+  try {
+    r = UrlFetchApp.fetch(API + tk.trim() + '/' + ham, { method: 'post', contentType: 'application/json', payload: JSON.stringify(body), muteHttpExceptions: true });
+    var j = JSON.parse(r.getContentText()); if (j.ok) return j;
+    return { ok: false, ma: j.error_code || r.getResponseCode(), loi: String(j.description || 'mã ' + r.getResponseCode()).split(tk).join('***').slice(0, 120) };
+  } catch (e) { return { ok: false, ma: 0, loi: 'Không gọi được Zalo' }; }
+}
+function nhan_(chat, t) { return goi_('sendMessage', { chat_id: chat, text: t.slice(0, 1990) }); }
+
+/* ---------- đọc đơn ---------- */
+function donHang_(ss) {
+  var sh = ss.getSheetByName('DonHang'), n = sh.getLastRow(); if (n < 2) return [];
+  var so = function (v) { return Number(String(v).replace(/[^\d]/g, '')) || 0; }, dau = Math.max(2, n - 399);
+  return sh.getRange(dau, 1, n - dau + 1, 21).getDisplayValues().map(function (a, i) {
+    var c = a.map(function (x) { return String(x).trim(); }), sdt = c[3].replace(/\D/g, ''); if (/^\d{9}$/.test(sdt)) sdt = '0' + sdt;
+    return { row: dau + i, ma: c[0], ten: c[2], sdt: sdt, dc: c[4], mau: c[5], vai: c[6], bo: c[7], ds: c[8], tong: so(c[9]), nhan: so(c[10]), xuong: c[12], von: so(c[13]), ship: so(c[15]), tt: c[17], anh: c[18], nd: c[20] };
+  }).filter(function (d) { return /^VB/i.test(d.ma); });
+}
+function bang_(s) { var n = s.getLastRow(); return n < 2 ? [] : s.getRange(2, 1, n - 1, s.getLastColumn()).getDisplayValues(); }
+function hex_(b) { return b.map(function (x) { return ('0' + (x & 255).toString(16)).slice(-2); }).join(''); }
+function ky_(ma, xuong) { return hex_(Utilities.computeHmacSha256Signature(ma + '|' + xuong, PropertiesService.getScriptProperties().getProperty('KHOA_LINK'), Utilities.Charset.UTF_8)).slice(0, 32); }
+function dau_(d) { return hex_(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, [d.mau, d.vai, d.ds, d.ten, d.sdt, d.dc, d.von].join('|'), Utilities.Charset.UTF_8)).slice(0, 12); }
+function gio_(t) { return Utilities.formatDate(t || new Date(), TZ, 'dd/MM/yyyy HH:mm'); }
+function tuGio_(s) { var m = String(s).match(/(\d+)\/(\d+)\/(\d+) (\d+):(\d+)/); return m ? Utilities.parseDate(s, TZ, 'dd/MM/yyyy HH:mm').getTime() : 0; }
+function tien_(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ'; }
+function dv_(d) { return d.vai === 'Cotton' ? ' áo' : ' bộ'; }
+function tenMau_(d) { return d.mau.replace(/^COTTON\s*-\s*/, ''); }
+function han_(luc) { return Utilities.formatDate(new Date(luc + NGAY_MAY * 864e5), TZ, 'dd/MM/yyyy'); }
+/* tên in viết đúng như trên hình: kiểu chữ mềm chỉ viết hoa chữ đầu, còn lại viết hoa hết */
+function dsMay_(d) {
+  var dau = /viết hoa chữ đầu/.test(d.nd);
+  return d.ds.split('\n').filter(String).map(function (x) { var i = x.search(/(^|, )(số \d|size )/); if (i <= 0) return x; var t = x.slice(0, i); return (dau ? t.replace(/(^|\s)(\S)/g, function (a, b, c) { return b + c.toUpperCase(); }) : t.toUpperCase()) + x.slice(i); });
+}
+/* phần mô tả mẫu trong nội dung đơn, bỏ người nhận, địa chỉ, ghi chú của khách và danh sách cũ */
+function moTa_(d) { return d.nd.split('\n').filter(function (x) { return x.trim() && !/^(Người nhận|Địa chỉ|Ghi chú:|Mã đơn|Tổng |Danh sách|- Dòng \d|ĐƠN )/.test(x.trim()); }).slice(0, 30); }
+
+/* ---------- vòng chạy chính: gọi khi anh bấm trong AI Control, và tự chạy mỗi 10 phút ---------- */
+function CHAY() { return chay_(true); }
+function chay_(docTin) {
+  var kh = LockService.getScriptLock(); if (!kh.tryLock(25000)) return { ok: false, loi: 'ban' };
+  try {
+    var ss = SpreadsheetApp.openById(SHEET_ID), noi = ss.getSheetByName(T_NOI), gui = ss.getSheetByName(T_GUI);
+    if (!noi || !gui) return { ok: false, loi: 'chua_cai' };
+    if (docTin) docTin_(noi);
+    var chat = {}; bang_(noi).forEach(function (r) { if (r[3] && r[0]) chat[r[3].trim()] = r[0]; });
+    var L = bang_(gui).map(function (r, i) { return { row: i + 2, ma: r[0], xuong: r[1], tt: r[2], gui: r[3], tl: r[4], nhac: Number(r[5]) || 0, ghi: r[6], dau: r[7] }; }), cuoi = {}, da = 0;
+    L.forEach(function (x) { cuoi[x.ma] = x; });
+    donHang_(ss).forEach(function (d) {
+      var x = cuoi[d.ma], may = d.tt === 'Đang may' && d.xuong, r;
+      /* đổi xưởng, rút đơn hoặc hủy: báo xưởng cũ dừng */
+      if (x && /^(Đã gửi|Đã nhận)$/.test(x.tt) && (d.tt === 'Hủy' || d.tt === 'Mới' || d.tt === 'Đã xác nhận' || (may && d.xuong !== x.xuong))) {
+        r = chat[x.xuong] ? nhan_(chat[x.xuong], '⛔ DỪNG MAY đơn ' + d.ma + '\nShop đã ' + (d.tt === 'Hủy' ? 'hủy đơn này' : 'rút đơn này') + '. Xưởng không may nữa.\nLỡ cắt hoặc may rồi thì báo shop ngay. ' + LH) : { ok: false, loi: 'Xưởng chưa nối Zalo' };
+        if (!r.ok && x.nhac >= 9) return;
+        gui.getRange(x.row, 3).setValue(r.ok ? 'Đã báo dừng' : 'Lỗi báo dừng'); gui.getRange(x.row, 7).setValue(r.ok ? 'Báo dừng lúc ' + gio_() : r.loi); x = null; da++;
+      }
+      if (!may) return;
+      var cung = x && x.xuong === d.xuong, dau = dau_(d);
+      if (cung && (x.tt === 'Bỏ qua' || x.tt === 'Không nhận')) return;
+      if (!chat[d.xuong]) return;   // xưởng chưa nối bot: AI Control báo để gửi tay
+      if (cung && /^(Đã gửi|Đã nhận)$/.test(x.tt)) {
+        if (x.dau !== dau) { r = nhan_(chat[d.xuong], '✏️ ĐƠN ' + d.ma + ' CÓ THAY ĐỔI\nXưởng mở lại link để xem bản mới rồi bấm ĐÃ NHẬN ĐƠN:\n' + link_(d)); if (r.ok) { gui.getRange(x.row, 3, 1, 6).setValues([['Đã gửi', gio_(), '', 0, 'Gửi lại vì đơn thay đổi', dau]]); da++; } return; }
+        if (x.tt === 'Đã gửi' && x.nhac < NHAC_MAX) { var h = Number(Utilities.formatDate(new Date(), TZ, 'H')); if (h >= 7 && h < 21 && Date.now() - tuGio_(x.gui) > NHAC_GIO * (x.nhac + 1) * 36e5) { r = nhan_(chat[d.xuong], '🔔 Nhắc xưởng: đơn ' + d.ma + ' chưa bấm ĐÃ NHẬN ĐƠN.\n' + link_(d)); if (r.ok) { gui.getRange(x.row, 6).setValue(x.nhac + 1); da++; } } }
+        return;
+      }
+      /* gửi mới, hoặc gửi lại khi lần trước lỗi (tối đa 6 lần) */
+      if (cung && x.tt === 'Lỗi' && x.nhac >= 6) return;
+      r = nhan_(chat[d.xuong], tinDon_(d)); da++;
+      var dong = [d.ma, d.xuong, r.ok ? 'Đã gửi' : 'Lỗi', gio_(), '', r.ok ? 0 : (cung && x.tt === 'Lỗi' ? x.nhac + 1 : 1), r.ok ? '' : r.loi, dau];
+      if (cung && x.tt === 'Lỗi') gui.getRange(x.row, 1, 1, 8).setValues([dong]); else gui.appendRow(dong);
+    });
+    return { ok: true, gui: da };
+  } finally { kh.releaseLock(); }
+}
+function link_(d) { return TRANG + d.ma + '.' + ky_(d.ma, d.xuong); }
+/* tin Zalo không có tên, SĐT, địa chỉ khách: xem trong link */
+function tinDon_(d) {
+  return '🧵 ĐƠN MAY MỚI ' + d.ma + '\n' + tenMau_(d) + '\nVải: ' + d.vai + ' · ' + d.bo + dv_(d) + '\n' + dsMay_(d).slice(0, 20).map(function (x) { return '- ' + x; }).join('\n') +
+    (d.von ? '\nTiền may: ' + tien_(d.von) : '') + '\nHạn may: ' + han_(Date.now()) + '\n\n👉 Xem ảnh, đủ đơn, địa chỉ giao và bấm ĐÃ NHẬN ĐƠN:\n' + link_(d);
+}
+
+/* ---------- xưởng nhắn cho bot: ghi vào danh sách chờ anh chọn tên xưởng ---------- */
+function docTin_(noi) {
+  var co = {}, ca = CacheService.getScriptCache(); bang_(noi).forEach(function (r) { co[r[0]] = r; });
+  for (var i = 0; i < 8; i++) {
+    var r = goi_('getUpdates', { timeout: 1 }); if (!r.ok || !r.result) return;
+    var ds = [].concat(r.result).filter(function (u) { return u && u.message && u.message.chat; }); if (!ds.length) return;
+    /* Zalo trả lại tin đã đọc: dừng, không trả lời lần nữa */
+    ds = ds.filter(function (u) { var k = 'm' + (u.message.message_id || u.message.date || ''); if (k === 'm') return true; if (ca.get(k)) return false; ca.put(k, '1', 21600); return true; }); if (!ds.length) return;
+    ds.forEach(function (u) {
+      var m = u.message, id = String(m.chat.id), f = m.from || {}; if (f.is_bot) return;
+      if (co[id]) { if (ca.get('tl' + id)) return; ca.put('tl' + id, '1', 600); nhan_(id, co[id][3] ? 'Đây là bot gửi đơn, không đọc được tin nhắn. ' + LH : 'Shop đang gắn xưởng của bạn. Mã kết nối: ' + co[id][2]); return; }
+      if (Object.keys(co).length >= 40) return;
+      var ma = String(1000 + parseInt(hex_(Utilities.computeHmacSha256Signature(id, PropertiesService.getScriptProperties().getProperty('KHOA_LINK'), Utilities.Charset.UTF_8)).slice(0, 7), 16) % 9000);
+      var d = [id, String(f.display_name || 'Không rõ tên').replace(/^[=+\-@]+/, '').slice(0, 60), ma, '', gio_()]; noi.appendRow(d); co[id] = d;
+      nhan_(id, 'Chào ' + d[1] + '! Đây là bot gửi đơn may của shop VB.\nMã kết nối của bạn: ' + ma + '\nBạn đọc mã này cho shop. Shop gắn xong thì có đơn mới bot sẽ gửi vào đây.'); ca.put('tl' + id, '1', 600);
+    });
+  }
+}
+
+/* ---------- web: AI Control gọi để chạy ngay; trang của xưởng xem và trả lời đơn ---------- */
+function doGet(e) {
+  var c = CacheService.getScriptCache(), q = (e && e.parameter) || {};
+  if (!q.chay) return json_({ ok: true, name: 'bot-xuong-vb' });
+  if (c.get('vua')) { Utilities.sleep(3500); if (c.get('vua')) return json_({ ok: true, cho: 1 }); }
+  c.put('vua', '1', 3); var r = chay_(q.chay === 'noi'); return json_({ ok: !!r.ok });
+}
+function doPost(e) {
+  var p; try { p = JSON.parse(e.postData.contents); } catch (x) { return json_({ ok: false, loi: 'sai' }); }
+  var m = String(p.k || '').match(/^(VB[\w-]{4,20})\.([0-9a-f]{32})$/i), c = CacheService.getScriptCache(), sai = Number(c.get('sai')) || 0;
+  if (sai > 200) return json_({ ok: false, loi: 'ban' });
+  var ss = SpreadsheetApp.openById(SHEET_ID), d = m && donHang_(ss).filter(function (x) { return x.ma === m[1]; })[0];
+  if (!d) { c.put('sai', String(sai + 1), 3600); return json_({ ok: false, loi: 'khong_thay' }); }
+  if (!d.xuong || ky_(d.ma, d.xuong) !== m[2] || !/^(Đang may|Đang giao|Hoàn tất)$/.test(d.tt)) { c.put('sai', String(sai + 1), 3600); return json_({ ok: false, loi: 'da_rut' }); }
+  if (p.viec === 'anh') return json_(anh_(d, Number(p.i) || 0));
+  if (p.viec === 'nhan' || p.viec === 'khong') {
+    var kh = LockService.getScriptLock(); if (!kh.tryLock(20000)) return json_({ ok: false, loi: 'ban' });
+    try {
+      var g = ss.getSheetByName(T_GUI), x = dong_(g, d); if (!x) return json_({ ok: false, loi: 'da_rut' });
+      if (x.tt === 'Đã gửi' || (x.tt === 'Đã nhận' && p.viec === 'khong')) {
+        g.getRange(x.row, 3).setValue(p.viec === 'nhan' ? 'Đã nhận' : 'Không nhận'); g.getRange(x.row, 5).setValue(gio_());
+        g.getRange(x.row, 7).setValue(p.viec === 'nhan' ? '' : String(p.lydo || 'Không nêu lý do').replace(/^[=+\-@]+/, '').slice(0, 200));
+      }
+      SpreadsheetApp.flush();
+    } finally { kh.releaseLock(); }
+  }
+  var y = dong_(ss.getSheetByName(T_GUI), d) || {}, con = Math.max(0, d.tong - d.nhan), luc = tuGio_(y.gui) || Date.now();
+  return json_({ ok: true, don: { ma: d.ma, xuong: d.xuong, tt: y.tt || '', tl: y.tl || '', mau: tenMau_(d), vai: d.vai, bo: d.bo + dv_(d), ds: dsMay_(d), mota: moTa_(d), von: d.von, han: han_(luc),
+    ten: d.ten, sdt: d.sdt, dc: d.dc, thu: con, ship: d.ship, anh: tep_(d).map(function (f) { return f.getName(); }), xong: d.tt !== 'Đang may' } });
+}
+function dong_(g, d) { var z = null; bang_(g).forEach(function (r, i) { if (r[0] === d.ma && r[1] === d.xuong) z = { row: i + 2, tt: r[2], gui: r[3], tl: r[4] }; }); return z; }
+function tep_(d) {
+  try {
+    var f = d.anh.match(/folders\/([\w-]{15,})/), t = d.anh.match(/\/d\/([\w-]{15,})/) || d.anh.match(/[?&]id=([\w-]{15,})/), L = [];
+    if (f) { var it = DriveApp.getFolderById(f[1]).getFiles(); while (it.hasNext() && L.length < 6) L.push(it.next()); L.sort(function (a, b) { var h = function (x) { x = x.getName(); return /hinh_in/.test(x) ? 2 : /_sau/.test(x) ? 1 : 0; }; return h(a) - h(b); }); }
+    else if (t) L.push(DriveApp.getFileById(t[1]));
+    return L.filter(function (x) { return /^image\/(png|jpeg)$/.test(x.getMimeType()); });
+  } catch (e) { return []; }
+}
+function anh_(d, i) { var f = tep_(d)[i]; if (!f || f.getSize() > 6e6) return { ok: false, loi: 'khong_co_anh' }; var b = f.getBlob(); return { ok: true, ten: f.getName(), u: 'data:' + b.getContentType() + ';base64,' + Utilities.base64Encode(b.getBytes()) }; }
+function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }

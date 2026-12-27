@@ -54,22 +54,24 @@ function nhan_(chat, t) { return goi_('sendMessage', { chat_id: chat, text: t.sl
 /* ---------- đọc đơn ---------- */
 function donHang_(ss) {
   var sh = ss.getSheetByName('DonHang'), n = sh.getLastRow(); if (n < 2) return [];
-  var so = function (v) { return Number(String(v).replace(/[^\d]/g, '')) || 0; }, dau = Math.max(2, n - 399);
-  return sh.getRange(dau, 1, n - dau + 1, 21).getDisplayValues().map(function (a, i) {
+  var so = function (v) { return Number(String(v).replace(/[^\d]/g, '')) || 0; }, dau = Math.max(2, n - 399), cot = Math.min(23, sh.getMaxColumns());
+  return sh.getRange(dau, 1, n - dau + 1, cot).getDisplayValues().map(function (a, i) {
     var c = a.map(function (x) { return String(x).trim(); }), sdt = c[3].replace(/\D/g, ''); if (/^\d{9}$/.test(sdt)) sdt = '0' + sdt;
-    return { row: dau + i, ma: c[0], ten: c[2], sdt: sdt, dc: c[4], mau: c[5], vai: c[6], bo: c[7], ds: c[8], tong: so(c[9]), nhan: so(c[10]), xuong: c[12], von: so(c[13]), ship: so(c[15]), tt: c[17], anh: c[18], nd: c[20] };
+    return { row: dau + i, ma: c[0], ten: c[2], sdt: sdt, dc: c[4], mau: c[5], vai: c[6], bo: c[7], ds: c[8], tong: so(c[9]), nhan: so(c[10]), xuong: c[12], von: so(c[13]), ship: so(c[15]), tt: c[17], anh: c[18], nd: c[20], han: c[22] || '' };
   }).filter(function (d) { return /^VB/i.test(d.ma); });
 }
 function bang_(s) { var n = s.getLastRow(); return n < 2 ? [] : s.getRange(2, 1, n - 1, s.getLastColumn()).getDisplayValues(); }
 function hex_(b) { return b.map(function (x) { return ('0' + (x & 255).toString(16)).slice(-2); }).join(''); }
 function ky_(ma, xuong) { return hex_(Utilities.computeHmacSha256Signature(ma + '|' + xuong, PropertiesService.getScriptProperties().getProperty('KHOA_LINK'), Utilities.Charset.UTF_8)).slice(0, 32); }
-function dau_(d) { return hex_(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, [d.mau, d.vai, d.ds, d.ten, d.sdt, d.dc, d.von].join('|'), Utilities.Charset.UTF_8)).slice(0, 12); }
+function dau_(d) { return hex_(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, [d.mau, d.vai, d.ds, d.ten, d.sdt, d.dc, d.von].concat(d.han ? [d.han] : []).join('|'), Utilities.Charset.UTF_8)).slice(0, 12); }
 function gio_(t) { return Utilities.formatDate(t || new Date(), TZ, 'dd/MM/yyyy HH:mm'); }
 function tuGio_(s) { var m = String(s).match(/(\d+)\/(\d+)\/(\d+) (\d+):(\d+)/); return m ? Utilities.parseDate(s, TZ, 'dd/MM/yyyy HH:mm').getTime() : 0; }
 function tien_(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ'; }
 function dv_(d) { return d.vai === 'Cotton' ? ' áo' : ' bộ'; }
 function tenMau_(d) { return d.mau.replace(/^COTTON\s*-\s*/, ''); }
 function han_(luc) { return Utilities.formatDate(new Date(luc + NGAY_MAY * 864e5), TZ, 'dd/MM/yyyy'); }
+/* hạn may anh chọn trong AI Control; đơn không có thì 5 ngày từ lúc gửi */
+function hanDon_(d, luc) { var m = d.han.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? ('0' + m[1]).slice(-2) + '/' + ('0' + m[2]).slice(-2) + '/' + m[3] : han_(luc); }
 /* tên in viết đúng như trên hình: kiểu chữ mềm chỉ viết hoa chữ đầu, còn lại viết hoa hết */
 function dsMay_(d) {
   var dau = /viết hoa chữ đầu/.test(d.nd);
@@ -101,7 +103,7 @@ function chay_() {
       if (cung && (x.tt === 'Bỏ qua' || x.tt === 'Không nhận')) return;
       if (!chat[d.xuong]) return;   // xưởng chưa nối bot: AI Control báo để gửi tay
       if (cung && /^(Đã gửi|Đã nhận)$/.test(x.tt)) {
-        if (x.dau !== dau) { r = nhan_(chat[d.xuong], '✏️ ĐƠN ' + d.ma + ' CÓ THAY ĐỔI\nXưởng mở lại link để xem bản mới rồi bấm ĐÃ NHẬN ĐƠN:\n' + link_(d)); if (r.ok) { gui.getRange(x.row, 3, 1, 6).setValues([['Đã gửi', gio_(), '', 0, 'Gửi lại vì đơn thay đổi', dau]]); da++; } return; }
+        if (x.dau !== dau) { r = nhan_(chat[d.xuong], '✏️ ĐƠN ' + d.ma + ' CÓ THAY ĐỔI\nMay xong trước: ' + hanDon_(d, tuGio_(x.gui)) + '\nXưởng mở lại link để xem bản mới rồi bấm ĐÃ NHẬN ĐƠN:\n' + link_(d)); if (r.ok) { gui.getRange(x.row, 3, 1, 6).setValues([['Đã gửi', gio_(), '', 0, 'Gửi lại vì đơn thay đổi', dau]]); da++; } return; }
         if (x.tt === 'Đã gửi' && x.nhac < NHAC_MAX) { var h = Number(Utilities.formatDate(new Date(), TZ, 'H')); if (h >= 7 && h < 21 && Date.now() - tuGio_(x.gui) > NHAC_GIO * (x.nhac + 1) * 36e5) { r = nhan_(chat[d.xuong], '🔔 Nhắc xưởng: đơn ' + d.ma + ' chưa bấm ĐÃ NHẬN ĐƠN.\n' + link_(d)); if (r.ok) { gui.getRange(x.row, 6).setValue(x.nhac + 1); da++; } } }
         return;
       }
@@ -118,7 +120,7 @@ function link_(d) { return TRANG + d.ma + '.' + ky_(d.ma, d.xuong); }
 /* tin Zalo không có tên, SĐT, địa chỉ khách: xem trong link */
 function tinDon_(d) {
   return '🧵 ĐƠN MAY MỚI ' + d.ma + '\n' + tenMau_(d) + '\nVải: ' + d.vai + ' · ' + d.bo + dv_(d) + '\n' + dsMay_(d).slice(0, 20).map(function (x) { return '- ' + x; }).join('\n') +
-    (d.von ? '\nTiền may: ' + tien_(d.von) : '') + '\nHạn may: ' + han_(Date.now()) + '\n\n👉 Xem ảnh, đủ đơn, địa chỉ giao và bấm ĐÃ NHẬN ĐƠN:\n' + link_(d);
+    (d.von ? '\nTiền may: ' + tien_(d.von) : '') + '\nMay xong trước: ' + hanDon_(d, Date.now()) + '\n\n👉 Xem ảnh, đủ đơn, địa chỉ giao và bấm ĐÃ NHẬN ĐƠN:\n' + link_(d);
 }
 
 /* ---------- xưởng nhắn cho bot: ghi vào danh sách chờ anh chọn tên xưởng ---------- */
@@ -166,7 +168,7 @@ function doPost(e) {
     } finally { kh.releaseLock(); }
   }
   var y = dong_(ss.getSheetByName(T_GUI), d) || {}, con = Math.max(0, d.tong - d.nhan), luc = tuGio_(y.gui) || Date.now();
-  return json_({ ok: true, don: { ma: d.ma, xuong: d.xuong, tt: y.tt || '', tl: y.tl || '', mau: tenMau_(d), vai: d.vai, bo: d.bo + dv_(d), ds: dsMay_(d), mota: moTa_(d), von: d.von, han: han_(luc),
+  return json_({ ok: true, don: { ma: d.ma, xuong: d.xuong, tt: y.tt || '', tl: y.tl || '', mau: tenMau_(d), vai: d.vai, bo: d.bo + dv_(d), ds: dsMay_(d), mota: moTa_(d), von: d.von, han: hanDon_(d, luc),
     ten: d.ten, sdt: d.sdt, dc: d.dc, ghi: (d.nd.match(/^Ghi chú:\s*(.+)$/m) || ['', ''])[1].slice(0, 300), thu: con, ship: d.ship, anh: tep_(d).map(function (f) { return f.getName(); }), xong: d.tt !== 'Đang may' } });
 }
 function dong_(g, d) { var z = null; bang_(g).forEach(function (r, i) { if (r[0] === d.ma && r[1] === d.xuong) z = { row: i + 2, tt: r[2], gui: r[3], tl: r[4] }; }); return z; }

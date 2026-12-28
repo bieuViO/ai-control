@@ -166,6 +166,8 @@ function gan(){var st=document.createElement('style');st.textContent=CSS;documen
   var tha=function(e){delete P[e.pointerId];goc=null;};cv.addEventListener('pointerup',tha);cv.addEventListener('pointercancel',tha);
   window.addEventListener('pagehide',luu);document.addEventListener('visibilitychange',function(){if(document.hidden)luu();});nutMat();}
 window.COT={sanSang:Promise.all([tai('f'),tai('b'),moLai()]).then(function(){gan();}),
+  /* đơn trước xong, khách thiết kế áo mới: bỏ hình, chữ, màu của đơn cũ */
+  moi:function(){S.kieu='tron';S.co='m';S.taySoc=true;S.p={than:'#F2EADC',soc:'#1F2F57',tay:null,co:null,vt:null};S.sua='than';S.tab=1;S.da=0;S.mat='f';S.f={hinh:null,chu:null};S.b={hinh:null,chu:null};S.chon=null;try{sessionStorage.removeItem('nhap_cot');}catch(e){}},
   ve:ve,html:html,moTa:moTa,anhDon:anhDon,nho:nho,toi:toi,boChon:function(){S.chon=null;},coGi:function(){return coGi('f')||coGi('b');},coHinh:function(){return !!(S.f.hinh||S.b.hinh);},mauAo:function(){return KIEU[S.kieu]+', màu '+tenM(S.p.than).toLowerCase().replace(/^màu /,'');},tiep:function(){if(S.tab>2)return false;S.tab++;S.chon=null;man();ve();return true;},lui:function(){if(S.tab<2)return false;S.tab--;S.chon=null;man();ve();return true;},
   anh:function(){return mat1(S.mat).toDataURL('image/jpeg',.92);},sua:function(){return JSON.stringify([S.kieu,S.co,S.taySoc,S.p,S.f.chu,S.b.chu,['f','b'].map(function(m){var h=S[m].hinh;return h&&[h.x|0,h.y|0,h.w|0,h.nen,h.goc.length];})]);}};
 })();

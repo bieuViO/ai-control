@@ -1427,7 +1427,7 @@ window.addEventListener('popstate',function(e){var c=e.state||{};if(!c.o){if(!$(
 /* Báo thiếu ngay dưới ô còn thiếu và đưa khách tới ô đó */
 function baoThieu(id,t){var e=$(id);if(!e)return;e.classList.add('loi');var m=document.createElement('p');m.className='ferr';m.textContent=t;(e.parentNode.classList.contains('addr2')?e.parentNode:e).insertAdjacentElement('afterend',m);}
 function boThieu(){document.querySelectorAll('.loi').forEach(function(x){x.classList.remove('loi');});document.querySelectorAll('.ferr').forEach(function(x){x.remove();});}
-function luuNhap(){try{sessionStorage.setItem('nhap_ao',JSON.stringify({v:4,mk:MK()?MK().code:null,rows:state.rows,cust:state.cust,fab:state.mkFab,e:state.mkE}));}catch(e){try{sessionStorage.setItem('nhap_ao',JSON.stringify({v:4,mk:MK()?MK().code:null,rows:state.rows,cust:state.cust,fab:state.mkFab}));}catch(x){}}}
+function luuNhap(){try{sessionStorage.setItem('nhap_ao',JSON.stringify({v:5,mk:MK()?MK().code:null,rows:state.rows,cust:state.cust,fab:state.mkFab,e:state.mkE,done:state.done}));}catch(e){try{sessionStorage.setItem('nhap_ao',JSON.stringify({v:5,mk:MK()?MK().code:null,rows:state.rows,cust:state.cust,fab:state.mkFab,done:state.done}));}catch(x){}}}
 window.addEventListener('pagehide',luuNhap);document.addEventListener('visibilitychange',function(){if(document.hidden)luuNhap();});
 function zaloOrder(msg,url){
   var t=specText()+(CTV_MA()?'\nMã giới thiệu: '+CTV_MA():''),ta=$('#specBox');
@@ -1468,7 +1468,7 @@ function sendOrder(){
     fetch(WEBHOOK_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload),signal:ctl?ctl.signal:undefined}).then(function(r){return r.json();}).then(function(j){
       clearTimeout(tm);
       if(!j.ok||!j.code){if(LOI[j.error]){msg.textContent=LOI[j.error];if(bt){bt.disabled=false;bt.textContent='Tiếp tục đặt cọc';}return;}throw new Error(j.error||'server');}
-      state.sent=j.code;state.reqId=null;state.done={sig:sig,code:j.code};syncOrder();
+      state.sent=j.code;state.reqId=null;state.done={sig:sig,code:j.code,mk:MK()?MK().code:''};syncOrder();
 donHop(j.code,ph,false);tcGhi(j.code,ph);tcMo(j.code,ph);
       if(bt)bt.disabled=false;
       msg.scrollIntoView({behavior:'smooth',block:'nearest'});
@@ -1898,10 +1898,14 @@ function hangDon(){return laCt()?state.rows.map(function(r){return {note:r.note,
 function cotMo(b,lai){var mo=function(){if(!lai){useMk('ct');return;}LOAI='ct';state.mk='ct';state.tab='dat';state.bk=state.bkMax=lai;document.body.classList.add('mkmode','ctmode','vtool');renderAll();mkPaint();renderGal();renderMkGrid();vDau();};
   if(window.COT){mo();return;}if(b&&b.disabled)return;if(b)b.disabled=true;
   window.VBC={font:MKF,ten:function(){return {t:mkTenIn(mkRowNow().note),f:mkTenF(),c:mkTxtCol()};},buoc:function(){return state.bk;},doi:function(){if(laCt()){mkTenVe();syncOrder();}}};
-  var hong=function(){window.COT=null;if(b){b.disabled=false;b.textContent='Mạng yếu, bấm lại nhé';}},c=document.createElement('script');c.src='cot.js?v=3';c.onload=function(){COT.sanSang.then(function(){if(b)b.disabled=false;mo();},hong);};c.onerror=function(){c.remove();hong();};document.body.appendChild(c);}
+  var hong=function(){window.COT=null;if(b){b.disabled=false;b.textContent='Mạng yếu, bấm lại nhé';}},c=document.createElement('script');c.src='cot.js?v=4';c.onload=function(){COT.sanSang.then(function(){if(b)b.disabled=false;mo();},hong);};c.onerror=function(){c.remove();hong();};document.body.appendChild(c);}
 mkPriceFill();
 function minQ(){return MK()?3:MIN_QTY;}
-function useMk(i){var m=i==='ct'?CT:MAKAN[i];if(!m)return;state.mk=i;if(m.ct)LOAI='ct';TPL_SEL=null;state.tab='dat';document.body.classList.add('mkmode');document.body.classList.toggle('ctmode',!!m.ct);state.mkHue=mkEd().h||0;state.mkSel=m.z?1:null;state.mkItem=null;state.goi=0;state.bk=1;state.bkMax=1;state.ttAnh=null;state.mkMo=false;renderAll();goiVe();mkPaint();renderGal();vMo();renderMkGrid();}
+/* đã có mã đơn mà khách chọn áo khác thì là đơn mới: bỏ tên, số, size, màu, ghi chú của đơn cũ; giữ người nhận, SĐT, địa chỉ (anh Biểu báo 29/12/2026).
+   Đơn chưa đặt cọc mà mở lại đúng mẫu đó thì để nguyên cho khách sửa tiếp. */
+function donMoi(ma){var d=state.done;if(!d||(!d.xong&&d.mk===ma))return;state.rows=[{note:'',no:'',size:'XL (61-65kg)',qty:1},{note:'',no:'',size:'M (46-50kg)',qty:1},{note:'',no:'',size:'5 (18-22kg)',qty:1}];state.mkRow=0;state.mkFab='meau';state.mkE={};state.cust.note='';state.dongy=false;state.done=null;state.sent=null;state.reqId=null;state.reqSig=null;state.code=null;state.ttAnh=null;
+  if(window.COT&&COT.moi)COT.moi();try{sessionStorage.removeItem('nhap_cot');}catch(e){}luuNhap();}
+function useMk(i){var m=i==='ct'?CT:MAKAN[i];if(!m)return;state.mk=i;donMoi(m.code);if(m.ct)LOAI='ct';TPL_SEL=null;state.tab='dat';document.body.classList.add('mkmode');document.body.classList.toggle('ctmode',!!m.ct);state.mkHue=mkEd().h||0;state.mkSel=m.z?1:null;state.mkItem=null;state.goi=0;state.bk=1;state.bkMax=1;state.ttAnh=null;state.mkMo=false;renderAll();goiVe();mkPaint();renderGal();vMo();renderMkGrid();}
 function mkOff(){state.mk=null;document.body.classList.remove('mkmode','ctmode');state.tab='kieu';renderAll();renderGal();renderMkGrid();}
 function renderMkGrid(){
   var el=$('#mkGrid');if(!el)return;
@@ -1983,7 +1987,7 @@ document.addEventListener('click',function(e){
   if(a==='mkfil'){mkFilter(v);return;}
   if(a==='mkmore'){mkN+=12;renderMkGrid();return;}
   if(a==='xemmau'){e.preventDefault();$('#mau-co-san').scrollIntoView({behavior:'smooth',block:'start'});return;}
-  if(a==='tuve'){if(MK())mkOff();vMo();return;}
+  if(a==='tuve'){donMoi('');if(MK())mkOff();vMo();return;}
   if(a==='vlui'){if(history.state&&history.state.v==='tool')history.back();else vHien('');return;}
   if(a==='chon'){chonMo(v);return;}
   if(a==='bkmau'){if(MK()&&state.bk===1&&history.state&&history.state.v==='tool'){history.back();return;}try{history.pushState({v:''},'');}catch(e){}vHien('');var ml=$('#mau-co-san');if(ml)ml.scrollIntoView({behavior:'instant',block:'start'});return;}
@@ -2385,7 +2389,7 @@ function theVe(d){var cv=$('#theCv');if(!cv)return;var ve=function(lg){if($('#th
   var im=new Image(),f=document.fonts&&document.fonts.load?Promise.all([document.fonts.load("800 60px 'Playfair Display'",'THẺ ĐƠN HÀNG'),document.fonts.load("800 34px 'Be Vietnam Pro'",'Chờ shop'),document.fonts.load("400 34px 'Be Vietnam Pro'",'Ngày đặt'),document.fonts.load("600 34px 'Be Vietnam Pro'",'Ngày đặt')]).catch(function(){}):Promise.resolve();
   im.onload=function(){ve(im);f.then(function(){ve(im);});};im.onerror=function(){ve(null);};im.src='makan/logo_vb.png';}
 /* khung dưới nút đặt cọc: chưa bấm Đã chuyển khoản thì nhắc, bấm rồi thì báo hoàn tất */
-function donHop(ma,sdt,xong){var m=$('#orderMsg'),n=$('#btnSend');if(!m)return;if(xong&&state.done&&state.done.code===ma)state.done.xong=true;if(n){n.textContent=xong?'Tiếp tục thiết kế áo khác':'Mở mã QR đặt cọc';n.dataset.act=xong?'bkmau':'send';}m.innerHTML='<span class="okbox"><b>'+(xong?'Đặt hàng hoàn tất':'Đơn chưa gửi, còn bước đặt cọc')+'</b><span class="ma">'+esc(ma)+'</span>'+(xong?'Shop xác nhận trong 1-2 giờ.':'Quét QR đặt cọc, rồi bấm Đã chuyển khoản để gửi đơn cho shop.')+(xong?'<span class="row" style="margin-top:8px"><button type="button" class="btn ghost" data-tc="mo" data-ma="'+esc(ma)+'" data-sdt="'+esc(sdt)+'">Theo dõi đơn</button></span>':'')+'</span>';}
+function donHop(ma,sdt,xong){var m=$('#orderMsg'),n=$('#btnSend');if(!m)return;if(xong&&state.done&&state.done.code===ma){state.done.xong=true;luuNhap();}if(n){n.textContent=xong?'Tiếp tục thiết kế áo khác':'Mở mã QR đặt cọc';n.dataset.act=xong?'bkmau':'send';}m.innerHTML='<span class="okbox"><b>'+(xong?'Đặt hàng hoàn tất':'Đơn chưa gửi, còn bước đặt cọc')+'</b><span class="ma">'+esc(ma)+'</span>'+(xong?'Shop xác nhận trong 1-2 giờ.':'Quét QR đặt cọc, rồi bấm Đã chuyển khoản để gửi đơn cho shop.')+(xong?'<span class="row" style="margin-top:8px"><button type="button" class="btn ghost" data-tc="mo" data-ma="'+esc(ma)+'" data-sdt="'+esc(sdt)+'">Theo dõi đơn</button></span>':'')+'</span>';}
 /* ảnh áo: máy chủ chỉ trả khi shop đã nhận cọc. Hiện ảnh ra luôn để máy nào không tự tải thì nhấn giữ lưu được */
 function tcLuuAnh(b){
   var h=$('#tcAnh'),ma=TC.ma;if(!h||b.disabled)return;b.disabled=true;b.textContent='Đang lấy ảnh…';h.innerHTML='';tcLoi('',true);
@@ -2479,7 +2483,7 @@ document.addEventListener('click',function(e){
 document.addEventListener('input',function(e){if(e.target.id==='tcNd')TC.nhap=e.target.value;});
 document.addEventListener('keydown',function(e){if($('#tc').hidden)return;if(e.key==='Escape')tcDong();else if(e.key==='Enter'&&/^tc(Ma|Sdt)$/.test(e.target.id)){var x=$('#tc [data-tc=xem]');if(x)x.click();}
   else if(e.key==='Tab'){var F=[].filter.call(document.querySelectorAll('#tc button,#tc input,#tc select,#tc textarea,#tc a'),function(x){return !x.disabled;}),a=F[0],z=F[F.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}});
-(function(){try{var n=JSON.parse(sessionStorage.getItem('nhap_ao')||'null');if(!n)return;if(n.rows&&n.rows.length)state.rows=n.rows;if(!(n.v>=3))state.rows.forEach(function(r,i){if(/^(Bố|Mẹ|Con)$/.test(r.note))r.note='';if(r.no===String(10+i))r.no='';}); /* nháp cũ còn tên, số có sẵn */if(n.cust)state.cust=n.cust;if(n.fab)state.mkFab=n.fab;if(n.e){state.mkE=n.e;Object.keys(n.e).forEach(function(k){if(n.e[k])n.e[k].items=[];}); /* đã bỏ chữ, logo thêm tay */if(!(n.v>=4))Object.keys(n.e).forEach(function(k){if(n.e[k]&&n.e[k].z){var t=n.e[k].z.txt;n.e[k].z=t?{txt:t}:{};}});}
+(function(){try{var n=JSON.parse(sessionStorage.getItem('nhap_ao')||'null');if(!n)return;if((n.done&&n.done.xong)||(!(n.v>=5)&&(localStorage.getItem('don_da_dat')||'').length>5)){if(n.cust)n.cust.note='';n={v:5,mk:n.mk,cust:n.cust};sessionStorage.removeItem('nhap_cot');if(history.state&&history.state.v==='tool')history.replaceState({v:'tool',b:1},'');} /* đơn trước đã gửi: mở lại là đơn mới */if(n.rows&&n.rows.length)state.rows=n.rows;if(!(n.v>=3))state.rows.forEach(function(r,i){if(/^(Bố|Mẹ|Con)$/.test(r.note))r.note='';if(r.no===String(10+i))r.no='';}); /* nháp cũ còn tên, số có sẵn */if(n.done&&n.done.code){state.done=n.done;state.sent=n.done.code;}if(n.cust)state.cust=n.cust;if(n.fab)state.mkFab=n.fab;if(n.e){state.mkE=n.e;Object.keys(n.e).forEach(function(k){if(n.e[k])n.e[k].items=[];}); /* đã bỏ chữ, logo thêm tay */if(!(n.v>=4))Object.keys(n.e).forEach(function(k){if(n.e[k]&&n.e[k].z){var t=n.e[k].z.txt;n.e[k].z=t?{txt:t}:{};}});}
   var c=history.state||{};if(c.v==='tool'&&n.mk==='COTTON')setTimeout(function(){cotMo(null,c.b||1);},0);else if(c.v==='tool'){var i=MAKAN.findIndex(function(m){return m.code===n.mk;});if(i>=0){state.mk=i;state.tab='dat';state.bk=c.b||1;state.bkMax=state.bk;document.body.classList.add('mkmode');}document.body.classList.add('vtool');if(c.o)history.replaceState({v:'tool',b:c.b,p:c.p},'');}else if(c.o)history.replaceState({v:''},'');}catch(e){}})();
 document.addEventListener('toggle',function(e){if(e.target.classList.contains('tc-g'))TC.mo[e.target.dataset.g]=e.target.open;if(e.target.id==='kfTen')state.kfTen=e.target.open;if(e.target.id==='kfMau')state.kfMau=e.target.open;},true);
 document.addEventListener('input',function(e){var t=e.target;if(t.classList&&t.classList.contains('loi')){t.classList.remove('loi');var n=(t.parentNode.classList.contains('addr2')?t.parentNode:t).nextElementSibling;if(n&&n.classList.contains('ferr'))n.remove();}});

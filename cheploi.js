@@ -38,6 +38,11 @@
     ".clr-b h2{margin:4px 0 0;color:#0B3D91;font-size:18px;line-height:1.35}" +
     ".clr-b .sub{color:#6B7686;font-size:12.5px;margin:3px 0 10px}" +
     ".clr-b .tools{display:flex;gap:8px;margin:8px 0}.clr-b .tools .clb{flex:1}" +
+    /* nội dung chia từng câu: mỗi câu một khối, xen kẽ 2 màu + vạch trái để không đọc nhầm dòng */
+    ".clr-b .txt.z{background:#fff;padding:6px}" +
+    ".clr-b .txt .ln{display:block;white-space:pre-wrap;padding:8px 10px;margin:3px 0;border-left:5px solid #0B3D91;background:#fff;border-radius:6px}" +
+    ".clr-b .txt .ln:nth-child(even){background:#E6EEFC;border-left-color:#1E7B4F}" +
+    ".clr-b .txt .ln.h{font-weight:700;color:#0B3D91;background:#FFF4D6;border-left-color:#E0B84A;margin-top:12px}" +
     ".clr-b .txt{white-space:pre-wrap;word-wrap:break-word;line-height:1.65;color:#1D2939;background:#F7F9FC;border:1px solid #E2E6EC;border-radius:12px;padding:12px;margin:8px 0}" +
     ".clr-b input.et,.clr-b textarea.ex{width:100%;box-sizing:border-box;border:1px solid #B8C4DA;border-radius:12px;padding:10px;font:inherit;color:#1D2939;margin:6px 0}" +
     ".clr-b textarea.ex{min-height:55vh;line-height:1.6;resize:vertical}" +
@@ -128,6 +133,24 @@
     var d = CACHE[CUR], t = $("clEt"), x = $("clEx");
     return !!(d && t && x && (t.value.trim() !== String(d.ten || "").trim() || x.value !== String(d.noi_dung || "")));
   }
+  /* Tách nội dung thành từng câu (mỗi câu một khối). Chỉ để HIỂN THỊ, Copy vẫn lấy văn bản gốc. */
+  function lines(text) {
+    var out = [], parts = String(text || "").split(/
++/);
+    parts.forEach(function (p) {
+      p = p.trim(); if (!p) return;
+      var segs = p.replace(/([.!?…]["”)]?)s+/g, "$1").split(""), cur = "";
+      segs.forEach(function (s) {
+        var c = s.charAt(0), low = c && c === c.toLowerCase() && c !== c.toUpperCase();
+        if (cur && low) cur += " " + s; else { if (cur) out.push(cur); cur = s; }
+      });
+      if (cur) out.push(cur);
+    });
+    return out.map(function (s) {
+      var h = /^(Kỹ năngs*d+|Tổng cộng|Bướcs*d+|Mẹos*d*|Lưu ý)/i.test(s) ? " h" : "";
+      return '<span class="ln' + h + '">' + esc(s) + "</span>";
+    }).join("");
+  }
   function build() {
     var r = ensure(), d = CACHE[CUR]; if (!d) return;
     var fs = fsGet(), link = /^https?:\/\//.test(d.link || "") ? '<a href="' + esc(d.link) + '" target="_blank" rel="noopener">Mở video gốc</a> · ' : "";
@@ -145,7 +168,7 @@
         '<div class="sub">' + link + esc([d.ngay, d.thoi_luong, d.nguon_may].filter(Boolean).join(" · ")) + "</div>" +
         '<div class="tools"><button class="clb ok" onclick="aicCL.copy(0)">Copy văn bản</button><button class="clb" onclick="aicCL.copy(1)">Copy + tựa đề</button></div>' +
         '<div class="tools"><button class="clb" onclick="aicCL.fs(-1)">A−</button><button class="clb" onclick="aicCL.fs(1)">A＋</button></div>' +
-        '<div class="txt" id="clTxt" style="font-size:' + fs + 'px">' + esc(d.noi_dung || "") + "</div></div>";
+        '<div class="txt z" id="clTxt" style="font-size:' + fs + 'px">' + lines(d.noi_dung || "") + "</div></div>";
     }
     r.innerHTML = head + body + '<div class="clrz" title="Kéo để đổi cỡ"></div>';
     geoApply();

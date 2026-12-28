@@ -135,11 +135,10 @@
   }
   /* Tách nội dung thành từng câu (mỗi câu một khối). Chỉ để HIỂN THỊ, Copy vẫn lấy văn bản gốc. */
   function lines(text) {
-    var out = [], parts = String(text || "").split(/
-+/);
+    var out = [], NL = String.fromCharCode(10), parts = String(text || "").split(NL);
     parts.forEach(function (p) {
       p = p.trim(); if (!p) return;
-      var segs = p.replace(/([.!?…]["”)]?)s+/g, "$1").split(""), cur = "";
+      var segs = p.replace(/([.!?…]["”)]?) +/g, "$1¦").split("¦"), cur = "";
       segs.forEach(function (s) {
         var c = s.charAt(0), low = c && c === c.toLowerCase() && c !== c.toUpperCase();
         if (cur && low) cur += " " + s; else { if (cur) out.push(cur); cur = s; }
@@ -147,7 +146,7 @@
       if (cur) out.push(cur);
     });
     return out.map(function (s) {
-      var h = /^(Kỹ năngs*d+|Tổng cộng|Bướcs*d+|Mẹos*d*|Lưu ý)/i.test(s) ? " h" : "";
+      var h = /^(Kỹ năng *[0-9]+|Tổng cộng|Bước *[0-9]+|Mẹo *[0-9]*|Lưu ý)/i.test(s) ? " h" : "";
       return '<span class="ln' + h + '">' + esc(s) + "</span>";
     }).join("");
   }

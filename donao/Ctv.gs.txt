@@ -31,8 +31,10 @@ function ctvThe_(r) { return ctvBam_('the|' + ctvSdt_(r[2]) + '|' + r[3]); }    
 /** Gọi từ doPost sau khi đã ghi đơn. CTV tự đặt cho mình vẫn được tính như đơn thường (anh Biểu chốt 27/12/2026). */
 function ctvGhi_(ss, maDon, ma) {
   ma = String(ma || '').toUpperCase(); if (!/^[A-Z]{2,8}\d{3,5}$/.test(ma)) return '';
-  var r = ctvBang_(ctvTab_(ss, CTV_TAB), 9).filter(function (x) { return x[0] === ma; })[0]; if (!r || r[8] === 'Khóa') return '';
-  ctvThem_(ctvTab_(ss, CTV_HH), [maDon, ma, ctvGio_(), '', '', '', String(CTV_TIEN), '']);
+  var r = ctvBang_(ctvTab_(ss, CTV_TAB), 11).filter(function (x) { return x[0] === ma; })[0]; if (!r || r[8] === 'Khóa') return '';
+  /* xưởng may đã có tiền may nên không có hoa hồng (anh Biểu chốt 28/12/2026): vẫn ghi dòng với số tiền 0 để biết đơn từ link nào */
+  var laX = String(r[9]).trim() || r[10] === 'Xưởng may';
+  ctvThem_(ctvTab_(ss, CTV_HH), [maDon, ma, ctvGio_(), '', '', '', laX ? '0' : String(CTV_TIEN), '']);
   return ma;
 }
 /** CTV là xưởng may (cột Xưởng do anh Biểu gắn trong AI Control): trả tên xưởng để đơn của khách qua link giao đúng xưởng đó. Xưởng đang tạm nghỉ thì trả '' (anh tự chọn xưởng). */
@@ -44,6 +46,7 @@ function ctvXuong_(ss, ma) {
 function ctvTt_(g, d, nay) {
   if (g[4] === 'Đã trả') return 'tra';
   if (g[4] === 'Đã hủy' || !d || d.tt === 'Hủy') return 'huy';
+  if (d.tt === 'Hoàn tất' && String(g[6]).trim() === '0') return 'xong';                 // đơn từ link xưởng: không có tiền để đối soát
   if (d.tt === 'Hoàn tất') { var t = ctvLuc_(g[3]); return t && nay - t >= CTV_NGAY * 864e5 ? 'han' : 'soat'; }
   return d.tt === 'Đang may' || d.tt === 'Đang giao' || (d.tt === 'Đã xác nhận' && d.nhan > 0) ? 'tam' : 'cho';
 }
@@ -99,7 +102,7 @@ function ctvXem_(ss, r) {
   b.forEach(function (g, i) {
     if (g[1] !== r[0]) return; var d = don[g[0]] || null;
     if (d && d.tt === 'Hoàn tất' && !g[3] && !g[4]) { g[3] = ctvGio_(); hh.getRange(i + 2, 4).setNumberFormat('@').setValue(g[3]); }   // mốc bắt đầu đối soát
-    var t = ctvTt_(g, d, nay), tien = Number(g[6]) || CTV_TIEN;
+    var t = ctvTt_(g, d, nay), tien = String(g[6]).trim() === '' ? CTV_TIEN : Number(g[6]) || 0;
     if (t === 'tam') tong.tam += tien; if (t === 'soat' || t === 'han') tong.soat += tien; if (t === 'tra') tong.tra += tien;
     ds.push({ ma: g[0], tg: g[2].slice(0, 10), tt: t, bo: d ? d.bo : '', tien: tien, han: t === 'soat' ? Utilities.formatDate(new Date(ctvLuc_(g[3]) + CTV_NGAY * 864e5), TZ, 'dd/MM') : '', tra: g[5].slice(0, 10), ghi: t === 'huy' && g[7] ? g[7] : '' });
   });

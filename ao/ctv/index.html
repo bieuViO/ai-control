@@ -27,6 +27,7 @@ h2{margin:0 0 10px;font-size:19px;line-height:1.3;font-weight:800}
 ol.b{list-style:none;margin:0;padding:0;counter-reset:b}ol.b li{counter-increment:b;display:flex;gap:12px;padding:9px 0}ol.b li:before{content:counter(b);flex:none;width:32px;height:32px;border-radius:50%;background:var(--navy);color:var(--gold);font-weight:800;display:grid;place-items:center}
 label{display:block;font-weight:600;font-size:15px;margin:14px 0 5px}
 input,select{width:100%;min-height:52px;border:1.5px solid #B9C4D6;border-radius:12px;padding:0 14px;background:#fff;font-size:17px}
+.ai{display:flex;align-items:center;gap:14px;width:100%;min-height:92px;margin:10px 0 0;padding:14px;border:1.5px solid #B9C4D6;border-radius:14px;background:#fff;text-align:left}.ai:hover{border-color:var(--navy);background:var(--nen)}.ai svg{flex:none;width:48px;height:48px;padding:9px;border-radius:12px;background:var(--navy);fill:none;stroke:var(--gold);stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round}.ai b{display:block;font-size:18px;font-weight:800}.ai small{display:block;font-size:14.5px;color:var(--mo);line-height:1.45}
 .nho{font-size:14px;color:var(--mo);margin:6px 0 0}
 .nut{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border:0;border-radius:12px;background:var(--gold);color:#2B1D00;font-weight:800;font-size:17px;text-decoration:none;margin-top:14px;padding:8px 12px;text-align:center}
 .nut.phu{background:#E7EDF7;color:var(--navy)}.nut:disabled{opacity:.6}
@@ -53,20 +54,28 @@ ul.l{margin:0;padding-left:20px}ul.l li{margin:7px 0}
 
 <main class="in">
 <div id="khach">
-  <section>
-    <h2>Cách làm</h2>
-    <ol class="b"><li>Điền tên và số Zalo, nhận ngay link của riêng bạn.</li><li>Gửi link cho bạn bè, đăng Facebook, TikTok, Zalo. Có bài và ảnh sẵn.</li><li>Khách bấm link rồi đặt cọc, bạn có 50.000đ. Tiền về tài khoản sau khi khách nhận áo 7-10 ngày.</li></ol>
+  <section id="chon">
+    <h2>Bạn là:</h2>
+    <button type="button" class="ai" data-la="ban"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="13" cy="24" r="6"/><circle cx="35" cy="12" r="6"/><circle cx="35" cy="36" r="6"/><path d="M18.5 21 29.5 15M18.5 27l11 6"/></svg><span><b>Người bán hàng</b><small>Chia sẻ link, khách đặt cọc là có 50.000đ mỗi đơn.</small></span></button>
+    <button type="button" class="ai" data-la="xuong"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 7 6 13l4 10 5-2v20h18V21l5 2 4-10-11-6c-1.5 4-4 5.5-7 5.5S18.5 11 17 7z"/></svg><span><b>Xưởng may</b><small>Có link riêng, khách đặt qua link là đơn may về xưởng, thêm 50.000đ mỗi đơn.</small></span></button>
+    <button type="button" class="lk" data-la="vao">Đã có link? Đăng nhập</button>
   </section>
-  <form id="fDk" novalidate>
+  <section id="cach">
+    <h2>Cách làm</h2>
+    <ol class="b" id="buoc"><li>Điền tên và số Zalo, nhận ngay link của riêng bạn.</li><li>Gửi link cho bạn bè, đăng Facebook, TikTok, Zalo. Có bài và ảnh sẵn.</li><li>Khách bấm link rồi đặt cọc, bạn có 50.000đ. Tiền về tài khoản sau khi khách nhận áo 7-10 ngày.</li></ol>
+  </section>
+  <form id="fDk" novalidate hidden>
     <section>
       <h2 id="fT">Nhận link của bạn</h2>
-      <div id="oTen"><label for="ten">Tên của bạn</label><input id="ten" autocomplete="name" maxlength="40"></div>
+      <div id="oTen"><label for="ten" id="lTen">Tên của bạn</label><input id="ten" autocomplete="name" maxlength="40"></div>
+      <div id="oDc" hidden><label for="dc">Địa chỉ xưởng</label><input id="dc" autocomplete="street-address" maxlength="120"></div>
       <label for="sdt">Số Zalo</label><input id="sdt" type="tel" inputmode="numeric" autocomplete="tel" maxlength="15">
       <label for="pin">Mã PIN 4 số</label><input id="pin" type="text" inputmode="numeric" autocomplete="off" maxlength="4"><p class="nho" id="pinN">Bạn tự đặt 4 số để lần sau vào xem tiền.</p>
       <input id="web" tabindex="-1" aria-hidden="true" autocomplete="off" style="position:absolute;left:-9999px;width:1px;min-height:0;height:1px">
       <p class="loi" id="loi" role="alert"></p>
       <button class="nut" id="gui">Nhận link ngay</button>
       <button type="button" class="lk" id="doi">Đã có link? Đăng nhập</button>
+      <button type="button" class="lk" id="lai">← Chọn lại bạn là ai</button>
     </section>
   </form>
 </div>
@@ -76,6 +85,7 @@ ul.l{margin:0;padding-left:20px}ul.l li{margin:7px 0}
   <section>
     <h2>Link của bạn</h2>
     <p class="link" id="link"></p>
+    <p class="nho" id="lc" hidden><b>Xưởng đang chờ duyệt.</b> Shop sẽ nhắn Zalo hỏi giá may. Duyệt xong, khách đặt qua link này là đơn về xưởng bạn. Trong lúc chờ, khách đặt cọc bạn vẫn có 50.000đ mỗi đơn.</p>
     <p class="nho" id="lx" hidden>Link riêng của xưởng: khách đặt qua link này, cọc xong là đơn chuyển thẳng cho xưởng bạn may.</p>
     <button type="button" class="nut" id="chep">Chép link</button>
     <div class="doi"><button type="button" class="nut phu" id="gchia">Gửi cho bạn bè</button><button type="button" class="nut phu" id="fb">Đăng Facebook</button></div>
@@ -100,7 +110,7 @@ ul.l{margin:0;padding-left:20px}ul.l li{margin:7px 0}
   <section><h2>Đơn từ link của bạn</h2><div id="don"></div></section>
 </div>
 
-<section>
+<section id="qd">
   <h2>Quy định</h2>
   <ul class="l">
     <li>50.000đ cho mỗi đơn khách đã đặt cọc, đơn mấy bộ cũng vậy.</li>
@@ -124,7 +134,7 @@ var $=function(i){return document.getElementById(i);},C=null,vao=false;
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
 var tien=function(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.')+'đ';};
 var nho={doc:function(){try{return JSON.parse(localStorage.getItem('ctv_toi')||'null');}catch(e){return null;}},ghi:function(o){try{o?localStorage.setItem('ctv_toi',JSON.stringify(o)):localStorage.removeItem('ctv_toi');}catch(e){}}};
-var LOI={sai_sdt:'Số Zalo chưa đúng, bạn nhập đủ 10 số.',thieu_ten:'Bạn điền tên giúp mình.',sai_pin:'Mã PIN cần đúng 4 số.',da_co:'Số này đã đăng ký rồi. Bạn bấm "Đã có link? Đăng nhập" ở dưới.',sai_dn:'Số Zalo hoặc PIN chưa đúng. Quên PIN thì nhắn Zalo shop.',thu_lai_sau:'Bạn thử lại sau 1 giờ, hoặc nhắn Zalo shop.',thieu_tk:'Bạn điền đủ ngân hàng, số tài khoản, tên chủ tài khoản.',da_co_tk:'Tài khoản đã lưu rồi. Muốn đổi, bạn nhắn Zalo shop.'};
+var LOI={sai_sdt:'Số Zalo chưa đúng, bạn nhập đủ 10 số.',thieu_dc:'Bạn điền địa chỉ xưởng giúp mình.',thieu_ten:'Bạn điền tên giúp mình.',sai_pin:'Mã PIN cần đúng 4 số.',da_co:'Số này đã đăng ký rồi. Bạn bấm "Đã có link? Đăng nhập" ở dưới.',sai_dn:'Số Zalo hoặc PIN chưa đúng. Quên PIN thì nhắn Zalo shop.',thu_lai_sau:'Bạn thử lại sau 1 giờ, hoặc nhắn Zalo shop.',thieu_tk:'Bạn điền đủ ngân hàng, số tài khoản, tên chủ tài khoản.',da_co_tk:'Tài khoản đã lưu rồi. Muốn đổi, bạn nhắn Zalo shop.'};
 var BAI=[
  'Nhà mình tự phối màu áo được luôn nha cả nhà.\nChọn mẫu, bấm vào áo đổi màu, thấy ngay trên điện thoại.\nThử ở đây: LINK',
  'Áo gia đình in tên, số riêng cho từng người. Bố, mẹ, bé mỗi người một áo mà vẫn chung một kiểu.\nVào chọn mẫu: LINK',
@@ -140,29 +150,41 @@ function so(v){v=v.replace(/\D/g,'');return/^84\d{9}$/.test(v)?'0'+v.slice(2):v;
 function nhan(j){nho.ghi({sdt:j.ctv.sdt,the:j.the,ctv:j.ctv});C=j.ctv;ve();}
 var TT={cho:['Chờ khách cọc',''],tam:['Tạm tính','Khách đã cọc'],soat:['Đang đối soát',''],han:['Sắp chuyển khoản','Đã đối soát xong'],tra:['Đã trả',''],huy:['Đã hủy','']};
 function ve(){
-  $('khach').hidden=true;$('toi').hidden=false;$('ra').hidden=false;$('ve').hidden=true;
+  $('khach').hidden=true;$('toi').hidden=false;$('qd').hidden=false;$('ra').hidden=false;$('ve').hidden=true;
   $('tieu').textContent='Chào '+C.ten;$('phu').textContent='Mã của bạn: '+C.ma;$('khoa').hidden=!C.khoa;
-  $('link').textContent=link();$('lx').hidden=!C.xuong;$('tTam').textContent=tien(C.tong.tam);$('tSoat').textContent=tien(C.tong.soat);$('tTra').textContent=tien(C.tong.tra);
+  $('link').textContent=link();$('lx').hidden=!C.xuong;$('lc').hidden=!C.cho;$('tTam').textContent=tien(C.tong.tam);$('tSoat').textContent=tien(C.tong.soat);$('tTra').textContent=tien(C.tong.tra);
   $('tk').textContent=C.tk?'Tiền về tài khoản '+C.tk+'.':'';$('fNh').hidden=!!C.tk;
   if(!$('bai').childNodes.length||$('bai').dataset.ma!==C.ma){$('bai').dataset.ma=C.ma;$('bai').innerHTML=BAI.map(function(b,i){return'<div class="bai"><img src="img/'+(i+1)+'.jpg" alt="Ảnh áo mẫu '+(i+1)+'" loading="lazy" width="112" height="140"><p>'+esc(b.replace('LINK',link()))+'</p><div class="doi"><button type="button" class="nut" data-bai="'+i+'">Chép bài</button><a class="nut phu" href="img/'+(i+1)+'.jpg" download="ao-gia-dinh-'+(i+1)+'.jpg">Tải ảnh</a></div></div>';}).join('');}
   $('don').innerHTML=C.ds.length?C.ds.map(function(d){var t=TT[d.tt]||['',''],p=d.tt==='soat'?'Xong ngày '+d.han:d.tt==='tra'?d.tra:d.tt==='huy'?d.ghi:t[1];return'<div class="don"><div><b>'+esc(d.ma)+'</b><small>'+esc(d.tg)+(d.bo?', '+esc(d.bo)+' bộ':'')+'</small></div><div class="p t-'+d.tt+'">'+t[0]+(d.tt==='huy'||d.tt==='cho'?'':' '+tien(d.tien))+(p?'<small>'+esc(p)+'</small>':'')+'</div></div>';}).join(''):'<p class="nho" style="margin:0">Chưa có đơn nào. Bạn gửi link cho 5 người quen trước nhé.</p>';
 }
-function che(d){vao=d;$('oTen').hidden=d;$('fT').textContent=d?'Đăng nhập':'Nhận link của bạn';$('gui').textContent=d?'Vào xem':'Nhận link ngay';$('doi').textContent=d?'Chưa có link? Đăng ký':'Đã có link? Đăng nhập';$('pinN').hidden=d;$('loi').textContent='';}
-$('doi').onclick=function(){che(!vao);};
-$('fDk').onsubmit=function(e){e.preventDefault();var l=$('loi'),o={action:vao?'ctv_vao':'ctv_dk',ten:$('ten').value.trim(),sdt:so($('sdt').value),pin:$('pin').value.trim(),website:$('web').value},dung=function(k,id){l.textContent=LOI[k];$(id).focus();};
-  if(!vao&&o.ten.length<2)return dung('thieu_ten','ten');if(!/^0\d{9}$/.test(o.sdt))return dung('sai_sdt','sdt');if(!/^\d{4}$/.test(o.pin))return dung('sai_pin','pin');
+/* 4 màn của khách chưa đăng nhập: '' chọn bạn là ai, #ban người bán hàng, #xuong xưởng may, #vao đăng nhập */
+var la='',DAU=[$('tieu').innerHTML,$('phu').textContent],BUOC=[$('buoc').innerHTML,'<li>Điền tên xưởng, địa chỉ, số Zalo. Shop nhắn hỏi giá may rồi duyệt.</li><li>Xưởng đăng link riêng lên Facebook, TikTok, Zalo. Có bài và ảnh sẵn.</li><li>Khách đặt qua link, cọc xong là đơn về xưởng may. Xưởng có tiền may và thêm 50.000đ mỗi đơn khách nhận hàng thành công.</li>'];
+function man(k){
+  if(C)return;la=/^(ban|xuong|vao)$/.test(k)?k:'';vao=la==='vao';var x=la==='xuong',dk=la==='ban'||x;
+  $('chon').hidden=!!la;$('cach').hidden=!dk;$('fDk').hidden=!la;$('qd').hidden=!dk;$('oTen').hidden=vao;$('oDc').hidden=!x;$('lai').hidden=!dk;$('pinN').hidden=vao;$('loi').textContent='';
+  $('tieu').innerHTML=x?'Xưởng may nhận đơn, thêm <em>50.000đ</em> mỗi đơn':DAU[0];$('phu').textContent=x?'Khách tự thiết kế áo và đặt cọc trên trang. Xưởng nhận đơn, may và giao.':DAU[1];
+  $('buoc').innerHTML=BUOC[x?1:0];$('lTen').textContent=x?'Tên xưởng':'Tên của bạn';$('ten').autocomplete=x?'organization':'name';
+  $('fT').textContent=vao?'Đăng nhập':x?'Đăng ký xưởng may':'Nhận link của bạn';$('gui').textContent=vao?'Vào xem':x?'Đăng ký xưởng':'Nhận link ngay';$('doi').textContent=vao?'Chưa có link? Đăng ký':'Đã có link? Đăng nhập';
+}
+function di(k){try{history.pushState(null,'',k?'#'+k:location.pathname+location.search);}catch(e){}man(k);window.scrollTo(0,0);}
+window.addEventListener('popstate',function(){man(location.hash.slice(1));});
+$('chon').onclick=function(e){var b=e.target.closest('[data-la]');if(b)di(b.dataset.la);};
+$('doi').onclick=function(){di(vao?'':'vao');};$('lai').onclick=function(){di('');};
+$('fDk').onsubmit=function(e){e.preventDefault();var l=$('loi'),o={action:vao?'ctv_vao':'ctv_dk',ten:$('ten').value.trim(),sdt:so($('sdt').value),loai:la==='xuong'?'xuong':'',dc:la==='xuong'?$('dc').value.trim():'',pin:$('pin').value.trim(),website:$('web').value},dung=function(k,id){l.textContent=LOI[k];$(id).focus();};
+  if(!vao&&o.ten.length<2)return dung('thieu_ten','ten');if(la==='xuong'&&o.dc.length<3)return dung('thieu_dc','dc');if(!/^0\d{9}$/.test(o.sdt))return dung('sai_sdt','sdt');if(!/^\d{4}$/.test(o.pin))return dung('sai_pin','pin');
   var b=$('gui'),t=b.textContent;b.disabled=true;b.textContent='Chờ vài giây...';l.textContent='';
-  goi(o).then(function(j){b.disabled=false;b.textContent=t;if(!j.ok){if(j.error==='da_co')che(true);l.textContent=j.error==='da_co'?'Số này đã đăng ký rồi. Bạn nhập PIN để vào.':chu(j.error);return;}$('pin').value='';nhan(j);window.scrollTo(0,0);if(!vao)bao('Xong! Link của bạn đã sẵn sàng.');});};
+  goi(o).then(function(j){b.disabled=false;b.textContent=t;if(!j.ok){if(j.error==='da_co')di('vao');l.textContent=j.error==='da_co'?'Số này đã đăng ký rồi. Bạn nhập PIN để vào.':chu(j.error);return;}$('pin').value='';nhan(j);window.scrollTo(0,0);if(!vao)bao(j.ctv.cho?'Đã đăng ký! Shop sẽ nhắn Zalo cho xưởng.':'Xong! Link của bạn đã sẵn sàng.');});};
 $('fNh').onsubmit=function(e){e.preventDefault();var n=nho.doc()||{},b=$('luuNh'),o={action:'ctv_nh',sdt:C.sdt,the:n.the,nh:$('nh').value.trim(),stk:$('stk').value.replace(/\s/g,''),chu:$('chu').value.trim()};
   if(o.nh.length<2||o.stk.length<6||o.chu.length<3){$('loiNh').textContent=LOI.thieu_tk;return;}
   b.disabled=true;$('loiNh').textContent='';goi(o).then(function(j){b.disabled=false;if(!j.ok){if(j.error==='dang_nhap_lai')return ra();$('loiNh').textContent=chu(j.error);return;}nhan(j);bao('Đã lưu tài khoản nhận tiền');});};
-function ra(){nho.ghi(null);C=null;$('toi').hidden=true;$('khach').hidden=false;$('ra').hidden=true;$('ve').hidden=false;$('tieu').innerHTML='Chia sẻ link, nhận <em>50.000đ</em> mỗi đơn';$('phu').textContent='Không cần vốn, không ôm hàng. Bên mình lo may, giao và chăm khách.';che(true);}
+function ra(){nho.ghi(null);C=null;$('toi').hidden=true;$('khach').hidden=false;$('ra').hidden=true;$('ve').hidden=false;di('vao');}
 $('ra').onclick=ra;
 $('chep').onclick=function(){chep(link(),'Đã chép link');};
 $('gchia').onclick=function(){var t='Áo gia đình tự thiết kế, in tên từng người. Bạn vào chọn mẫu thử nhé:';if(navigator.share)navigator.share({text:t,url:link()}).catch(function(){});else chep(t+'\n'+link(),'Đã chép, bạn dán vào Zalo hoặc Messenger');};
 $('fb').onclick=function(){window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(link()),'_blank','noopener');};
 $('mQr').onclick=function(){var q=$('qr'),m=q.hidden;if(m){var k=qrcode(0,'M');k.addData(link());k.make();q.innerHTML=k.createSvgTag({cellSize:4,margin:8,scalable:true});}q.hidden=!m;this.textContent=m?'Ẩn mã QR':'Hiện mã QR cho khách quét';this.setAttribute('aria-expanded',m);};
 $('bai').onclick=function(e){var b=e.target.closest('[data-bai]');if(b)chep(BAI[+b.dataset.bai].replace('LINK',link()),'Đã chép bài, bạn dán vào chỗ đăng');};
+man(location.hash.slice(1));
 (function(){var n=nho.doc();if(!n||!n.the)return;if(n.ctv){C=n.ctv;ve();}goi({action:'ctv_xem',sdt:n.sdt,the:n.the}).then(function(j){if(j.ok)nhan(j);else if(j.error==='dang_nhap_lai'||j.error==='sai_dn')ra();});})();
 })();
 </script>

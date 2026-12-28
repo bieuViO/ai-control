@@ -90,7 +90,7 @@ function daLoad() {
     DA.ds = a[0].filter(function (r) { var c = r.cells || []; return /^VB/i.test(String(c[0] || "")) && String(c[DA_C.tt - 1] || "").trim().indexOf("Xóa") !== 0; }).map(daOf).sort(function (x, y) { return y.row - x.row; });
     /* đơn khách chưa bấm Đã chuyển khoản: máy chủ giữ ở tab ChoCK, chỉ hiện 7 ngày gần nhất, không tính là việc phải làm */
     DA.cho = a[5].filter(function (r) { return /^VB/i.test(String((r.cells || [])[0] || "")); }).map(daOf).filter(function (d) { return daNgay(d) <= 7; }).sort(function (x, y) { return daLuc(y).g > daLuc(x).g ? 1 : -1; });
-    DA.noi = a[3].map(function (r) { var c = r.cells || []; return { row: r.row, id: String(c[0] || "").trim(), ten: String(c[1] || "").trim(), ma: String(c[2] || "").trim(), xuong: String(c[3] || "").trim() }; }).filter(function (x) { return x.id && abhNorm(x.id) !== "chat id"; });
+    DA.noi = a[3].map(function (r) { var c = r.cells || []; return { row: r.row, id: String(c[0] || "").trim(), ten: String(c[1] || "").trim(), ma: String(c[2] || "").trim(), xuong: String(c[3] || "").trim(), luc: String(c[4] || "").trim() }; }).filter(function (x) { return x.id && abhNorm(x.id) !== "chat id"; });
     DA.gui = a[4].map(function (r) { var c = r.cells || []; return { row: r.row, ma: String(c[0] || "").trim(), xuong: String(c[1] || "").trim(), tt: String(c[2] || "").trim(), gui: String(c[3] || ""), tl: String(c[4] || ""), ghi: String(c[6] || "").trim() }; }).filter(function (x) { return /^VB/i.test(x.ma); }).sort(function (x, y) { return x.row - y.row; });
     DA.tin = a[2].filter(function (r) { return /^VB/i.test(String((r.cells || [])[1] || "")); }).map(function (r) { var c = r.cells; return { row: r.row, tg: String(c[0] || ""), ma: String(c[1]).trim(), ai: String(c[2] || "").trim(), nd: String(c[3] || "").replace(/^'(?=[=+\-@])/, ""), xong: !!String(c[4] || "").trim() || !!(DA.xongCk || {})[r.row + String(c[1]).trim()] }; }).sort(function (x, y) { return x.row - y.row; });
     DA.xuong = a[1].filter(function (r) { return String((r.cells || [])[0] || "").trim() && abhNorm(r.cells[0]) !== "ten xuong"; }).map(function (r) {
@@ -159,6 +159,27 @@ function daNoiZalo(tai) {
       khac.reduce(function (p, y) { return p.then(function () { return ghi(y, ""); }); }, Promise.resolve()).then(function () { return ghi(z, m); }).then(function () { toast(m ? "Đã nối " + z.ten + " với " + m : "Đã bỏ nối"); if (het()) ve(); }).catch(function (e) { toast("Không lưu được: " + e.message); if (het()) ve(); }); }; });
   };
   ve(tai); if (tai) daPing("noi").then(daLoad).then(function () { if (het()) ve(); }).catch(function () { if (het()) ve(); });
+}
+
+/* mở từ trong đơn: chọn Zalo cho đúng xưởng của đơn đó, xong bot gửi đơn luôn */
+function daNoiCho(d) {
+  var xu = d.xuong, my = ++DA.seq, dang = true; DA.mo = null;
+  var con = function () { return my === DA.seq && el("sheet").classList.contains("open"); }, ve0 = function () { DA.tb = { ma: d.ma, b: daBuoc(d), k: 2 }; daMo(d.row); };
+  var ve = function () {
+    var L = (DA.noi || []).slice().sort(function (a, b) { return b.row - a.row; });
+    openSheet(daHead("Nối Zalo cho " + xu) + '<p class="da-hd">Zalo nào nhận đơn của <b>' + esc(xu) + '</b>? Bấm chọn, bot gửi đơn ' + esc(d.ma) + ' vào Zalo đó luôn.</p>' +
+      L.map(function (z, i) { return '<div class="da-nz' + (z.xuong ? ' on' : '') + '"><b>' + esc(z.ten) + '</b><small>Mã kết nối ' + esc(z.ma) + (z.luc ? ', nhắn bot lúc ' + esc(z.luc) : '') + (z.xuong ? '. Đang nhận đơn của ' + esc(z.xuong) : '') + '</small><button type="button" class="btn" data-nc="' + i + '" style="margin-top:8px">Dùng Zalo này</button></div>'; }).join("") +
+      '<div class="note info">' + (dang ? "Đang tìm người mới nhắn bot…" : "Không thấy Zalo của xưởng? Nhờ xưởng nhắn \"Chào\" cho Bot Đặt May Áo, rồi bấm Tìm lại.") + '</div><button type="button" class="btn sec" id="ncTai"' + (dang ? ' disabled' : '') + '>Tìm lại</button><button type="button" class="da-lk" id="ncLui">← Về đơn ' + esc(d.ma) + '</button>');
+    el("ncLui").onclick = ve0; el("ncTai").onclick = function () { daNoiCho(d); };
+    Array.prototype.forEach.call(document.querySelectorAll("#sheet [data-nc]"), function (b) { b.onclick = function () {
+      var z = L[+b.getAttribute("data-nc")], khac = DA.noi.filter(function (y) { return y !== z && y.xuong === xu; });
+      if (!confirm("Nối Zalo " + z.ten + " (mã " + z.ma + ") với " + xu + "?" + (z.xuong && z.xuong !== xu ? "\nZalo này sẽ thôi nhận đơn của " + z.xuong + "." : "") + "\nBot gửi các đơn đang may của " + xu + " vào Zalo này.")) return;
+      my = ++DA.seq; Array.prototype.forEach.call(document.querySelectorAll("#sheet [data-nc]"), function (x) { x.disabled = true; }); b.textContent = "Đang nối…";
+      var ghi = function (y, v) { return abhApi("sheet.update", { file: DA.file, tab: "BotZalo", row: y.row, check: { col: 1, value: y.id }, changes: [{ col: 4, value: v }] }).then(function () { y.xuong = v; }); };
+      khac.reduce(function (p, y) { return p.then(function () { return ghi(y, ""); }); }, Promise.resolve()).then(function () { return ghi(z, xu); }).then(function () { toast("Đã nối " + z.ten + " với " + xu); if (con()) ve0(); }).catch(function (e) { toast("Không lưu được: " + e.message); if (con()) { dang = false; ve(); } });
+    }; });
+  };
+  ve(); daPing("noi").then(daLoad).catch(function () {}).then(function () { dang = false; if (con()) ve(); });
 }
 
 /* ---------- danh sách đơn ---------- */
@@ -419,8 +440,8 @@ function daMo(row, xem) {
     if (tuGui && (!bg || bg.tt === "Gửi lại")) { if (DA.dangCho !== d.ma && DA.choHet !== d.ma) daCho(d.ma, 0); return daBotKhung(d) + (DA.choHet === d.ma ? nut("daGl2", "Thử gửi lại") + chep : '') + doi; }
     if (tuGui && (bg.tt === "Không nhận" || bg.tt === "Lỗi")) return daBotKhung(d) + nut("daDoi", "🔄 Đổi xưởng khác") + '<button type="button" class="btn sec" id="daGl2">Gửi lại cho ' + tx + '</button>' + (bg.tt === "Lỗi" ? chep : '');
     if (tuGui) return daBotKhung(d) + phu + '<button type="button" class="da-lk" id="daGl2">Gửi lại đơn cho ' + tx + '</button>' + doi;
-    if (!daDaGui(d)) return '<p class="da-hd"><b>' + tx + ' may xong sẽ giao thẳng cho khách hàng.</b> ' + (daCoBot() ? tx + ' chưa nối Zalo với bot, đơn này chưa tự gửi. ' : '') + 'Anh gửi đơn này cho ' + tx + ' qua Zalo, tin đã viết sẵn đủ mẫu, size, địa chỉ khách.</p>' + nut("daMay", "Gửi đơn cho " + tx) + phu + '<button type="button" class="da-lk" id="daRoi">Tôi đã gửi rồi</button>' + doi;
-    return (daHanT(d.han) ? '<div class="da-bot ok">✓ ' + tx + ' đã xác nhận<small>Hẹn may xong trước ' + daHan(d) + '</small></div>' : '<div class="da-bot cho">✓ Đã gửi, chờ ' + tx + ' xác nhận<small>' + (daCoBot() ? tx + ' chưa nối Zalo với bot nên bot không báo được. ' : '') + 'Xưởng trả lời rồi, anh ghi ngày hẹn ở dưới.</small></div>') + doiHan + phu + '<button type="button" class="da-lk" id="daMay">Gửi lại đơn cho ' + tx + '</button>' + doi;
+    if (!daDaGui(d)) return '<p class="da-hd"><b>' + tx + ' may xong sẽ giao thẳng cho khách hàng.</b> ' + (daCoBot() ? tx + ' chưa nối Zalo với bot, đơn này chưa tự gửi. ' : '') + 'Anh gửi đơn này cho ' + tx + ' qua Zalo, tin đã viết sẵn đủ mẫu, size, địa chỉ khách.</p>' + (daCoBot() ? nut("daNc", "Nối Zalo cho " + tx + ", bot gửi luôn") + '<button type="button" class="btn sec" id="daMay">Chép đơn, tự gửi tay</button>' : nut("daMay", "Gửi đơn cho " + tx)) + phu + '<button type="button" class="da-lk" id="daRoi">Tôi đã gửi rồi</button>' + doi;
+    return (daHanT(d.han) ? '<div class="da-bot ok">✓ ' + tx + ' đã xác nhận<small>Hẹn may xong trước ' + daHan(d) + '</small></div>' : '<div class="da-bot cho">✓ Đã gửi, chờ ' + tx + ' xác nhận<small>' + (daCoBot() ? tx + ' chưa nối Zalo với bot nên bot không báo được. ' : '') + 'Xưởng trả lời rồi, anh ghi ngày hẹn ở dưới.</small></div>') + (daCoBot() ? nut("daNc", "Nối Zalo cho " + tx + ", bot gửi luôn") : '') + doiHan + phu + '<button type="button" class="da-lk" id="daMay">Chép đơn, tự gửi tay cho ' + tx + '</button>' + doi;
   };
   /* mỗi lúc chỉ hiện 1 phần: 3 bước, tin nhắn, chi tiết */
   var nhan1 = moi.filter(function (t) { return !DA_CK.test(t.nd); }).length, mac = nhan1 ? "tin" : b === 0 ? "tt" : Math.min(bh, 3);
@@ -510,6 +531,7 @@ function daMo(row, xem) {
     abhApi("sheet.update", { file: DA.file, tab: "BotGui", row: g.row, check: { col: 1, value: d.ma }, changes: [{ col: 3, value: "Gửi lại" }] }).then(function () { g.tt = "Gửi lại"; daMo(d.row); daCho(d.ma, 0); }).catch(function (e) { n.disabled = false; toast("Không gửi được: " + e.message); }); });
   on("daDung", function () { var n = el("daDung"); n.disabled = true; dungL.reduce(function (p, g) { return p.then(function () { return abhApi("sheet.update", { file: DA.file, tab: "BotGui", row: g.row, check: { col: 1, value: d.ma }, changes: [{ col: 3, value: "Đã báo dừng" }] }).then(function () { g.tt = "Đã báo dừng"; }); }); }, Promise.resolve()).then(function () { daDem(); daMo(d.row); }).catch(function (e) { n.disabled = false; toast("Không lưu được: " + e.message); }); });
   on("daRoi", function () { daGhiGui(d); daMo(d.row); });
+  on("daNc", function () { daNoiCho(d); });
   on("daDoi", function () { if (confirm("Đổi xưởng cho đơn " + d.ma + "?\nĐơn rút khỏi " + d.xuong + ", anh chọn xưởng mới ở màn tiếp theo." + (daNoi(d.xuong) ? "\n\nBot tự nhắn " + d.xuong + " dừng may." : daDaGui(d) ? "\n\n" + d.xuong + " đã nhận đơn qua Zalo, anh nhớ báo họ dừng may." : "") + (d.tra > 0 ? "\n\nAnh đã chuyển " + d.xuong + " " + daTien(d.tra) + ", nhớ đòi lại." : ""))) { DA.doi = d.ma; luu({ xuong: "", von: 0, tt: "Đã xác nhận", han: "" }, "daDoi", "chọn xưởng mới", function () { daPing(1); DA.tb = { ma: d.ma, b: daBuoc(d), k: 2 }; daMo(d.row); }); } });
   if (document.querySelector(".da-ml")) document.querySelector(".da-ml").onclick = function (e) { var b = e.target.closest("[data-ml]"); if (!b) return; var t = el("tnNd"); t.value = daMauTL(d)[+b.getAttribute("data-ml")].t; Array.prototype.forEach.call(this.children, function (x) { x.classList.toggle("on", x === b); }); t.focus(); };
   on("tnGui", function () { var t = el("tnNd").value.trim(); if (!t) { toast("Nhập nội dung trả lời"); return; } var n = el("tnGui"); n.disabled = true; n.textContent = "Đang gửi…";

@@ -539,6 +539,7 @@ body[data-bk] .stephead{display:none}
 @media (min-width:701px){.tc-r{grid-template-columns:1fr 64px 1.9fr}#ctl .orow.mk5,#ctl .ohead.mk5{grid-template-columns:minmax(0,.8fr) 50px minmax(0,1.9fr) 34px}#ctl .orow.mk5.kso,#ctl .ohead.mk5.kso{grid-template-columns:minmax(0,.8fr) minmax(0,1.9fr) 34px}}
 .sz2{display:grid;min-width:0}#ctl .sz2 select,.tc-r .sz2 select,.sz2 select{width:100%;min-width:0;padding-left:9px;padding-right:2px}.sizetbl table+table{margin-top:14px}
 .dai2{font-style:normal}
+img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}.qrs,.tc-qr img,#theCv{-webkit-touch-callout:default}
 </style>
 </head>
 <body>
@@ -1773,7 +1774,6 @@ function mkCtl(){if(laCt())return '<div id="cotP">'+COT.html()+'</div>';var m=MK
   +'<div class="mkhue-row"><span id="mkToneLbl">Đang chọn: '+esc(mkToneName()+(h?' ('+(h>0?'+':'')+h+'°)':''))+'</span><button type="button" class="btn ghost" id="mkReset" data-act="mkhue" data-v="0"'+(h?'':' hidden')+'>↺ Về màu gốc</button></div>'
   +'<div class="mkcol">'+MKSW_TARGET.map(function(w){var d=mkSwatchDelta(w,bh),on=w.hue===null?h===0:(h!==0&&Math.abs(normHue(h-d))<=12);return '<button type="button" data-act="mkhue" data-sw="'+w.id+'" data-v="'+d+'" title="'+w.n+'" aria-label="Tông '+w.n+'" style="background:'+w.bg+'" class="'+(on?'on':'')+'"></button>';}).join('')+'</div>'
   +'<input type="range" class="mkhue" id="mkhue" data-in="mkhue" min="-180" max="180" step="5" value="'+h+'" aria-label="Chỉnh tông màu chi tiết"></details>'
-  +'<div class="mkbtns" style="margin-top:8px"><button type="button" class="btn ghost" data-act="mksave">Tải ảnh áo này</button></div>'
   +'<p class="note" id="mkMsg" role="status">'+noteTxt+'</p>'
   ;}
 function mkHueSet(v){state.mkHue=normHue(v);mkEd().h=state.mkHue;mkPaint();mkSyncSwatches();syncOrder();}
@@ -2002,8 +2002,6 @@ document.addEventListener('click',function(e){
   if(a==='shot'){if(MK())mkZoomCurrent();else if(window.__shot)mkOpenBox(window.__shot,'Ảnh thiết kế');return;}
   if(a==='mkzoom'){mkZoomCurrent();return;}
   if(a==='mkzoomimg'){var mi=MAKAN[+v];if(mi)mkOpenBox('makan/'+mi.code+'.jpg','Mẫu '+mi.name);return;}
-  if(a==='mksave'&&(window.claude||/claude/.test(location.hostname))){mkZoomCurrent();var ms=$('#mkMsg');if(ms)ms.textContent='Nhấn giữ (hoặc bấm chuột phải) vào ảnh phóng to để lưu, hoặc chụp màn hình rồi gửi qua Zalo.';return;}
-  if(a==='mksave'){mkClean();var cv=$('#mkview'),mm=MK(),mmsg=$('#mkMsg');try{if(!cv||!mm)throw 0;var url=cv.toDataURL('image/jpeg',0.9);var l=document.createElement('a');l.href=url;l.download='mau-ao-'+mkSlug(mm.name)+(state.mkHue?'-doi-mau':'')+'.jpg';document.body.appendChild(l);l.click();l.remove();if(mmsg)mmsg.textContent='Đã tải ảnh "'+mm.name+'" ('+mkToneName()+'). Bạn gửi ảnh này kèm thông số qua Zalo nhé!';}catch(e){if(mmsg)mmsg.textContent='Không xuất được ảnh do trình duyệt hạn chế mở file trực tiếp. Bạn chụp màn hình khung ảnh hoặc mở qua localhost để tải ảnh.';}return;}
   if(a==='mkoff'){mkOff();return;}
   if(a==='tpl'){if(MK()){state.mk=null;document.body.classList.remove('mkmode','ctmode');}useTpl(+v);return;}
   if(a==='tplSave'){var nm=($('#tplName').value||'').trim();if(!nm){$('#tplName').focus();return;}var t=curAsTpl(nm),tg=($('#tplTag').value||'').trim();if(tg)t.tag=tg;LOCAL_TPL.push(t);try{localStorage.setItem('mau_moi',JSON.stringify(LOCAL_TPL));}catch(e){}renderGal();renderAdmin();return;}
@@ -2043,7 +2041,7 @@ document.addEventListener('click',function(e){
   else if(a==='auto'){auto=!auto;b.setAttribute('aria-pressed',auto?'true':'false');if(auto)tick();}
   else if(a==='copy'){
     var t=specText(),msg=$('#orderMsg'),box=$('#specBox');
-    var ok=function(){if(msg)msg.textContent='Đã sao chép thông số! Bạn dán vào Zalo 0918 203 603 và gửi kèm ảnh áo đã tải/chụp nhé.';};
+    var ok=function(){if(msg)msg.textContent='Đã sao chép thông số! Bạn dán vào Zalo 0918 203 603 và gửi kèm ảnh chụp màn hình áo nhé.';};
     var fail=function(){if(box){box.focus();box.select();try{if(document.execCommand('copy')){ok();return;}}catch(err){}}if(msg)msg.textContent='Chưa tự sao chép được. Bạn bấm giữ vào ô "Thông số chi tiết" để sao chép thủ công.';};
     if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,fail);}else{fail();}
   }
@@ -2472,10 +2470,12 @@ renderAll();if(MK())mkPaint();renderGal();renderMkGrid();thuBat();goiVe();mkGhim
 if(window.innerWidth>=1240&&!history.state&&!/[?&](tracuu|don)=/.test(location.search)&&!location.hash)(function(){var c='';try{c=JSON.parse(sessionStorage.getItem('nhap_ao')||'{}').mk;}catch(e){}var i=MAKAN.findIndex(function(m){return m.code===c;});thuGiu();useMk(i<0?mkIdx()[0]:i);if(c==='COTTON')cotMo();window.scrollTo({top:0,behavior:'instant'});})();
 document.addEventListener('DOMContentLoaded',function(){var m=location.search.match(/[?&](?:tracuu|don)=([\w-]+)/);if(m&&WEBHOOK_URL)tcMo(/^VB/i.test(m[1])?m[1].toUpperCase():'','');});
 })();
+/* Không cho lưu ảnh áo (anh Biểu chốt 29/12/2026): chặn chuột phải, nhấn giữ, kéo ảnh ra ngoài. Mã QR đặt cọc và thẻ đơn vẫn lưu được. */
+['contextmenu','dragstart'].forEach(function(k){document.addEventListener(k,function(e){var t=e.target;if(t&&t.closest&&t.closest('img,canvas,#svg')&&!t.closest('.qrs,.tc-qr,#theCv'))e.preventDefault();});});
 </script>
 <div class="chon" id="chon" hidden role="dialog" aria-modal="true" aria-labelledby="chonT"><div class="chon-in"><div class="chon-h"><b id="chonT"></b><button type="button" id="chonX" aria-label="Đóng">✕</button></div><input type="search" id="chonQ" autocomplete="off" aria-label="Gõ để tìm"><div class="chon-l" id="chonL"></div></div></div>
 <div class="tc" id="tc" role="dialog" aria-modal="true" aria-labelledby="tcT" hidden><div class="tc-in" id="tcIn"></div></div>
-<div class="mkbox" id="mkbox" role="dialog" aria-modal="true" aria-label="Xem ảnh lớn"><button type="button" class="mkbox-x" id="mkboxX">✕ Đóng</button><img id="mkboxImg" alt="Ảnh mẫu áo phóng to"><small>Nhấn giữ hoặc bấm chuột phải vào ảnh để lưu.</small></div>
+<div class="mkbox" id="mkbox" role="dialog" aria-modal="true" aria-label="Xem ảnh lớn"><button type="button" class="mkbox-x" id="mkboxX">✕ Đóng</button><img id="mkboxImg" alt="Ảnh mẫu áo phóng to"></div>
 <div id="tour" class="tour" hidden><div class="tspot" id="tSpot"></div><div class="tbub" id="tBub" role="dialog" aria-live="polite"><div class="tstep" id="tStep"></div><b id="tTitle"></b><p id="tText"></p><div class="tnav"><button type="button" class="tskip" data-act="tourskip">Bỏ qua</button><button type="button" class="tprev" data-act="tourprev">Quay lại</button><button type="button" class="tnext" data-act="tournext">Tiếp</button></div></div></div>
 </body>
 </html>

@@ -952,7 +952,7 @@ function renderJobSheet(first){
     String(j.link_file).split(" ").filter(Boolean).forEach(function(u){
       var m=u.match(/\/d\/([\w-]+)/)||u.match(/[?&]id=([\w-]+)/);
       if(m) h+='<a class="btn" style="display:block;text-align:center;text-decoration:none" href="https://drive.google.com/uc?export=download&id='+esc(m[1])+'" rel="noopener">'+svg("download")+' '+kindTxt+'</a>';
-      if(m) h+='<button class="btn ok btnShare" data-fid="'+esc(m[1])+'" data-kind="'+kind+'">'+svg("share")+' Chia sẻ qua Zalo</button>';
+      if(m) h+='<button class="btn ok btnShare" data-fid="'+esc(m[1])+'" data-kind="'+kind+'">'+svg("share")+' '+(/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)?'Chia sẻ qua Zalo':'Tải file & mở Zalo')+'</button>';
       h+='<a class="link" href="'+esc(u)+'" target="_blank" rel="noopener">'+svg("link")+' Mở xem trên Drive</a>';
     });
   }
@@ -990,6 +990,13 @@ function renderJobSheet(first){
     b.onclick=function(){
       function doShare(){
         var f=cache.file;
+        // Máy tính (Windows/Mac): bảng chia sẻ của hệ điều hành không có Zalo → tải file về + mở Zalo Web để kéo thả file vào chat
+        if(!/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)){
+          var a0=document.createElement("a"); a0.href=URL.createObjectURL(f); a0.download=f.name; document.body.appendChild(a0); a0.click(); a0.remove();
+          try{ window.open("https://chat.zalo.me/","_blank","noopener"); }catch(e){}
+          toast("Đã tải file về máy. Kéo file từ thư mục Tải xuống vào khung chat Zalo để gửi.");
+          b.innerHTML=label; return Promise.resolve();
+        }
         if(navigator.canShare && navigator.canShare({files:[f]})){
           return navigator.share({files:[f], title:f.name}).then(function(){ b.innerHTML=label; })
             .catch(function(e){

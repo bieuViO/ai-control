@@ -48,8 +48,8 @@ ul.l{margin:0;padding-left:20px}ul.l li{margin:7px 0}
 <body>
 <header><div class="in">
   <div class="dau"><span>Tự Thiết Kế Áo</span><a href="../" id="ve">Xem trang áo</a><button type="button" id="ra" hidden>Đăng xuất</button></div>
-  <h1 id="tieu">Chia sẻ link, nhận <em>50.000đ</em> mỗi đơn</h1>
-  <p class="gt" id="phu">Không cần vốn, không ôm hàng. Bên mình lo may, giao và chăm khách.</p>
+  <h1 id="tieu">Hợp tác cùng Tự Thiết Kế Áo</h1>
+  <p class="gt" id="phu">Chọn bạn là ai để xem cách làm và nhận link riêng.</p>
 </div></header>
 
 <main class="in">
@@ -57,7 +57,7 @@ ul.l{margin:0;padding-left:20px}ul.l li{margin:7px 0}
   <section id="chon">
     <h2>Bạn là:</h2>
     <button type="button" class="ai" data-la="ban"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="13" cy="24" r="6"/><circle cx="35" cy="12" r="6"/><circle cx="35" cy="36" r="6"/><path d="M18.5 21 29.5 15M18.5 27l11 6"/></svg><span><b>Người bán hàng</b><small>Chia sẻ link, khách đặt cọc là có 50.000đ mỗi đơn.</small></span></button>
-    <button type="button" class="ai" data-la="xuong"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 7 6 13l4 10 5-2v20h18V21l5 2 4-10-11-6c-1.5 4-4 5.5-7 5.5S18.5 11 17 7z"/></svg><span><b>Xưởng may</b><small>Có link riêng, khách đặt qua link là đơn may về xưởng, thêm 50.000đ mỗi đơn.</small></span></button>
+    <button type="button" class="ai" data-la="xuong"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 7 6 13l4 10 5-2v20h18V21l5 2 4-10-11-6c-1.5 4-4 5.5-7 5.5S18.5 11 17 7z"/></svg><span><b>Xưởng may</b><small>Có link riêng, khách đặt qua link nào thì đơn may về xưởng đó.</small></span></button>
     <button type="button" class="lk" data-la="vao">Đã có link? Đăng nhập</button>
   </section>
   <section id="cach">
@@ -82,17 +82,17 @@ ul.l{margin:0;padding-left:20px}ul.l li{margin:7px 0}
 
 <div id="toi" hidden>
   <section id="khoa" class="bao" hidden><b>Tài khoản đang tạm khóa.</b> Đơn mới qua link chưa được tính. Bạn nhắn Zalo 0918 203 603 để hỏi.</section>
-  <section>
+  <section id="cho" class="bao" hidden><b>Xưởng đang chờ duyệt.</b> Shop sẽ nhắn Zalo hỏi giá may và xem áo mẫu. Duyệt xong, link riêng của xưởng hiện ở đây.</section>
+  <section id="lkS">
     <h2>Link của bạn</h2>
     <p class="link" id="link"></p>
-    <p class="nho" id="lc" hidden><b>Xưởng đang chờ duyệt.</b> Shop sẽ nhắn Zalo hỏi giá may. Duyệt xong, khách đặt qua link này là đơn về xưởng bạn. Trong lúc chờ, khách đặt cọc bạn vẫn có 50.000đ mỗi đơn.</p>
     <p class="nho" id="lx" hidden>Link riêng của xưởng: khách đặt qua link này, cọc xong là đơn chuyển thẳng cho xưởng bạn may.</p>
     <button type="button" class="nut" id="chep">Chép link</button>
     <div class="doi"><button type="button" class="nut phu" id="gchia">Gửi cho bạn bè</button><button type="button" class="nut phu" id="fb">Đăng Facebook</button></div>
     <button type="button" class="lk" id="mQr" aria-expanded="false">Hiện mã QR cho khách quét</button>
     <div class="qr" id="qr" hidden></div>
   </section>
-  <section>
+  <section id="tienS">
     <h2>Tiền của bạn</h2>
     <div class="tien"><div><b id="tTam"></b><span>Đã cọc</span></div><div><b id="tSoat"></b><span>Đang đối soát</span></div><div class="x"><b id="tTra"></b><span>Đã trả</span></div></div>
     <p class="nho" id="tk"></p>
@@ -106,13 +106,13 @@ ul.l{margin:0;padding-left:20px}ul.l li{margin:7px 0}
     <p class="loi" id="loiNh" role="alert"></p>
     <button class="nut" id="luuNh">Lưu tài khoản</button>
   </section></form>
-  <section><h2>Bài viết sẵn</h2><p class="nho" style="margin:0 0 4px">Link của bạn đã nằm trong bài. Chép bài, tải ảnh rồi đăng.</p><div id="bai"></div></section>
-  <section><h2>Đơn từ link của bạn</h2><div id="don"></div></section>
+  <section id="baiS"><h2>Bài viết sẵn</h2><p class="nho" style="margin:0 0 4px">Link của bạn đã nằm trong bài. Chép bài, tải ảnh rồi đăng.</p><div id="bai"></div></section>
+  <section id="donS"><h2>Đơn từ link của bạn</h2><div id="don"></div></section>
 </div>
 
 <section id="qd">
   <h2>Quy định</h2>
-  <ul class="l">
+  <ul class="l" id="qdL">
     <li>50.000đ cho mỗi đơn khách đã đặt cọc, đơn mấy bộ cũng vậy.</li>
     <li>Đối soát 7-10 ngày sau khi khách nhận áo, rồi chuyển khoản cho bạn.</li>
     <li>Đơn ảo, đơn hủy, khách không nhận hàng thì không có hoa hồng.</li>
@@ -148,21 +148,22 @@ function chu(e){return LOI[e]||'Mạng đang chậm, bạn thử lại sau ít p
 function link(){return GOC+'?ctv='+C.ma;}
 function so(v){v=v.replace(/\D/g,'');return/^84\d{9}$/.test(v)?'0'+v.slice(2):v;}
 function nhan(j){nho.ghi({sdt:j.ctv.sdt,the:j.the,ctv:j.ctv});C=j.ctv;ve();}
-var TT={cho:['Chờ khách cọc',''],tam:['Tạm tính','Khách đã cọc'],soat:['Đang đối soát',''],han:['Sắp chuyển khoản','Đã đối soát xong'],tra:['Đã trả',''],huy:['Đã hủy','']};
+var TT={cho:['Chờ khách cọc',''],tam:['Tạm tính','Khách đã cọc'],soat:['Đang đối soát',''],han:['Sắp chuyển khoản','Đã đối soát xong'],tra:['Đã trả',''],huy:['Đã hủy',''],xong:['Hoàn tất','']};
 function ve(){
+  var X=C.xuong||C.cho;   /* xưởng may: có tiền may, không có hoa hồng nên không hiện phần tiền */
   $('khach').hidden=true;$('toi').hidden=false;$('qd').hidden=false;$('ra').hidden=false;$('ve').hidden=true;
   $('tieu').textContent='Chào '+C.ten;$('phu').textContent='Mã của bạn: '+C.ma;$('khoa').hidden=!C.khoa;
-  $('link').textContent=link();$('lx').hidden=!C.xuong;$('lc').hidden=!C.cho;$('tTam').textContent=tien(C.tong.tam);$('tSoat').textContent=tien(C.tong.soat);$('tTra').textContent=tien(C.tong.tra);
-  $('tk').textContent=C.tk?'Tiền về tài khoản '+C.tk+'.':'';$('fNh').hidden=!!C.tk;
+  $('link').textContent=link();$('lx').hidden=!C.xuong;$('cho').hidden=!C.cho;$('lkS').hidden=$('baiS').hidden=$('donS').hidden=C.cho;$('tienS').hidden=X;$('qdL').innerHTML=QD[X?1:0];$('tTam').textContent=tien(C.tong.tam);$('tSoat').textContent=tien(C.tong.soat);$('tTra').textContent=tien(C.tong.tra);
+  $('tk').textContent=C.tk?'Tiền về tài khoản '+C.tk+'.':'';$('fNh').hidden=X||!!C.tk;
   if(!$('bai').childNodes.length||$('bai').dataset.ma!==C.ma){$('bai').dataset.ma=C.ma;$('bai').innerHTML=BAI.map(function(b,i){return'<div class="bai"><img src="img/'+(i+1)+'.jpg" alt="Ảnh áo mẫu '+(i+1)+'" loading="lazy" width="112" height="140"><p>'+esc(b.replace('LINK',link()))+'</p><div class="doi"><button type="button" class="nut" data-bai="'+i+'">Chép bài</button><a class="nut phu" href="img/'+(i+1)+'.jpg" download="ao-gia-dinh-'+(i+1)+'.jpg">Tải ảnh</a></div></div>';}).join('');}
-  $('don').innerHTML=C.ds.length?C.ds.map(function(d){var t=TT[d.tt]||['',''],p=d.tt==='soat'?'Xong ngày '+d.han:d.tt==='tra'?d.tra:d.tt==='huy'?d.ghi:t[1];return'<div class="don"><div><b>'+esc(d.ma)+'</b><small>'+esc(d.tg)+(d.bo?', '+esc(d.bo)+' bộ':'')+'</small></div><div class="p t-'+d.tt+'">'+t[0]+(d.tt==='huy'||d.tt==='cho'?'':' '+tien(d.tien))+(p?'<small>'+esc(p)+'</small>':'')+'</div></div>';}).join(''):'<p class="nho" style="margin:0">Chưa có đơn nào. Bạn gửi link cho 5 người quen trước nhé.</p>';
+  $('don').innerHTML=C.ds.length?C.ds.map(function(d){var t=TT[d.tt]||['',''],p=d.tt==='soat'?'Xong ngày '+d.han:d.tt==='tra'?d.tra:d.tt==='huy'?d.ghi:t[1];if(!d.tien){t=d.tt==='tam'?['Đang may','']:t;p=d.tt==='huy'?p:'';}return'<div class="don"><div><b>'+esc(d.ma)+'</b><small>'+esc(d.tg)+(d.bo?', '+esc(d.bo)+' bộ':'')+'</small></div><div class="p t-'+d.tt+'">'+t[0]+(d.tt==='huy'||d.tt==='cho'||!d.tien?'':' '+tien(d.tien))+(p?'<small>'+esc(p)+'</small>':'')+'</div></div>';}).join(''):'<p class="nho" style="margin:0">Chưa có đơn nào. Bạn gửi link cho 5 người quen trước nhé.</p>';
 }
 /* 4 màn của khách chưa đăng nhập: '' chọn bạn là ai, #ban người bán hàng, #xuong xưởng may, #vao đăng nhập */
-var la='',DAU=[$('tieu').innerHTML,$('phu').textContent],BUOC=[$('buoc').innerHTML,'<li>Điền tên xưởng, địa chỉ, số Zalo. Shop nhắn hỏi giá may rồi duyệt.</li><li>Xưởng đăng link riêng lên Facebook, TikTok, Zalo. Có bài và ảnh sẵn.</li><li>Khách đặt qua link, cọc xong là đơn về xưởng may. Xưởng có tiền may và thêm 50.000đ mỗi đơn khách nhận hàng thành công.</li>'];
+var la='',DAU=[$('tieu').innerHTML,$('phu').textContent],QD=[$('qdL').innerHTML,'<li>Đơn chỉ chuyển cho xưởng sau khi shop đã nhận cọc của khách.</li><li>Xưởng nhận tiền may theo giá đã thống nhất với shop.</li><li>May đúng mẫu, đúng size, đúng ngày hẹn. Kẹt đơn thì báo shop sớm.</li><li>Tên, số điện thoại, địa chỉ khách chỉ dùng để giao áo, không dùng việc khác.</li><li>Khách bấm link của xưởng, đặt trong 30 ngày trên cùng máy vẫn về xưởng. Nếu khách bấm link người khác sau đó thì tính cho người sau.</li>'],BUOC=[$('buoc').innerHTML,'<li>Điền tên xưởng, địa chỉ, số Zalo. Shop nhắn hỏi giá may rồi duyệt.</li><li>Duyệt xong có link riêng, xưởng đăng lên Facebook, TikTok, Zalo. Có bài và ảnh sẵn.</li><li>Khách đặt qua link, cọc xong là đơn về xưởng may. Xưởng may, giao và nhận tiền may.</li>'];
 function man(k){
   if(C)return;la=/^(ban|xuong|vao)$/.test(k)?k:'';vao=la==='vao';var x=la==='xuong',dk=la==='ban'||x;
-  $('chon').hidden=!!la;$('cach').hidden=!dk;$('fDk').hidden=!la;$('qd').hidden=!dk;$('oTen').hidden=vao;$('oDc').hidden=!x;$('lai').hidden=!dk;$('pinN').hidden=vao;$('loi').textContent='';
-  $('tieu').innerHTML=x?'Xưởng may nhận đơn, thêm <em>50.000đ</em> mỗi đơn':DAU[0];$('phu').textContent=x?'Khách tự thiết kế áo và đặt cọc trên trang. Xưởng nhận đơn, may và giao.':DAU[1];
+  $('chon').hidden=!!la;$('cach').hidden=!dk;$('fDk').hidden=!la;$('qd').hidden=!dk;$('oTen').hidden=vao;$('oDc').hidden=!x;$('lai').hidden=!dk;$('pinN').hidden=vao;$('pinN').textContent='Bạn tự đặt 4 số để lần sau vào xem '+(x?'link và đơn.':'tiền.');$('loi').textContent='';
+  $('tieu').innerHTML=x?'Xưởng may có <em>link riêng</em>, nhận đơn riêng':la==='ban'?'Chia sẻ link, nhận <em>50.000đ</em> mỗi đơn':DAU[0];$('phu').textContent=x?'Khách tự thiết kế áo và đặt cọc trên trang. Xưởng nhận đơn, may và giao.':la==='ban'?'Không cần vốn, không ôm hàng. Bên mình lo may, giao và chăm khách.':vao?'Đăng nhập để xem link và đơn của bạn.':DAU[1];$('qdL').innerHTML=QD[x?1:0];
   $('buoc').innerHTML=BUOC[x?1:0];$('lTen').textContent=x?'Tên xưởng':'Tên của bạn';$('ten').autocomplete=x?'organization':'name';
   $('fT').textContent=vao?'Đăng nhập':x?'Đăng ký xưởng may':'Nhận link của bạn';$('gui').textContent=vao?'Vào xem':x?'Đăng ký xưởng':'Nhận link ngay';$('doi').textContent=vao?'Chưa có link? Đăng ký':'Đã có link? Đăng nhập';
 }

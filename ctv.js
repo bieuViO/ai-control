@@ -18,10 +18,11 @@ function ctvLuc(t) { var m = String(t).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s
 function ctvDon(g) { return (DA.ds || []).filter(function (d) { return d.ma === g.don; })[0] || null; }
 function ctvTt(g) {
   var d = ctvDon(g); if (g.tt === "Đã trả") return "tra"; if (g.tt === "Đã hủy" || !d || d.tt === "Hủy") return "huy";
+  if (d.tt === "Hoàn tất" && !g.tien) return "xong";   // đơn từ link xưởng, không có hoa hồng
   if (d.tt === "Hoàn tất") { var t = ctvLuc(g.giao); return t && Date.now() - t >= CTV.NGAY * 864e5 ? "han" : "soat"; }
   return d.tt === "Đang may" || d.tt === "Đang giao" || (d.tt === "Đã xác nhận" && d.nhan > 0) ? "tam" : "cho";
 }
-var CTV_TEN = { cho: "Chờ khách cọc", tam: "Đã cọc, đang làm", soat: "Đang đối soát", han: "Đến hạn trả", tra: "Đã trả", huy: "Đã hủy" };
+var CTV_TEN = { cho: "Chờ khách cọc", tam: "Đã cọc, đang làm", soat: "Đang đối soát", han: "Đến hạn trả", tra: "Đã trả", huy: "Đã hủy", xong: "Hoàn tất" };
 function ctvCua(ma, tt) { return CTV.hh.filter(function (g) { return g.ma === ma && (!tt || ctvTt(g) === tt); }); }
 /* đơn chưa giao may, khách đến từ link của xưởng: trả tên xưởng (máy chủ đã ghi sẵn vào cột Xưởng; anh đổi xưởng khác thì thôi) */
 function ctvXuongDon(d) {
@@ -29,7 +30,7 @@ function ctvXuongDon(d) {
   return c && c.xuong === d.xuong ? c.xuong : "";
 }
 function ctvTinXuong(c, pin) {
-  return "Chào " + c.xuong + ", shop VB gửi link bán áo riêng của xưởng:\n" + DA_WEB + "?ctv=" + c.ma + "\n\nXưởng đăng link này lên Facebook, Zalo. Khách đặt qua link và cọc xong là đơn chuyển thẳng cho xưởng may. Mỗi đơn khách nhận hàng thành công, xưởng có thêm " + daTien(CTV.TIEN) + " ngoài tiền may.\n\nXem đơn, xem tiền, lấy bài viết và ảnh đăng sẵn tại đây:\n" + CTV.WEB + "\nBấm \"Đã có link? Đăng nhập\", số Zalo " + c.sdt + (pin ? ", mã PIN " + pin + ". Xưởng giữ kín mã này." : ", nhập mã PIN của xưởng. Quên mã thì nhắn shop.");
+  return "Chào " + c.xuong + ", shop VB gửi link bán áo riêng của xưởng:\n" + DA_WEB + "?ctv=" + c.ma + "\n\nXưởng đăng link này lên Facebook, Zalo. Khách đặt qua link và cọc xong là đơn chuyển thẳng cho xưởng may. Xưởng nhận tiền may như thường.\n\nXem đơn, lấy bài viết và ảnh đăng sẵn tại đây:\n" + CTV.WEB + "\nBấm \"Đã có link? Đăng nhập\", số Zalo " + c.sdt + (pin ? ", mã PIN " + pin + ". Xưởng giữ kín mã này." : ", nhập mã PIN của xưởng. Quên mã thì nhắn shop.");
 }
 function ctvCong(L) { return L.reduce(function (a, g) { return a + g.tien; }, 0); }
 function ctvSua(tab, row, khoa, ch) { return abhApi("sheet.update", { file: DA.file, tab: tab, row: row, check: { col: 1, value: khoa }, changes: ch }); }
@@ -37,7 +38,7 @@ function ctvTai() {
   return Promise.all([daRead("CTV", 500).catch(function () { return []; }), daRead("HoaHong", 500, "desc").catch(function () { return []; })]).then(function (a) {
     var s = function (v) { return String(v == null ? "" : v).trim(); };
     CTV.ds = a[0].map(function (r) { var c = r.cells || []; return { row: r.row, ma: s(c[0]), ten: s(c[1]), sdt: abhPhone(c[2]), nh: s(c[4]), stk: s(c[5]), chu: s(c[6]), khoa: s(c[8]) === "Khóa", xuong: s(c[9]), xin: s(c[10]) === "Xưởng may" && !s(c[9]), dcx: s(c[11]) }; }).filter(function (x) { return /^[A-Z]{2,8}\d{3,5}$/.test(x.ma); });
-    CTV.hh = a[1].map(function (r) { var c = r.cells || []; return { row: r.row, don: s(c[0]), ma: s(c[1]), tg: s(c[2]), giao: s(c[3]), tt: s(c[4]), tra: s(c[5]), tien: abhNum(c[6]) || CTV.TIEN, ghi: s(c[7]) }; }).filter(function (x) { return /^VB/i.test(x.don); });
+    CTV.hh = a[1].map(function (r) { var c = r.cells || []; return { row: r.row, don: s(c[0]), ma: s(c[1]), tg: s(c[2]), giao: s(c[3]), tt: s(c[4]), tra: s(c[5]), tien: s(c[6]) === "" ? CTV.TIEN : abhNum(c[6]), ghi: s(c[7]) }; }).filter(function (x) { return /^VB/i.test(x.don); });
     /* đơn vừa Hoàn tất: ghi mốc bắt đầu đối soát */
     CTV.hh.filter(function (g) { var d = ctvDon(g); return !g.giao && !g.tt && d && d.tt === "Hoàn tất"; }).slice(0, 10).forEach(function (g) { var n = ctvNay(); g.giao = n; ctvSua("HoaHong", g.row, g.don, [{ col: 4, value: n }]).catch(function () { g.giao = ""; }); });
   });
@@ -54,7 +55,7 @@ function ctvTai() {
   };
   var mo = daMo; daMo = function (row, xem) {
     mo(row, xem); var d = DA.mo; if (!d || d.row !== row) return; var g = CTV.hh.filter(function (x) { return x.don === d.ma; })[0], h = document.querySelector("#sheet .sh-h"); if (!g || !h) return;
-    var c = CTV.ds.filter(function (x) { return x.ma === g.ma; })[0], n = document.createElement("div"); n.className = "note info"; n.textContent = "CTV " + g.ma + (c ? " - " + c.ten : "") + " giới thiệu. Hoa hồng " + daTien(g.tien) + ": " + CTV_TEN[ctvTt(g)].toLowerCase() + "."; h.parentNode.insertBefore(n, h.nextSibling);
+    var c = CTV.ds.filter(function (x) { return x.ma === g.ma; })[0], n = document.createElement("div"); n.className = "note info"; n.textContent = "CTV " + g.ma + (c ? " - " + c.ten : "") + (g.tien ? " giới thiệu. Hoa hồng " + daTien(g.tien) + ": " + CTV_TEN[ctvTt(g)].toLowerCase() + "." : ", khách đến từ link của xưởng."); h.parentNode.insertBefore(n, h.nextSibling);
   };
 })();
 function ctvVe() {
@@ -98,13 +99,13 @@ function ctvMot(ma) {
   var pin = CTV.pin && CTV.pin.ma === ma ? CTV.pin.pin : "", xs = DA.xuong.map(function (x) { return x.ten; }); if (c.xuong && xs.indexOf(c.xuong) < 0) xs.push(c.xuong);
   openSheet(daHead(c.ten + " (" + c.ma + ")") +
     (c.xin ? '<div class="ctv-o"><b>Xưởng chờ duyệt</b><p class="da-hd">' + esc(c.ten) + '<br>' + esc(c.dcx) + '<br>' + esc(c.sdt) + '</p><div class="note" style="margin:8px 0 0">Nhắn Zalo hỏi giá may, xem áo mẫu rồi mới duyệt. Duyệt xong, khách đặt qua link của họ thì đơn về họ may.</div>' + (DA.xuong.some(function (x) { return x.ten === c.ten; }) ? "" : '<div class="abh-two"><div><label for="ctvG1">Giá Mè Âu 1 bộ</label><input id="ctvG1" type="text" inputmode="numeric" placeholder="149.000"></div><div><label for="ctvG2">Giá Airflow 1 bộ</label><input id="ctvG2" type="text" inputmode="numeric" placeholder="171.000"></div></div>') + '<button type="button" class="btn" id="ctvDuyet">Duyệt xưởng</button><button type="button" class="da-lk" id="ctvBan">Không phải xưởng, chỉ cho bán hàng</button></div>' : '') +
-    (c.xuong ? '<div class="ctv-o"><b>Link riêng của ' + esc(c.xuong) + '</b><p class="da-hd">Khách đặt qua link này, anh nhận cọc xong là đơn giao ' + esc(c.xuong) + ' may luôn. Xưởng có thêm ' + daTien(CTV.TIEN) + ' mỗi đơn thành công.</p>' + (pin ? '<div class="note">Mã PIN của xưởng: <b>' + pin + '</b>. Mã chỉ hiện lần này, đã có sẵn trong tin gửi.</div>' : '') + '<button type="button" class="btn" id="ctvGx">Gửi link cho xưởng</button></div>' : '') +
+    (c.xuong ? '<div class="ctv-o"><b>Link riêng của ' + esc(c.xuong) + '</b><p class="da-hd">Khách đặt qua link này, anh nhận cọc xong là đơn giao ' + esc(c.xuong) + ' may luôn. Xưởng có tiền may, không có hoa hồng.</p>' + (pin ? '<div class="note">Mã PIN của xưởng: <b>' + pin + '</b>. Mã chỉ hiện lần này, đã có sẵn trong tin gửi.</div>' : '') + '<button type="button" class="btn" id="ctvGx">Gửi link cho xưởng</button></div>' : '') +
     (tong ? '<div class="ctv-o"><b>Cần trả ' + daTien(tong) + '</b> cho ' + han.length + ' đơn<br>' + (c.stk ? esc(c.nh) + '<br><b>' + esc(c.stk) + '</b><br>' + esc(c.chu) + (dau ? '<div class="note" style="margin:10px 0 0"><b>Lần đầu trả người này.</b> Nhắn Zalo ' + esc(c.sdt) + ' hỏi số tài khoản và tên, khớp với ở trên mới chuyển.</div><button type="button" class="btn sec" id="ctvHoi" style="margin-top:8px">Chép tin hỏi và mở Zalo</button>' : '') + '<div class="abh-row2" style="margin-top:10px"><button type="button" class="btn sec" id="ctvStk" style="margin:0">Chép số TK</button><button type="button" class="btn" id="ctvTra" style="margin:0">Đã chuyển</button></div><p class="da-hd">Kiểm tra khách đã nhận áo rồi mới chuyển. Chuyển xong mới bấm Đã chuyển.</p>' : 'CTV chưa điền tài khoản. Anh nhắn CTV vào trang của họ để điền.') + '</div>' : c.stk ? '<div class="ctv-o">Tài khoản: ' + esc(c.nh) + ", " + esc(c.stk) + ", " + esc(c.chu) + '</div>' : '') +
     '<div class="abh-row2"><a class="btn sec" href="https://zalo.me/' + esc(c.sdt) + '" target="_blank" rel="noopener">Nhắn Zalo</a><button type="button" class="btn sec" id="ctvLk">Chép link CTV</button></div>' +
-    '<div class="ctv-o"><b>Đơn giới thiệu</b>' + (all.length ? all.map(function (g, i) { var t = ctvTt(g), d = ctvDon(g); return '<div class="ctv-d"><div class="h"><span><b>' + esc(g.don) + '</b> ' + (d ? esc(d.ten) : "") + '<br><small>' + esc(g.tg.slice(0, 10)) + (g.ghi ? ", " + esc(g.ghi) : "") + '</small></span><span>' + CTV_TEN[t] + (t === "tra" ? '<br><small>' + esc(g.tra.slice(0, 10)) + '</small>' : '') + '</span></div>' + (t === "tra" || t === "huy" ? '' : '<button type="button" data-huy="' + i + '">Đơn ảo, hủy ' + daTien(g.tien) + '</button>') + '</div>'; }).join("") : '<p class="da-hd">Chưa có đơn.</p>') + '</div>' +
+    '<div class="ctv-o"><b>Đơn giới thiệu</b>' + (all.length ? all.map(function (g, i) { var t = ctvTt(g), d = ctvDon(g); return '<div class="ctv-d"><div class="h"><span><b>' + esc(g.don) + '</b> ' + (d ? esc(d.ten) : "") + '<br><small>' + esc(g.tg.slice(0, 10)) + (g.ghi ? ", " + esc(g.ghi) : "") + '</small></span><span>' + CTV_TEN[t] + (t === "tra" ? '<br><small>' + esc(g.tra.slice(0, 10)) + '</small>' : '') + '</span></div>' + (t === "tra" || t === "huy" || !g.tien ? '' : '<button type="button" data-huy="' + i + '">Đơn ảo, hủy ' + daTien(g.tien) + '</button>') + '</div>'; }).join("") : '<p class="da-hd">Chưa có đơn.</p>') + '</div>' +
     (xs.length ? '<details class="da-sua"><summary>' + (c.xuong ? "Đổi xưởng của link này" : "Người này là xưởng may?") + '</summary><label for="ctvX">Xưởng</label><select id="ctvX"><option value="">Không phải xưởng</option>' + xs.map(function (t) { return '<option' + (t === c.xuong ? " selected" : "") + '>' + esc(t) + '</option>'; }).join("") + '</select><button type="button" class="btn sec" id="ctvXl">Lưu</button></details>' : '') +
     '<button type="button" class="da-lk" id="ctvPin">CTV quên PIN: đặt PIN mới</button><button type="button" class="da-lk" id="ctvKhoa">' + (c.khoa ? "Mở khóa cộng tác viên" : "Khóa cộng tác viên") + '</button><button type="button" class="da-lk" id="ctvLui">← Tất cả cộng tác viên</button>');
-  if (el("ctvBan")) el("ctvBan").onclick = function () { if (!confirm(c.ten + " chỉ là người bán hàng?\nHọ vẫn giữ link và hoa hồng, đơn không tự giao cho họ may.")) return; ctvSua("CTV", c.row, c.ma, [{ col: 11, value: "" }]).then(function () { c.xin = false; toast("Đã để làm người bán hàng"); if (con()) ctvMot(ma); }).catch(loi); };
+  if (el("ctvBan")) el("ctvBan").onclick = function () { if (!confirm(c.ten + " chỉ là người bán hàng?\nHọ có link và 50.000đ mỗi đơn, đơn không tự giao cho họ may.")) return; ctvSua("CTV", c.row, c.ma, [{ col: 11, value: "" }]).then(function () { c.xin = false; toast("Đã để làm người bán hàng"); if (con()) ctvMot(ma); }).catch(loi); };
   if (el("ctvDuyet")) el("ctvDuyet").onclick = function () {
     var n = this, ten = c.ten.replace(/^[=+\-@'\s]+/, ""), co = DA.xuong.some(function (x) { return x.ten === ten; }), g = function (i) { return el(i) ? abhNum(el(i).value) : 0; }, g1 = g("ctvG1"), g2 = g("ctvG2");
     if (!co && !(g1 >= 1000)) { toast("Điền giá may Mè Âu 1 bộ"); el("ctvG1").focus(); return; }

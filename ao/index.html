@@ -2367,7 +2367,7 @@ function theVe(d){var cv=$('#theCv');if(!cv)return;var ve=function(lg){if($('#th
     x.fillStyle=vang(0,0,W,0);x.fillRect(0,0,W,12);x.restore();
     x.strokeStyle='rgba(233,207,134,.75)';x.lineWidth=2.5;x.strokeRect(38,46,W-76,cut-96);
     if(lg){x.save();x.fillStyle='#fff';x.beginPath();x.arc(150,166,68,0,7);x.fill();x.drawImage(lg,150-47,166-54,94,108);x.restore();}
-    chu('Thẻ đơn hàng',246,162,'800 58px '+S,vang(246,110,700,170));chu('Áo gia đình thiết kế riêng',248,212,'600 30px '+F,'#DCE6F5');
+    chu('THẺ ĐƠN HÀNG',W/2,166,'800 62px '+S,vang(280,110,800,170),'center',610);chu('ÁO GIA ĐÌNH THIẾT KẾ RIÊNG',W/2,218,'600 28px '+F,'#DCE6F5','center');
     chu('Mã đơn',84,322,'600 32px '+F,'#B9C9E4');chu(d.ma,80,430,'800 104px '+F,vang(80,340,800,440),'left',920);
     /* trạng thái */
     var tt=theTT(d),cho=d.buoc===1;if(!cho){x.font='800 34px '+F;var w=x.measureText(tt).width+64,ok=d.buoc>=2;x.fillStyle=ok?'#1F8F5F':d.buoc?'#F0D488':'#B3261E';x.beginPath();x.moveTo(84+32,474);x.arcTo(84+w,474,84+w,538,32);x.arcTo(84+w,538,84,538,32);x.arcTo(84,538,84,474,32);x.arcTo(84,474,84+w,474,32);x.closePath();x.fill();chu(tt,84+32,518,'800 34px '+F,ok||!d.buoc?'#fff':'#0E2440');}
@@ -2381,7 +2381,7 @@ function theVe(d){var cv=$('#theCv');if(!cv)return;var ve=function(lg){if($('#th
     var X=474;chu('Quét để xem đơn',X,cut+126,'800 44px '+S,'#0E2440');chu('Nhập số điện thoại đặt hàng',X,cut+176,'400 31px '+F,'#3D4C66');chu('là thấy tiến độ may, giao.',X,cut+218,'400 31px '+F,'#3D4C66');
     x.fillStyle='#D9B45A';x.fillRect(X,cut+250,90,4);chu('Shop hỗ trợ bạn',X,cut+306,'600 31px '+F,'#6B5316');chu('0918 203 603',X,cut+366,'800 58px '+F,'#0E2440');chu('Gọi hoặc nhắn Zalo',X,cut+414,'400 31px '+F,'#3D4C66');
     var lk=theLink(d.ma).replace('https://','');chu(lk,W/2,H-32,'600 29px '+F,'#0B3D91','center');var lw=x.measureText(lk).width;x.fillStyle='#0B3D91';x.fillRect(W/2-lw/2,H-24,lw,2);};
-  var im=new Image(),f=document.fonts&&document.fonts.load?Promise.all([document.fonts.load("800 60px 'Playfair Display'",'Thẻ đơn hàng'),document.fonts.load("800 34px 'Be Vietnam Pro'",'Chờ shop'),document.fonts.load("400 34px 'Be Vietnam Pro'",'Ngày đặt'),document.fonts.load("600 34px 'Be Vietnam Pro'",'Ngày đặt')]).catch(function(){}):Promise.resolve();
+  var im=new Image(),f=document.fonts&&document.fonts.load?Promise.all([document.fonts.load("800 60px 'Playfair Display'",'THẺ ĐƠN HÀNG'),document.fonts.load("800 34px 'Be Vietnam Pro'",'Chờ shop'),document.fonts.load("400 34px 'Be Vietnam Pro'",'Ngày đặt'),document.fonts.load("600 34px 'Be Vietnam Pro'",'Ngày đặt')]).catch(function(){}):Promise.resolve();
   im.onload=function(){ve(im);f.then(function(){ve(im);});};im.onerror=function(){ve(null);};im.src='makan/logo_vb.png';}
 /* ảnh áo: máy chủ chỉ trả khi shop đã nhận cọc. Hiện ảnh ra luôn để máy nào không tự tải thì nhấn giữ lưu được */
 function tcLuuAnh(b){

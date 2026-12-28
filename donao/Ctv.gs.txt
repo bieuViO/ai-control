@@ -10,7 +10,7 @@ var CTV_DK_GIO = 40, CTV_XEM_GIO = 60, CTV_SAI_GIO = 6;     // mỗi giờ: số
 
 function ctvTab_(ss, ten) {
   var s = ss.getSheetByName(ten); if (s) return s;
-  var dau = ten === CTV_TAB ? ['Mã CTV', 'Tên', 'SĐT Zalo', 'PIN (đã khóa)', 'Ngân hàng', 'Số tài khoản', 'Chủ tài khoản', 'Ngày đăng ký', 'Trạng thái']
+  var dau = ten === CTV_TAB ? ['Mã CTV', 'Tên', 'SĐT Zalo', 'PIN (đã khóa)', 'Ngân hàng', 'Số tài khoản', 'Chủ tài khoản', 'Ngày đăng ký', 'Trạng thái', 'Xưởng']
     : ['Mã đơn', 'Mã CTV', 'Ngày đặt', 'Ngày giao', 'Trạng thái', 'Ngày trả', 'Số tiền', 'Ghi chú'];
   s = ss.insertSheet(ten); s.getRange(1, 1, s.getMaxRows(), dau.length).setNumberFormat('@');
   s.getRange(1, 1, 1, dau.length).setValues([dau]).setFontWeight('bold'); s.setFrozenRows(1); return s;
@@ -35,6 +35,11 @@ function ctvGhi_(ss, maDon, ma) {
   ctvThem_(ctvTab_(ss, CTV_HH), [maDon, ma, ctvGio_(), '', '', '', String(CTV_TIEN), '']);
   return ma;
 }
+/** CTV là xưởng may (cột Xưởng do anh Biểu gắn trong AI Control): trả tên xưởng để đơn của khách qua link giao đúng xưởng đó. Xưởng đang tạm nghỉ thì trả '' (anh tự chọn xưởng). */
+function ctvXuong_(ss, ma) {
+  var r = ctvBang_(ctvTab_(ss, CTV_TAB), 10).filter(function (x) { return x[0] === ma; })[0], ten = r ? String(r[9]).trim() : '', sx = ss.getSheetByName(TAB_XUONG); if (!ten || !sx) return '';
+  return ctvBang_(sx, 8).some(function (x) { return String(x[0]).trim() === ten && !/^(không|hết|tạm)/i.test(String(x[7]).trim()); }) ? ten : '';
+}
 /** Trạng thái hoa hồng của 1 đơn. g = dòng HoaHong, d = {tt, nhan} của đơn thật (null nếu đơn đã bị xóa). */
 function ctvTt_(g, d, nay) {
   if (g[4] === 'Đã trả') return 'tra';
@@ -49,7 +54,7 @@ function ctv_(p) {
   if (s(p.website, 50)) return { ok: false, error: 'tu_choi' };
   if (!/^0\d{9}$/.test(sdt)) return { ok: false, error: 'sai_sdt' };
   var ss = SpreadsheetApp.openById(SHEET_ID), sh = ctvTab_(ss, CTV_TAB);
-  var tim = function () { var b = ctvBang_(sh, 9); for (var i = 0; i < b.length; i++) if (ctvSdt_(b[i][2]) === sdt) return { r: b[i], dong: i + 2 }; return null; };
+  var tim = function () { var b = ctvBang_(sh, 10); for (var i = 0; i < b.length; i++) if (ctvSdt_(b[i][2]) === sdt) return { r: b[i], dong: i + 2 }; return null; };
 
   if (p.action === 'ctv_dk') {
     var ten = s(p.ten, 40); if (ten.length < 2) return { ok: false, error: 'thieu_ten' };
@@ -97,5 +102,5 @@ function ctvXem_(ss, r) {
     if (t === 'tam') tong.tam += tien; if (t === 'soat' || t === 'han') tong.soat += tien; if (t === 'tra') tong.tra += tien;
     ds.push({ ma: g[0], tg: g[2].slice(0, 10), tt: t, bo: d ? d.bo : '', tien: tien, han: t === 'soat' ? Utilities.formatDate(new Date(ctvLuc_(g[3]) + CTV_NGAY * 864e5), TZ, 'dd/MM') : '', tra: g[5].slice(0, 10), ghi: t === 'huy' && g[7] ? g[7] : '' });
   });
-  return { ok: true, the: ctvThe_(r), ctv: { ma: r[0], ten: r[1], sdt: ctvSdt_(r[2]), khoa: r[8] === 'Khóa', tk: r[5] ? r[4] + ' ••••' + r[5].trim().slice(-4) : '', tong: tong, soDon: ds.length, ds: ds.reverse().slice(0, 60) } };
+  return { ok: true, the: ctvThe_(r), ctv: { ma: r[0], ten: r[1], sdt: ctvSdt_(r[2]), khoa: r[8] === 'Khóa', xuong: !!String(r[9] || '').trim(), tk: r[5] ? r[4] + ' ••••' + r[5].trim().slice(-4) : '', tong: tong, soDon: ds.length, ds: ds.reverse().slice(0, 60) } };
 }

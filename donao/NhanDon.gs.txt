@@ -84,9 +84,11 @@ function doPost(e) {
     } finally { lock.releaseLock(); }
 
     try { if (p.ctv) d.ctv = ctvGhi_(sh.getParent(), ma, p.ctv); } catch (x) { console.warn('CTV: ' + x); }
+    /* khách qua link của xưởng nào thì ghi sẵn xưởng đó; anh nhận cọc xong AI Control mới giao may */
+    try { if (d.ctv && (d.xuong = ctvXuong_(sh.getParent(), d.ctv))) sh.getRange(timDong_(sh, ma) || dong, 13).setValue(d.xuong); } catch (x) { d.xuong = ''; console.warn('Xưởng CTV: ' + x); }
     // Ảnh và email lỗi thì đơn vẫn đã được ghi
     var link = '', coc = 0;
-    try { coc = tinhCoc_(sh.getParent(), { tong: d.tong + PHI_SHIP, ship: PHI_SHIP, vai: d.vai, bo: d.soBo }); } catch (x) { console.warn('Cọc: ' + x); }
+    try { coc = tinhCoc_(sh.getParent(), { tong: d.tong + PHI_SHIP, ship: PHI_SHIP, vai: d.vai, bo: d.soBo, xuong: d.xuong }); } catch (x) { console.warn('Cọc: ' + x); }
     try { link = luuAnh_(ma, d.anh); if (link) sh.getRange(timDong_(sh, ma) || dong, 19).setValue(link); } catch (x) { console.warn('Ảnh: ' + x); }
     try { baoEmail_(ma, d, link, coc); } catch (x) { console.warn('Email: ' + x); }
     return json_({ ok: true, code: ma, coc: coc });
@@ -108,8 +110,9 @@ function duCoc_(nhan, coc) { return nhan > 0 && nhan >= coc; }
 function tinhCoc_(ss, h) {
   var ao = h.tong - h.ship; if (ao <= 0) return 0;
   var sh = ss.getSheetByName(TAB_XUONG), n = sh ? sh.getLastRow() : 0, ds = n > 1 ? sh.getRange(2, 1, n - 1, 8).getDisplayValues() : [], cot = h.vai === 'Mè Âu' || h.vai === 'Cotton' ? 2 : (h.vai === 'Airflow' ? 3 : -1), so = function (v) { return Number(String(v).replace(/\D/g, '')) || 0; };
+  var cua = h.xuong && ds.filter(function (r) { return cot > 0 && so(r[cot]) > 0 && String(r[0]).trim() === h.xuong; })[0];     // đơn đã có xưởng: tính theo giá xưởng đó
   ds = ds.filter(function (r) { return cot > 0 && so(r[cot]) > 0 && !/^(không|hết|tạm)/i.test(String(r[7]).trim()); });
-  var x = ds.filter(function (r) { return /^makan$/i.test(String(r[0]).trim()); })[0] || ds[0], coc = x ? ao - (so(x[cot]) + so(x[4])) * h.bo : 0;
+  var x = cua || ds.filter(function (r) { return /^makan$/i.test(String(r[0]).trim()); })[0] || ds[0], coc = x ? ao - (so(x[cot]) + so(x[4])) * h.bo : 0;
   return coc > 0 ? coc : Math.ceil(ao * COC_DU_PHONG / 1000) * 1000;
 }
 function tienVe_(raw) {
@@ -198,7 +201,7 @@ function timSdt_(sdt, k, cache) {
 function docDong_(sh, dong) {
   var a = sh.getRange(dong, 1, 1, 18).getDisplayValues()[0], so = function (v) { return Number(String(v).replace(/[^\d]/g, '')) || 0; };
   var sdt = String(a[3]).replace(/\D/g, ''); if (sdt.length === 9) sdt = '0' + sdt;
-  return { ma: a[0], tg: a[1], ten: a[2], sdt: sdt, dc: a[4], mau: a[5], vai: a[6], bo: so(a[7]), ds: a[8], tong: so(a[9]), nhan: so(a[10]), ship: so(a[15]), vd: a[16], tt: String(a[17]).trim() || 'Mới' };
+  return { ma: a[0], tg: a[1], ten: a[2], sdt: sdt, dc: a[4], mau: a[5], vai: a[6], bo: so(a[7]), ds: a[8], tong: so(a[9]), nhan: so(a[10]), xuong: String(a[12]).trim(), ship: so(a[15]), vd: a[16], tt: String(a[17]).trim() || 'Mới' };
 }
 function duocSua_(tt) { return tt === 'Mới' || tt === 'Đã xác nhận'; }
 /** "Bố, số 10, size L, x2" -> {ten, so, size, sl} */
@@ -317,7 +320,7 @@ function baoEmail_(ma, d, link, coc) {
   var tien = d.tong ? tien_(d.tong + PHI_SHIP) : 'chờ báo giá';
   MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'Đơn áo mới ' + ma + ' - ' + tien,
     'Khách: ' + d.ten + '\nSĐT/Zalo: ' + d.sdt + '\nĐịa chỉ: ' + d.diaChi + '\nMẫu: ' + d.mau + '\nVải: ' + d.vai + '\n' + (d.vai === 'Cotton' ? 'Số áo: ' : 'Số bộ: ') + d.soBo + '\n' + d.danhSach +
-    '\nTổng: ' + tien + (coc ? '\nKhách cọc cho anh: ' + tien_(coc) + '\nXưởng thu khi giao: ' + tien_(d.tong + PHI_SHIP - coc) : '') + (d.ghiChu ? '\nGhi chú: ' + d.ghiChu : '') + (d.ctv ? '\nCộng tác viên giới thiệu: ' + d.ctv : '') + (link ? '\nẢnh: ' + link : '') + '\n\nMở AI Control > AI Bán Hàng > Đơn áo để xử lý.');
+    '\nTổng: ' + tien + (coc ? '\nKhách cọc cho anh: ' + tien_(coc) + '\nXưởng thu khi giao: ' + tien_(d.tong + PHI_SHIP - coc) : '') + (d.ghiChu ? '\nGhi chú: ' + d.ghiChu : '') + (d.ctv ? '\nCộng tác viên giới thiệu: ' + d.ctv : '') + (d.xuong ? '\nLink của xưởng ' + d.xuong + ': anh bấm Đã nhận cọc là đơn giao ' + d.xuong + ' may luôn.' : '') + (link ? '\nẢnh: ' + link : '') + '\n\nMở AI Control > AI Bán Hàng > Đơn áo để xử lý.');
 }
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 

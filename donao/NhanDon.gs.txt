@@ -1,6 +1,7 @@
 /**
  * NHẬN ĐƠN ÁO GIA ĐÌNH - VB
- * Trang đặt áo gửi đơn tới đây -> cấp mã đơn (VB2412-01) -> lưu ảnh vào Drive -> ghi tab DonHang -> gửi email báo anh Biểu.
+ * Trang đặt áo gửi đơn tới đây -> cấp mã đơn (VB2412-01) -> lưu ảnh vào Drive -> ghi tab ChoCK (đơn chờ).
+ * Khách bấm "Đã chuyển khoản" -> đơn mới chuyển sang tab DonHang -> gửi email báo anh Biểu (anh chốt 29/12/2026).
  * Khách tra cứu, tự sửa đơn khi chưa may, nhắn shop: phải nhập đúng CẢ mã đơn và SĐT đặt hàng. Địa chỉ trả về có che số nhà.
  * Quên mã đơn: nhập đúng SĐT đặt hàng là mở được đơn (anh Biểu chốt 26/12/2026). Số nhà vẫn che, khách sửa gì shop cũng nhận email.
  *
@@ -17,6 +18,7 @@ var PHI_SHIP = 30000;         // mỗi đơn. Đổi ở đây thì đổi cả 
 var TAB_XUONG = 'Xuong';      // cọc = tổng đơn - phí ship - tiền xưởng. Đổi giá xưởng trong tab này là tiền cọc tự đổi theo
 var COC_DU_PHONG = 0.7;       // mẫu chưa có giá xưởng thì cọc 70% tiền áo
 var TAB_TIN = 'TinNhan';
+var TAB_CHO = 'ChoCK';          // đơn khách chưa bấm Đã chuyển khoản
 var TRAN_SAI = 8;             // tối đa số lần nhập sai SĐT cho 1 mã đơn trong 1 giờ
 var TRAN_TIM = 20;            // tra bằng SĐT: tối đa số lần mỗi SĐT trong 1 giờ
 var TRAN_TIM_CHUNG = 300;     // tra bằng SĐT: tối đa tổng số lần trong 1 giờ, chống dò số hàng loạt
@@ -68,7 +70,7 @@ function doPost(e) {
     try {
       cu = cache.get('req_' + d.reqId);
       if (cu) return json_({ ok: true, code: cu, lap: true });
-      sh = SpreadsheetApp.openById(SHEET_ID).getSheetByName(TAB);
+      sh = tabCho_(SpreadsheetApp.openById(SHEET_ID));
       ma = capMa_();
       if (!ma) return json_({ ok: false, error: 'nhieu_don' });
       dong = dongTrong_(sh);
@@ -76,21 +78,19 @@ function doPost(e) {
         ma, Utilities.formatDate(new Date(), TZ, 'dd/MM/yyyy HH:mm'), sach_(d.ten), "'" + d.sdt, sach_(d.diaChi), sach_(d.mau), sach_(d.vai),
         d.soBo, sach_(d.danhSach), d.tong ? d.tong + PHI_SHIP : 0, 0, '', '', '', 0, PHI_SHIP, '', 'Mới', '', sach_(d.ghiChu), sach_(d.noiDung)
       ]]);
-      sh.getRange(dong, 12).setFormula('=J' + dong + '-K' + dong);
-      sh.getRange(dong, 22).setFormula('=(J' + dong + '-P' + dong + '-N' + dong + ')*(N' + dong + '>0)');
       SpreadsheetApp.flush();
       cache.put('req_' + d.reqId, ma, 21600);
       cache.put(kp, String(n), 3600);
     } finally { lock.releaseLock(); }
 
-    try { if (p.ctv) d.ctv = ctvGhi_(sh.getParent(), ma, p.ctv); } catch (x) { console.warn('CTV: ' + x); }
+    /* mã affiliate giữ ở cột 24, lúc đơn vào DonHang mới ghi hoa hồng */
+    try { d.ctv = p.ctv ? ctvMo_(sh.getParent(), p.ctv) : ''; if (d.ctv) sh.getRange(timDong_(sh, ma) || dong, 24).setValue(d.ctv); } catch (x) { d.ctv = ''; console.warn('CTV: ' + x); }
     /* khách qua link của xưởng nào thì ghi sẵn xưởng đó; anh nhận cọc xong AI Control mới giao may */
     try { if (d.ctv && (d.xuong = ctvXuong_(sh.getParent(), d.ctv))) sh.getRange(timDong_(sh, ma) || dong, 13).setValue(d.xuong); } catch (x) { d.xuong = ''; console.warn('Xưởng CTV: ' + x); }
     // Ảnh và email lỗi thì đơn vẫn đã được ghi
     var link = '', coc = 0;
     try { coc = tinhCoc_(sh.getParent(), { tong: d.tong + PHI_SHIP, ship: PHI_SHIP, vai: d.vai, bo: d.soBo, xuong: d.xuong }); } catch (x) { console.warn('Cọc: ' + x); }
     try { link = luuAnh_(ma, d.anh); if (link) sh.getRange(timDong_(sh, ma) || dong, 19).setValue(link); } catch (x) { console.warn('Ảnh: ' + x); }
-    try { baoEmail_(ma, d, link, coc); } catch (x) { console.warn('Email: ' + x); }
     return json_({ ok: true, code: ma, coc: coc });
   } catch (err) {
     console.error(err && err.stack || err);
@@ -128,7 +128,9 @@ function tienVe_(raw) {
   var ss, sh, dong, h, coc = 0;
   try {
     if (cache.get(kc)) return { ok: true, lap: true };                 // cùng 1 thông báo gửi 2 lần
-    ss = SpreadsheetApp.openById(SHEET_ID); sh = ss.getSheetByName(TAB); dong = t.ma ? timDong_(sh, t.ma) : 0; h = dong ? docDong_(sh, dong) : null;
+    ss = SpreadsheetApp.openById(SHEET_ID); sh = ss.getSheetByName(TAB); dong = t.ma ? timDong_(sh, t.ma) : 0;
+    if (t.ma && !dong) { var v = timDon_(ss, t.ma); if (v.cho) dong = vaoDon_(ss, v.dong); }   // tiền về mà khách quên bấm: tự đưa đơn vào
+    h = dong ? docDong_(sh, dong) : null;
     if (h && h.tt !== 'Hủy') {
       sh.getRange(dong, 11).setValue(h.nhan + t.so); coc = tinhCoc_(ss, h); if (h.tt === 'Mới' && duCoc_(h.nhan + t.so, coc)) sh.getRange(dong, 18).setValue('Đã xác nhận');
       ghiTin_(ss.getSheetByName(TAB_TIN), h.ma, 'Hệ thống', 'Đã nhận ' + tien_(t.so) + ' qua MoMo.', 'x'); SpreadsheetApp.flush();
@@ -150,19 +152,22 @@ function khach_(p) {
   if (!/^VB\d{4}-[A-Z0-9]{1,6}$/.test(ma) || !/^0\d{9}$/.test(sdt)) return { ok: false, error: 'khong_thay' };
   var ks = 'sai_' + ma, sai = Number(cache.get(ks) || 0);
   if (sai >= TRAN_SAI) return { ok: false, error: 'thu_lai_sau' };
-  var ss = SpreadsheetApp.openById(SHEET_ID), sh = ss.getSheetByName(TAB), dong = timDong_(sh, ma), h = dong ? docDong_(sh, dong) : null;
+  var ss = SpreadsheetApp.openById(SHEET_ID), v = timDon_(ss, ma), sh = v.sh, dong = v.dong, h = dong ? docDong_(sh, dong) : null;
   if (!h || h.sdt !== sdt) { cache.put(ks, String(sai + 1), 3600); return { ok: false, error: 'khong_thay' }; }
   var tin = ss.getSheetByName(TAB_TIN);
   if (p.action === 'tracuu') return traDon_(h, tin);
   if (p.action === 'anh') return anhKhach_(h, tinhCoc_(ss, h), Math.max(0, Math.min(5, Number(p.i) || 0)), cache);
   if (p.action !== 'sua' && p.action !== 'nhan') return { ok: false, error: 'tu_choi' };
 
-  var kt = 'tin_' + ma, n = Number(cache.get(kt) || 0) + 1;
-  if (n > TRAN_TIN) return { ok: false, error: 'nhieu_tin' };
+  var kt = 'tin_' + ma, n = Number(cache.get(kt) || 0) + 1, vao = v.cho && p.action === 'nhan' && /^Tôi đã chuyển khoản/.test(s(p.nd, 500)), ghi = '', ctv = '';
+  if (n > TRAN_TIN && !vao) return { ok: false, error: 'nhieu_tin' };
   var lock = LockService.getScriptLock(), bao = '';
   lock.waitLock(20000);
   try {
-    dong = timDong_(sh, ma); h = docDong_(sh, dong);                  // đọc lại sau khi khóa
+    v = timDon_(ss, ma); sh = v.sh; dong = v.dong; if (!dong) return { ok: false, error: 'khong_thay' };   // đọc lại sau khi khóa
+    vao = vao && v.cho;
+    if (vao) { var q = sh.getRange(dong, 20, 1, 5).getDisplayValues()[0]; ghi = q[0]; ctv = q[4]; dong = vaoDon_(ss, dong); sh = ss.getSheetByName(TAB); v.cho = false; }
+    h = docDong_(sh, dong);
     if (p.action === 'nhan') {
       var nd = s(p.nd, 500); if (nd.length < 2) return { ok: false, error: 'thieu_nd' };
       ghiTin_(tin, ma, 'Khách', nd, ''); bao = nd;
@@ -177,27 +182,58 @@ function khach_(p) {
     SpreadsheetApp.flush(); cache.put(kt, String(n), 3600);
     h = docDong_(sh, dong);
   } finally { lock.releaseLock(); }
-  try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), (p.action === 'nhan' ? 'Khách nhắn đơn ' : 'Khách sửa đơn ') + ma, h.ten + ' - ' + h.sdt + '\n\n' + bao + '\n\nMở AI Control > AI Bán Hàng > Đơn áo để xem.'); } catch (x) { console.warn('Email: ' + x); }
+  if (vao) {
+    try { baoEmail_(ma, { ten: h.ten, sdt: h.sdt, diaChi: h.dc, mau: h.mau, vai: h.vai, soBo: h.bo, danhSach: h.ds, tong: h.tong ? h.tong - PHI_SHIP : 0, ghiChu: ghi, ctv: ctv, xuong: h.xuong }, h.anh, tinhCoc_(ss, h)); } catch (x) { console.warn('Email: ' + x); }
+    return traDon_(h, tin);
+  }
+  if (v.cho && p.action === 'sua') return traDon_(h, tin);   // đơn chờ khách tự sửa: chưa cần báo anh
+  try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), (p.action === 'nhan' ? 'Khách nhắn đơn ' : 'Khách sửa đơn ') + ma, h.ten + ' - ' + h.sdt + '\n\n' + bao + (v.cho ? '\n\nKhách này CHƯA bấm Đã chuyển khoản. Xem trong AI Control > Đơn áo, mục Khách chưa chuyển khoản.' : '\n\nMở AI Control > AI Bán Hàng > Đơn áo để xem.')); } catch (x) { console.warn('Email: ' + x); }
   return traDon_(h, tin);
 }
+/* ===== Đơn chờ: khách chưa bấm "Đã chuyển khoản" thì nằm ở tab ChoCK, không vào AI Control, không báo email ===== */
+function tabCho_(ss) {
+  var c = ss.getSheetByName(TAB_CHO); if (c) return c;
+  c = ss.insertSheet(TAB_CHO, ss.getNumSheets()); var dau = ss.getSheetByName(TAB).getRange(1, 1, 1, 21).getDisplayValues()[0].concat(['', '', 'Mã affiliate']);
+  c.getRange(1, 1, 1, 24).setValues([dau]).setFontWeight('bold'); c.setFrozenRows(1); c.getRange(2, 2, c.getMaxRows() - 1, 1).setNumberFormat('dd/MM/yyyy HH:mm'); return c;
+}
+function timDon_(ss, ma) {
+  var sh = ss.getSheetByName(TAB), dong = timDong_(sh, ma); if (dong) return { sh: sh, dong: dong, cho: false };
+  var c = ss.getSheetByName(TAB_CHO), r = c ? timDong_(c, ma) : 0; return r ? { sh: c, dong: r, cho: true } : { sh: sh, dong: 0, cho: false };
+}
+/** Chuyển 1 dòng từ ChoCK sang DonHang (phải đang giữ khóa). Trả số dòng mới. */
+function vaoDon_(ss, r) {
+  var c = ss.getSheetByName(TAB_CHO), sh = ss.getSheetByName(TAB), ma = c.getRange(r, 1).getValue(), ctv = String(c.getRange(r, 24).getValue()).trim(), dong = timDong_(sh, ma);
+  if (!dong) {
+    dong = dongTrong_(sh); c.getRange(r, 1, 1, 21).copyTo(sh.getRange(dong, 1, 1, 21), SpreadsheetApp.CopyPasteType.PASTE_VALUES, false);
+    sh.getRange(dong, 12).setFormula('=J' + dong + '-K' + dong);
+    sh.getRange(dong, 22).setFormula('=(J' + dong + '-P' + dong + '-N' + dong + ')*(N' + dong + '>0)');
+    SpreadsheetApp.flush(); if (sh.getRange(dong, 1).getValue() !== ma) throw new Error('Chưa chuyển được đơn ' + ma);
+    try { if (ctv) ctvGhi_(ss, ma, ctv); } catch (x) { console.warn('CTV: ' + x); }
+  }
+  c.getRange(r, 1, 1, 24).clearContent(); SpreadsheetApp.flush(); return dong;
+}
+/** Mã affiliate còn dùng được thì trả lại mã, không thì ''. */
+function ctvMo_(ss, ma) { ma = String(ma || '').toUpperCase(); return /^[A-Z]{2,8}\d{3,5}$/.test(ma) && ctvBang_(ctvTab_(ss, CTV_TAB), 11).some(function (x) { return x[0] === ma && x[8] !== 'Khóa'; }) ? ma : ''; }
+/** VB2912-03 -> số để xếp cũ trước mới sau trong cùng năm. */
+function thuTu_(ma) { var m = String(ma).match(/^VB(\d\d)(\d\d)-(\d+)/); return m ? (Number(m[2]) * 100 + Number(m[1])) * 1000 + Number(m[3]) : 0; }
+
 /** Quên mã đơn: tra bằng SĐT. Có 1 đơn thì mở luôn; nhiều đơn thì trả danh sách, gửi lại k (đơn nào) để mở. */
 function timSdt_(sdt, k, cache) {
   if (!/^0\d{9}$/.test(sdt)) return { ok: false, error: 'khong_co_don' };
   var kc = 'tim_' + sdt, n = Number(cache.get(kc) || 0) + 1, gio = 'timc_' + Math.floor(Date.now() / 3600000), c = Number(cache.get(gio) || 0) + 1;
   if (n > TRAN_TIM || c > TRAN_TIM_CHUNG) return { ok: false, error: 'thu_lai_sau' };
   cache.put(kc, String(n), 3600); cache.put(gio, String(c), 3600);
-  var ss = SpreadsheetApp.openById(SHEET_ID), sh = ss.getSheetByName(TAB), cuoi = dongTrong_(sh) - 1, dem = {}, ds = [];
-  if (cuoi < 2) return { ok: false, error: 'khong_co_don' };
-  sh.getRange(2, 4, cuoi - 1, 1).getDisplayValues().forEach(function (r, i) {
+  var ss = SpreadsheetApp.openById(SHEET_ID), dem = {}, ds = [];
+  [ss.getSheetByName(TAB), ss.getSheetByName(TAB_CHO)].forEach(function (sh) { var cuoi = sh ? dongTrong_(sh) - 1 : 0; if (cuoi < 2) return; sh.getRange(2, 4, cuoi - 1, 1).getDisplayValues().forEach(function (r, i) {
     var x = String(r[0]).replace(/\D/g, ''); if (x.length === 9) x = '0' + x; if (x !== sdt) return;
     var h = docDong_(sh, i + 2); if (!h.ma) return; dem[h.tg] = (dem[h.tg] || 0) + 1; h.k = h.tg + '|' + dem[h.tg]; ds.push(h);
-  });
+  }); });
   if (!ds.length) return { ok: false, error: 'khong_co_don' };
   if (k || ds.length === 1) {
     var mo = k ? ds.filter(function (q) { return q.k === k; })[0] : ds[0];
     return mo ? traDon_(mo, ss.getSheetByName(TAB_TIN)) : { ok: false, error: 'khong_thay' };
   }
-  return { ok: true, ds: ds.slice(-8).reverse().map(function (h) { return { k: h.k, tg: h.tg, mau: h.mau.replace(/^(KH\d+|COTTON)\s*-\s*/, ''), bo: h.bo, buoc: buoc_(h, h.nhan > 0 ? tinhCoc_(ss, h) : 0) }; }) };
+  return { ok: true, ds: ds.sort(function (a, b) { return thuTu_(a.ma) - thuTu_(b.ma); }).slice(-8).reverse().map(function (h) { return { k: h.k, tg: h.tg, mau: h.mau.replace(/^(KH\d+|COTTON)\s*-\s*/, ''), bo: h.bo, buoc: buoc_(h, h.nhan > 0 ? tinhCoc_(ss, h) : 0) }; }) };
 }
 function docDong_(sh, dong) {
   var a = sh.getRange(dong, 1, 1, 19).getDisplayValues()[0], so = function (v) { return Number(String(v).replace(/[^\d]/g, '')) || 0; };

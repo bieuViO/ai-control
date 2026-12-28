@@ -501,6 +501,7 @@ body:not(.vtool) #tool,.vtool:not([data-bk="1"]) .gt,.vtool:not(.mkmode) .gt,.vt
 .bsz{width:100%;border-collapse:collapse;margin:0 0 12px;border:1.5px solid var(--line);border-radius:12px;border-spacing:0;overflow:hidden;font-size:16px;color:var(--navy)}.bsz th{background:var(--navy);color:#fff;font-size:13px;font-weight:700;text-align:left;padding:6px 12px}.bsz td{padding:7px 12px;border-top:1px solid var(--line);font-weight:700}.bsz .so{text-align:center;width:56px;font-variant-numeric:tabular-nums}.bsz .sz small{margin-left:7px;font-weight:500;font-size:13.5px;color:#4A5A75;white-space:nowrap}.bsz td:first-child{overflow-wrap:anywhere}
 .tc p.tc-ma{display:block;margin:2px 0 0;font-size:15px;color:#4A5A75}.tcb{display:flex;list-style:none;margin:16px 0 12px;padding:0}.tcb li{flex:1;min-width:0;position:relative;padding:0 3px;font-size:14px;line-height:1.3;font-weight:700;color:#5B6B86;text-align:center}.tcb li+li::before{content:'';position:absolute;left:calc(-50% + 21px);right:calc(50% + 21px);top:15px;height:4px;border-radius:9px;background:#C9D6EA}.tcb i{display:flex;align-items:center;justify-content:center;width:34px;height:34px;margin:0 auto 5px;box-sizing:border-box;border:2px solid #B9C8E0;border-radius:50%;background:#fff;font-style:normal;font-size:15px;font-weight:800}.tcb .x{color:#0E6B4C}.tcb .x i{background:#0E6B4C;border-color:#0E6B4C;color:#fff}.tcb .x+li::before{background:#0E6B4C}.tcb .n{color:var(--navy);font-weight:800}.tcb .n i{background:var(--goldD);border-color:var(--goldD);color:#fff}@media (max-width:480px){.tcb li{font-size:12.5px}}
 .tc-tt{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;font-size:19px;font-weight:800;color:var(--navy)}.tc-tt small{display:block;font-size:14px;font-weight:500;color:#4A5A75}.tc-tt button{flex:none;min-height:44px;padding:0 4px;border:0;background:none;font:inherit;font-size:14px;font-weight:700;color:var(--navy);cursor:pointer}
+.tc-nho{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#FFF6DC;font-size:15px;text-align:center;color:#5A4308}
 .tc-ht{margin-top:4px;padding:18px 16px 12px;border-radius:16px;background:#EDF8F2;text-align:center}.tc-ht>i{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 8px;border-radius:50%;background:#1F8F5F;color:#fff;font-style:normal;font-size:28px;font-weight:800}.tc-ht h3{margin:0;font-size:23px;color:#0E5A3C}.tc-ht p{margin:4px 0 0;font-size:15px;color:#33465F}.tc-ht ol{list-style:none;margin:14px 0 4px;padding:0;text-align:left;background:#fff;border-radius:12px}.tc-ht li{display:flex;align-items:center;gap:12px;padding:12px 14px;font-size:15.5px;color:var(--navy)}.tc-ht li+li{border-top:1px solid var(--line)}.tc-ht li b{flex:0 0 76px;font-size:17px;font-weight:800;color:#0E5A3C;white-space:nowrap}.tc-ht .lnk{min-height:44px}
 .the{position:relative;margin:12px auto 0;max-width:430px}.the a{position:absolute;border-radius:8px}.the-l{left:12%;right:12%;bottom:0;height:46px}.the-q{left:7%;top:70.9%;width:32.4%;height:23.4%}.the canvas{display:block;width:100%;height:auto;filter:drop-shadow(0 12px 22px rgba(14,36,64,.28))}.the-n{max-width:430px;margin:14px auto 4px}
 .tc-ds{display:flex;flex-direction:column;gap:10px;margin-top:10px}.tc-do{border:1.5px solid #C9D4E5;border-radius:12px;overflow:hidden}.tc-do.on{border-color:var(--navy)}
@@ -620,7 +621,7 @@ img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}.qrs,.tc-qr img,#th
   <h2>Câu hỏi thường gặp</h2>
   <div class="qa">
     <div><b>Đặt tối thiểu bao nhiêu áo?</b>Mẫu có sẵn (bộ áo + quần): từ 3 bộ mỗi mẫu. Áo thun cotton: từ 3 áo. Áo thiết kế từ áo trắng: từ 2 áo. Mỗi người chọn size, tên và số riêng.</div>
-    <div><b>Khi nào tôi biết giá?</b>Giá tùy số người, size và loại vải. Bạn chọn mẫu, chỉnh áo ưng ý, phần Thanh toán hiện đủ tiền áo, phí ship, tiền cọc và tiền trả khi nhận hàng. Xem rõ rồi mới bấm gửi đơn. Bạn chỉ cọc trước một phần, còn lại trả khi nhận hàng. Áo in tên riêng nên không hoàn cọc nếu bạn không nhận hàng. Áo may sai hoặc lỗi thì bên mình đổi hoặc hoàn tiền.</div>
+    <div><b>Khi nào tôi biết giá?</b>Giá tùy số người, size và loại vải. Bạn chọn mẫu, chỉnh áo ưng ý, phần Thanh toán hiện đủ tiền áo, phí ship, tiền cọc và tiền trả khi nhận hàng. Xem rõ rồi mới đặt cọc. Bạn chỉ cọc trước một phần, còn lại trả khi nhận hàng. Áo in tên riêng nên không hoàn cọc nếu bạn không nhận hàng. Áo may sai hoặc lỗi thì bên mình đổi hoặc hoàn tiền.</div>
     <div><b>Bao lâu nhận được áo?</b>Từ 2-5 ngày, tùy số lượng áo và nơi nhận. Riêng áo mặc Tết, bạn chốt đơn chậm nhất ngày 20 tháng Chạp (27/1/2027), nhà ở xa nên đặt sớm hơn vài ngày.</div>
     <div><b>Có xem trước khi may không?</b>Có. Ảnh áo hiện ngay khi bạn thiết kế. Đặt xong, bạn vẫn tự sửa được tên, số, size ở mục Tra cứu đơn hàng tới khi áo vào may.</div>
     <div><b>Có thêm chữ lên áo được không?</b>Có. Ở bước Đặt may, bạn gõ tên từng người, chọn 1 trong 20 kiểu chữ và màu. Tên in sau lưng áo.</div>
@@ -859,8 +860,8 @@ function tienCoc(t){return Math.ceil(t*COC/1000)*1000;}
 function cocNay(){return MK()?mkCoc():tienCoc(unitPrice()*totalQty());}
 function cocText(t){var c=t?cocNay():0;return c?' Cọc trước '+money(c)+', còn '+money(t+SHIP-c)+' trả khi nhận hàng.':'';}
 var KHONG_HOAN='Áo in tên riêng nên không hoàn cọc nếu bạn không nhận hàng. Áo may sai hoặc lỗi thì bên mình đổi hoặc hoàn tiền.';
-function maCK(){return WEBHOOK_URL&&!state.sent?'mã đơn (hiện sau khi bạn bấm Gửi đơn)':(state.sent||orderCode());}
-var PAY={bank:'Vietcombank, quét bằng app ngân hàng bất kỳ',acc:'1065282044',owner:'HO KINH DOANH SHOP PALTAL',ngan:'SHOP PALTAL',deposit:'',qr:'qr_vcb.png',goc:'00020101021138540010A00000072701240006970436011010652820440208QRIBFTTA53037045802VN6304545D'};
+function maCK(){return WEBHOOK_URL&&!state.sent?'mã đơn (hiện cùng mã QR ở bước đặt cọc)':(state.sent||orderCode());}
+var PAY={bank:'Vietcombank, quét bằng app ngân hàng bất kỳ',acc:'1065282044',owner:'HO KINH DOANH SHOP PALTAL',ngan:'HỘ KINH DOANH SHOP PALTAL',deposit:'',qr:'qr_vcb.png',goc:'00020101021138540010A00000072701240006970436011010652820440208QRIBFTTA53037045802VN6304545D'};
 function totalQty(){return state.rows.reduce(function(a,r){return a+(r.qty||0);},0);}
 function orderCode(){if(!state.code){var d=new Date();state.code='VB'+('0'+d.getDate()).slice(-2)+('0'+(d.getMonth()+1)).slice(-2)+'-Z'+Math.floor(1000+Math.random()*9000);}return state.code;}
 /* GIÁ MẪU CÓ SẴN (bộ áo + quần). Đổi giá: chỉ sửa 3 số ở đây, cả trang tự cập nhật.
@@ -1333,7 +1334,7 @@ function specText(){
   if(!WEBHOOK_URL||state.sent||state.zfb)L.push('Mã đơn: '+(state.sent||orderCode()));
   return L.join('\n');
 }
-function payText(){var q=totalQty();if(MK())return (mkTotal()?'Tổng thanh toán: '+money(mkTotal()+SHIP)+' (đã gồm ship '+money(SHIP)+').'+cocText(mkTotal())+' ':'')+(WEBHOOK_URL?'Bấm Gửi đơn để nhận mã, rồi quét mã QR để chuyển khoản (':'Bên mình xác nhận đơn và phí ship qua Zalo trước. Sau khi bạn đồng ý, quét mã QR để chuyển khoản (')+PAY.bank+'), chủ tài khoản '+PAY.owner+'. Nội dung chuyển khoản: '+maCK()+'. '+KHONG_HOAN;return 'Quét mã QR để chuyển khoản ('+PAY.bank+'), chủ tài khoản '+PAY.owner+(PAY.acc?', STK '+PAY.acc:'')+'. Nội dung chuyển khoản: '+maCK()+'. Số tiền: '+money(unitPrice()*q+SHIP)+' (đã gồm ship '+money(SHIP)+').'+cocText(unitPrice()*q)+' '+KHONG_HOAN;}
+function payText(){var q=totalQty();if(MK())return (mkTotal()?'Tổng thanh toán: '+money(mkTotal()+SHIP)+' (đã gồm ship '+money(SHIP)+').'+cocText(mkTotal())+' ':'')+(WEBHOOK_URL?'Bấm Tiếp tục đặt cọc để hiện mã QR, quét để chuyển khoản (':'Bên mình xác nhận đơn và phí ship qua Zalo trước. Sau khi bạn đồng ý, quét mã QR để chuyển khoản (')+PAY.bank+'), chủ tài khoản '+PAY.owner+'. Nội dung chuyển khoản: '+maCK()+'. '+KHONG_HOAN;return 'Quét mã QR để chuyển khoản ('+PAY.bank+'), chủ tài khoản '+PAY.owner+(PAY.acc?', STK '+PAY.acc:'')+'. Nội dung chuyển khoản: '+maCK()+'. Số tiền: '+money(unitPrice()*q+SHIP)+' (đã gồm ship '+money(SHIP)+').'+cocText(unitPrice()*q)+' '+KHONG_HOAN;}
 function ctlDat(){
   /* mỗi bước 1 màn; mẫu có sẵn đủ 4 bước, áo tự thiết kế vào thẳng bước 2 */
   var cu=state.cust,dau=function(b,t,g){return '<section class="bk" data-b="'+b+'"><h2 class="bkt">'+t+'</h2>'+(g?'<p class="bkg">'+g+'</p>':'');};
@@ -1354,10 +1355,10 @@ function ctlDat(){
   if(!MK())h+='<div class="lbl">🖼 Ảnh thiết kế hoàn chỉnh <small>(gửi kèm đơn)</small></div><div class="shots"><figure><img id="imgF" alt="Ảnh áo mặt trước" width="537" height="674"><figcaption>Mặt trước</figcaption></figure><figure><img id="imgB" alt="Ảnh áo mặt sau" width="537" height="674"><figcaption>Mặt sau</figcaption></figure></div>';
   h+='<div class="payqr">'+(WEBHOOK_URL?'':'<img src="'+PAY.qr+'" alt="Mã QR chuyển khoản VietQR, chủ tài khoản '+PAY.owner+'" width="160" height="204" loading="lazy">')+'<div id="payBox" style="flex:1">'+payHtml()+'</div></div>';
   h+='<label class="dongy"><input type="checkbox" id="dongy" data-in="dongy"'+(state.dongy?' checked':'')+'><span>Tôi đã kiểm tra đúng'+(laCt()?', hình in là hình tôi được phép dùng':'')+'. Không nhận hàng thì không hoàn cọc.</span></label>';
-  h+='<p class="note" id="orderMsg" role="status">'+(WEBHOOK_URL?'Gửi đơn xong sẽ hiện mã QR để đặt cọc.':'Bấm gửi: trang chép sẵn nội dung đơn, bạn dán vào Zalo và gửi kèm ảnh áo.')+'</p>';
+  h+='<p class="note" id="orderMsg" role="status">'+(WEBHOOK_URL?'Bấm Tiếp tục đặt cọc để hiện mã QR chuyển khoản.':'Bấm gửi: trang chép sẵn nội dung đơn, bạn dán vào Zalo và gửi kèm ảnh áo.')+'</p>';
   h+='<p class="zphu"><a href="https://zalo.me/0918203603" id="zaloOrder" target="_blank" rel="noopener">Cần giúp? Nhắn Zalo 0918 203 603</a></p>';
   h+='<details class="mkmore" id="ctBox"><summary>Thông số chi tiết</summary><textarea id="specBox" readonly aria-label="Thông số đặt hàng">'+esc(specText())+'</textarea><button type="button" class="btn ghost" id="btnCopy" data-act="copy">Sao chép thông số</button></details></section>';
-  h+='<div class="bknav"><button type="button" class="btn ghost lui" data-act="bklui" id="bkLui">Quay lại</button><button type="button" class="btn toi" data-act="bktoi" id="bkToi">Tiếp tục</button><button type="button" class="btn gold toi" id="btnSend" data-act="send">Gửi đơn đặt hàng</button></div>';
+  h+='<div class="bknav"><button type="button" class="btn ghost lui" data-act="bklui" id="bkLui">Quay lại</button><button type="button" class="btn toi" data-act="bktoi" id="bkToi">Tiếp tục</button><button type="button" class="btn gold toi" id="btnSend" data-act="send">Tiếp tục đặt cọc</button></div>';
   return h;
 }
 function svgToPng(face,cb){
@@ -1409,10 +1410,10 @@ function bkVe(){var B=document.body,o=state.tab==='dat';if(!o){delete B.dataset.
   state.bk=Math.max(bkDau(),Math.min(4,state.bk||bkDau()));state.bkMax=Math.max(state.bkMax||0,state.bk);B.dataset.bk=state.bk;B.classList.toggle('mksua',!!MK()&&state.bk===1);
   var l=$('#bkp');if(l)l.innerHTML=bkThanh(state.bk);
   var q=$('#bkLui');if(q)q.textContent=MK()&&state.bk===1?'Mẫu khác':'Quay lại';
-  if(state.bk===4){if(laCt())state.ttAnh=COT.nho(240);else if(MK()){try{var c=document.createElement('canvas');c.width=c.height=240;c.getContext('2d').drawImage($('#mkview'),0,0,240,240);state.ttAnh=c.toDataURL('image/jpeg',.85);}catch(e){}}var t=$('#tomtat');if(t)t.outerHTML=tomTat();syncOrder();}}
+  if(state.bk===4){if(laCt())state.ttAnh=COT.nho(240);else if(MK()){try{var c=document.createElement('canvas');c.width=c.height=240;var c2=c.getContext('2d');c2.drawImage($('#mkview'),0,0,240,240);if(c2.getImageData(120,100,1,1).data[3]<9){state.ttAnh='';if((state.ttLan=(state.ttLan||0)+1)<20)setTimeout(function(){if(state.bk===4)bkVe();},500);}else{state.ttLan=0;state.ttAnh=c.toDataURL('image/jpeg',.85);} /* vừa tải lại trang, áo chưa vẽ xong: chờ rồi vẽ lại, không để ô đen */}catch(e){}}var t=$('#tomtat');if(t)t.outerHTML=tomTat();syncOrder();}}
 /* đi tới bước b; ghi vào lịch sử để nút Back của điện thoại lùi đúng 1 bước */
 function vDau(){var g=$('.gt'),t=$('#tool');window.scrollTo({top:document.body.classList.contains('vtool')&&g&&g.offsetHeight?t.getBoundingClientRect().top+window.scrollY:0,behavior:'instant'});}
-function bkDi(b,khongGhi){var gu=$('#btnSend');if(gu&&gu.dataset.act==='bkmau'){gu.dataset.act='send';gu.textContent='Gửi đơn đặt hàng';var om=$('#orderMsg');if(om)om.textContent='';} /* khách quay lại sửa đơn vừa gửi thì nút về lại Gửi đơn */var cu=state.bk;state.bk=b;if(b>1&&MK()){state.mkItem=null;state.mkFlash=null;mkPaint();}else if(laCt())COT.ve();bkVe();if(!khongGhi&&b!==cu)try{history.pushState({v:'tool',b:b,p:cu},'');}catch(e){}vDau();}
+function bkDi(b,khongGhi){var gu=$('#btnSend');if(gu&&(gu.dataset.act==='bkmau'||/^Mở mã/.test(gu.textContent))){gu.dataset.act='send';gu.textContent='Tiếp tục đặt cọc';var om=$('#orderMsg');if(om)om.textContent='';} /* khách quay lại sửa đơn vừa gửi thì nút về lại Gửi đơn */var cu=state.bk;state.bk=b;if(b>1&&MK()){state.mkItem=null;state.mkFlash=null;mkPaint();}else if(laCt())COT.ve();bkVe();if(!khongGhi&&b!==cu)try{history.pushState({v:'tool',b:b,p:cu},'');}catch(e){}vDau();}
 /* bước b còn thiếu gì? chỉ báo đỏ các ô của bước đó */
 function bkThieu(b){thieu();document.querySelectorAll('.loi').forEach(function(x){var k=x.closest('.bk');if(!k||+k.dataset.b!==b){x.classList.remove('loi');var n=(x.parentNode.classList.contains('addr2')?x.parentNode:x).nextElementSibling;if(n&&n.classList.contains('ferr'))n.remove();}});
   var l=document.querySelector('.loi');if(!l)return false;l.scrollIntoView({block:'center',behavior:'smooth'});if(/^(INPUT|SELECT)$/.test(l.tagName))l.focus({preventScroll:true});return true;}
@@ -1445,7 +1446,7 @@ function thieu(){
   if(!/^0\d{9}$/.test(ph)){err.push('số điện thoại (10 số, bắt đầu bằng 0)');baoThieu('#cp','Số điện thoại cần 10 số, bắt đầu bằng 0.');}
   if(!cu.prov){err.push('tỉnh/thành phố');baoThieu('#cprov','Bạn chọn tỉnh/thành phố.');}else if(!cu.ward){err.push('phường/xã');baoThieu('#cward','Bạn chọn phường/xã.');}
   if(cu.street.trim().length<3){err.push('số nhà, tên đường');baoThieu('#ca','Bạn nhập số nhà, tên đường hoặc ấp/khu phố.');}
-  if(!err.length&&!state.dongy){var dg=$('#dongy').closest('.dongy');dg.classList.add('loi');var m0=document.createElement('p');m0.className='ferr';m0.textContent='Bạn tích ô này để gửi đơn.';dg.insertAdjacentElement('afterend',m0);err.push('ô "Tôi đã kiểm tra đúng"');}
+  if(!err.length&&!state.dongy){var dg=$('#dongy').closest('.dongy');dg.classList.add('loi');var m0=document.createElement('p');m0.className='ferr';m0.textContent='Bạn tích ô này để tiếp tục.';dg.insertAdjacentElement('afterend',m0);err.push('ô "Tôi đã kiểm tra đúng"');}
   return err;
 }
 function sendOrder(){
@@ -1457,19 +1458,19 @@ function sendOrder(){
     if(!WEBHOOK_URL){zaloOrder(msg,imgs&&imgs.front);return;}
     /* cùng nội dung thì giữ nguyên mã gửi (không tạo 2 đơn); khách sửa đơn thì là đơn mới */
     var sig=JSON.stringify([payload.customer,payload.shirtType,specText().replace(/^M[ãa] đơn:.*$/m,''),(imgs&&imgs.front||'').length,laCt()?COT.sua():0]);
-    if(state.done&&state.done.sig===sig){state.sent=state.done.code;syncOrder();msg.innerHTML='<b>Đơn này đã gửi rồi, mã '+esc(state.done.code)+'.</b> Muốn đặt thêm, bạn đổi mẫu, tên hoặc số lượng rồi bấm gửi.';return;}
+    if(state.done&&state.done.sig===sig){state.sent=state.done.code;syncOrder();msg.innerHTML='';donHop(state.done.code,ph,state.done.xong);tcMo(state.done.code,ph);return;}
     if(state.reqSig!==sig){state.reqId=null;state.reqSig=sig;}
     payload.reqId=state.reqId||(state.reqId='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,10));
     var hp=$('#hpw');payload.website=hp?hp.value:'';
-    var bt=$('#btnSend');if(bt){bt.disabled=true;bt.textContent='Đang gửi đơn...';}msg.textContent='Đang gửi đơn, bạn chờ vài giây...';
+    var bt=$('#btnSend');if(bt){bt.disabled=true;bt.textContent='Đang tạo mã QR...';}msg.textContent='Đang tạo mã QR, bạn chờ vài giây...';
     var LOI={sai_sdt:'Số điện thoại chưa đúng.',nhieu_don:'Hôm nay có nhiều đơn quá, bạn nhắn Zalo 0918 203 603 giúp mình.',thieu_dia_chi:'Địa chỉ chưa đủ.'};
     var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort();},45000);
     fetch(WEBHOOK_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload),signal:ctl?ctl.signal:undefined}).then(function(r){return r.json();}).then(function(j){
       clearTimeout(tm);
-      if(!j.ok||!j.code){if(LOI[j.error]){msg.textContent=LOI[j.error];if(bt){bt.disabled=false;bt.textContent='Gửi đơn đặt hàng';}return;}throw new Error(j.error||'server');}
+      if(!j.ok||!j.code){if(LOI[j.error]){msg.textContent=LOI[j.error];if(bt){bt.disabled=false;bt.textContent='Tiếp tục đặt cọc';}return;}throw new Error(j.error||'server');}
       state.sent=j.code;state.reqId=null;state.done={sig:sig,code:j.code};syncOrder();
-      msg.innerHTML='<span class="okbox"><b>Đã nhận đơn của bạn</b><span class="ma">'+esc(j.code)+'</span>'+(payload.total?'Chuyển khoản cọc '+money(j.coc||cocNay())+', nội dung '+esc(j.code)+'. Còn '+money(payload.total+SHIP-(j.coc||cocNay()))+' trả khi nhận hàng. ':'')+'Nhận được tiền là bên mình cho may. Bạn chụp lại mã đơn để tra cứu.<span class="row" style="margin-top:8px"><button type="button" class="btn gold" data-tc="mo" data-ma="'+esc(j.code)+'" data-sdt="'+esc(ph)+'">Quét QR thanh toán, theo dõi đơn</button></span></span>';tcGhi(j.code,ph);tcMo(j.code,ph);
-      if(bt){bt.disabled=false;bt.textContent='Tiếp tục thiết kế áo khác';bt.dataset.act='bkmau';}
+donHop(j.code,ph,false);tcGhi(j.code,ph);tcMo(j.code,ph);
+      if(bt)bt.disabled=false;
       msg.scrollIntoView({behavior:'smooth',block:'nearest'});
     }).catch(function(){clearTimeout(tm);if(bt){bt.disabled=false;bt.textContent='Gửi lại đơn';}state.zfb=true;zaloOrder(msg,imgs&&imgs.front);});
   };
@@ -2142,7 +2143,7 @@ var TOUR=[
  {sel:'#ctl',tab:'them',t:'Bước 4: Thêm chữ, hình, ảnh',x:'Gõ tên từng người, lời chúc, chọn hình dán hoặc tải ảnh gia đình lên. Kéo chữ, ảnh trên áo để đặt đúng chỗ.'},
  {sel:'.stage',t:'Xem mặt sau, phóng to',x:'Bấm "Xem mặt sau" hoặc vuốt ngang trên áo để lật xem mặt sau. Dùng ＋ / － để phóng to xem chi tiết đường may, chữ in.'},
  {sel:'.model',t:'Xem trên người mẫu',x:'Chọn Nam, Nữ, Bé trai, Bé gái để xem áo khi mặc lên người. Bấm "Xem mặt sau" để xem lưng áo.'},
- {sel:'#ctl',tab:'dat',t:'Bước 5: Đặt áo',x:'Mỗi người một dòng (Bố, Mẹ, Con...), chọn size theo bảng cân nặng, điền địa chỉ rồi bấm Gửi đơn. Bạn nhận mã đơn để theo dõi và tự sửa khi áo chưa may.'}
+ {sel:'#ctl',tab:'dat',t:'Bước 5: Đặt áo',x:'Mỗi người một dòng (Bố, Mẹ, Con...), chọn size theo bảng cân nặng, điền địa chỉ rồi đặt cọc. Bạn nhận mã đơn để theo dõi và tự sửa khi áo chưa may.'}
 ];
 var TI=-1;
 function tourShow(i){
@@ -2345,7 +2346,7 @@ function tcGoi(o,xong){
   o.ma=TC.ma;o.sdt=TC.sdt;
   fetch(WEBHOOK_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o),signal:ctl?ctl.signal:undefined}).then(function(r){return r.json();}).then(function(j){
     if(j.ok&&j.ds){TC.ds=j.ds;tcVe();tcLoi('',true);}
-    else if(j.ok&&j.don){TC.smo=false;TC.d=j.don;TC.ma=j.don.ma;tcGhi(TC.ma,TC.sdt);if(o.action==='nhan')TC.nhap='';tcVe();tcLoi(o.action==='tracuu'&&xong&&tcBao(j.don)?'Shop chưa xác nhận xong, bạn chờ thêm chút nhé.':xong||'',true);if(o.action==='timsdt'||/^Tôi đã chuyển khoản/.test(o.nd||''))$('#tc').scrollTop=0;}
+    else if(j.ok&&j.don){TC.smo=false;TC.d=j.don;TC.ma=j.don.ma;tcGhi(TC.ma,TC.sdt);if(o.action==='nhan')TC.nhap='';tcVe();if(state.sent===TC.ma&&(j.don.buoc>=2||tcBao(j.don)))donHop(TC.ma,TC.sdt,true);tcLoi(o.action==='tracuu'&&xong&&tcBao(j.don)?'Shop chưa xác nhận xong, bạn chờ thêm chút nhé.':xong||'',true);if(o.action==='timsdt'||/^Tôi đã chuyển khoản/.test(o.nd||''))$('#tc').scrollTop=0;}
     else{if(j.error==='dang_may'&&TC.d){TC.d.sua=false;tcVe();}tcLoi(TC_L[j.error]||'Có lỗi, bạn thử lại hoặc nhắn Zalo 0918 203 603.');}
   }).catch(function(){tcLoi('Mạng chậm, chưa gửi được. Bạn thử lại.');}).then(function(){clearTimeout(tm);TC.ban=false;document.querySelectorAll('#tc button[data-tc]').forEach(function(b){b.disabled=false;});});
 }
@@ -2383,6 +2384,8 @@ function theVe(d){var cv=$('#theCv');if(!cv)return;var ve=function(lg){if($('#th
     var lk=theLink(d.ma).replace('https://','');chu(lk,W/2,H-32,'600 29px '+F,'#0B3D91','center');var lw=x.measureText(lk).width;x.fillStyle='#0B3D91';x.fillRect(W/2-lw/2,H-24,lw,2);};
   var im=new Image(),f=document.fonts&&document.fonts.load?Promise.all([document.fonts.load("800 60px 'Playfair Display'",'THẺ ĐƠN HÀNG'),document.fonts.load("800 34px 'Be Vietnam Pro'",'Chờ shop'),document.fonts.load("400 34px 'Be Vietnam Pro'",'Ngày đặt'),document.fonts.load("600 34px 'Be Vietnam Pro'",'Ngày đặt')]).catch(function(){}):Promise.resolve();
   im.onload=function(){ve(im);f.then(function(){ve(im);});};im.onerror=function(){ve(null);};im.src='makan/logo_vb.png';}
+/* khung dưới nút đặt cọc: chưa bấm Đã chuyển khoản thì nhắc, bấm rồi thì báo hoàn tất */
+function donHop(ma,sdt,xong){var m=$('#orderMsg'),n=$('#btnSend');if(!m)return;if(xong&&state.done&&state.done.code===ma)state.done.xong=true;if(n){n.textContent=xong?'Tiếp tục thiết kế áo khác':'Mở mã QR đặt cọc';n.dataset.act=xong?'bkmau':'send';}m.innerHTML='<span class="okbox"><b>'+(xong?'Đặt hàng hoàn tất':'Đơn chưa gửi, còn bước đặt cọc')+'</b><span class="ma">'+esc(ma)+'</span>'+(xong?'Shop xác nhận trong 1-2 giờ.':'Quét QR đặt cọc, rồi bấm Đã chuyển khoản để gửi đơn cho shop.')+(xong?'<span class="row" style="margin-top:8px"><button type="button" class="btn ghost" data-tc="mo" data-ma="'+esc(ma)+'" data-sdt="'+esc(sdt)+'">Theo dõi đơn</button></span>':'')+'</span>';}
 /* ảnh áo: máy chủ chỉ trả khi shop đã nhận cọc. Hiện ảnh ra luôn để máy nào không tự tải thì nhấn giữ lưu được */
 function tcLuuAnh(b){
   var h=$('#tcAnh'),ma=TC.ma;if(!h||b.disabled)return;b.disabled=true;b.textContent='Đang lấy ảnh…';h.innerHTML='';tcLoi('',true);
@@ -2434,9 +2437,9 @@ function tcVe(){
   if(daBao&&d.buoc>=2)h+=theHtml(d)+(d.anh?'<button type="button" class="btn full" style="margin-top:10px" data-tc="luuanh">Tải ảnh áo của bạn</button><div id="tcAnh"></div>':'');   /* đã cọc: trạng thái nằm trên thẻ */
   var qrGap='';
   if(ck){var tq=Math.max(0,ck-d.nhan)||d.con,sv=qrSvg(tq,d.ma);
-    var qr='<div class="tc-qr"><b class="tien1">Cọc '+money(tq)+'</b>'+(sv||'<img src="'+PAY.qr+'" alt="Mã QR chuyển khoản, chủ tài khoản '+PAY.owner+'" width="130" height="166">')+'<p>'+(sv?'Quét là có sẵn số tiền, nội dung':'Quét rồi nhập số tiền, nội dung')+'</p><p>'+PAY.ngan+' · Vietcombank · <b>'+PAY.acc+'</b></p><p>Nội dung: <b>'+esc(sv?d.ma.replace('-',''):d.ma)+'</b></p></div>'
+    var qr='<div class="tc-qr"><b class="tien1">Cọc '+money(tq)+'</b>'+(sv||'<img src="'+PAY.qr+'" alt="Mã QR chuyển khoản, chủ tài khoản '+PAY.owner+'" width="130" height="166">')+'<p>'+(sv?'Quét là có sẵn số tiền, nội dung':'Quét rồi nhập số tiền, nội dung')+'</p><p><b>'+PAY.ngan+'</b></p><p>Vietcombank · <b>'+PAY.acc+'</b></p><p>Nội dung: <b>'+esc(sv?d.ma.replace('-',''):d.ma)+'</b></p></div>'
       +'<div class="tc-n">'+(sv?'<button type="button" class="btn ghost" data-tc="luuqr">Lưu mã QR</button>':'')+(bao?'':'<button type="button" class="btn gold" data-tc="ck">Đã chuyển khoản</button>')+'</div>'
-      +(sv?'<p class="tc-ghi">Trả trên máy này: lưu mã, mở app ngân hàng, quét từ ảnh.</p>':'');if(bao)qrGap=gap('qr','Xem lại mã QR',qr);else h+=qr;}
+      +(bao?'':'<p class="tc-nho">Chuyển xong, bấm <b>Đã chuyển khoản</b> để gửi đơn cho shop.</p>')+(sv?'<p class="tc-ghi">Trả trên máy này: lưu mã, mở app ngân hàng, quét từ ảnh.</p>':'');if(bao)qrGap=gap('qr','Xem lại mã QR',qr);else h+=qr;}
   if(!daBao)h+='<table class="tien tc-m"><tr><td>Tổng tiền'+(d.ship?' (gồm ship)':'')+'</td><td>'+money(d.tong)+'</td></tr>'+(d.nhan||!ck?'<tr><td>Đã cọc</td><td>'+money(d.nhan)+'</td></tr>':'')+(d.buoc?'<tr class="c"><td>'+(d.buoc===5?'Đã trả khi nhận':'Trả khi nhận hàng')+'</td><td>'+money(ck?d.tong-Math.max(ck,d.nhan):d.con)+'</td></tr>':'')+'</table>'
     +(ck?'<p class="tc-ghi">Không nhận hàng thì không hoàn cọc.</p>':'');
   h+=gap('ao',(TC.smo&&d.sua?'Thay đổi đơn đặt hàng':'Tên, số, size, địa chỉ'),(TC.smo&&d.sua&&d.rows.length?'<div class="tc-r dau'+(d.vai==='Cotton'?' kso':'')+'"><span>Tên in</span><span>Số</span><span>Số ký, size</span></div>'+d.rows.map(function(r,i){

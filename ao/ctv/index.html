@@ -76,6 +76,7 @@ ul.l{margin:0;padding-left:20px}ul.l li{margin:7px 0}
   <section>
     <h2>Link của bạn</h2>
     <p class="link" id="link"></p>
+    <p class="nho" id="lx" hidden>Link riêng của xưởng: khách đặt qua link này, cọc xong là đơn chuyển thẳng cho xưởng bạn may.</p>
     <button type="button" class="nut" id="chep">Chép link</button>
     <div class="doi"><button type="button" class="nut phu" id="gchia">Gửi cho bạn bè</button><button type="button" class="nut phu" id="fb">Đăng Facebook</button></div>
     <button type="button" class="lk" id="mQr" aria-expanded="false">Hiện mã QR cho khách quét</button>
@@ -141,7 +142,7 @@ var TT={cho:['Chờ khách cọc',''],tam:['Tạm tính','Khách đã cọc'],so
 function ve(){
   $('khach').hidden=true;$('toi').hidden=false;$('ra').hidden=false;$('ve').hidden=true;
   $('tieu').textContent='Chào '+C.ten;$('phu').textContent='Mã của bạn: '+C.ma;$('khoa').hidden=!C.khoa;
-  $('link').textContent=link();$('tTam').textContent=tien(C.tong.tam);$('tSoat').textContent=tien(C.tong.soat);$('tTra').textContent=tien(C.tong.tra);
+  $('link').textContent=link();$('lx').hidden=!C.xuong;$('tTam').textContent=tien(C.tong.tam);$('tSoat').textContent=tien(C.tong.soat);$('tTra').textContent=tien(C.tong.tra);
   $('tk').textContent=C.tk?'Tiền về tài khoản '+C.tk+'.':'';$('fNh').hidden=!!C.tk;
   if(!$('bai').childNodes.length||$('bai').dataset.ma!==C.ma){$('bai').dataset.ma=C.ma;$('bai').innerHTML=BAI.map(function(b,i){return'<div class="bai"><img src="img/'+(i+1)+'.jpg" alt="Ảnh áo mẫu '+(i+1)+'" loading="lazy" width="112" height="140"><p>'+esc(b.replace('LINK',link()))+'</p><div class="doi"><button type="button" class="nut" data-bai="'+i+'">Chép bài</button><a class="nut phu" href="img/'+(i+1)+'.jpg" download="ao-gia-dinh-'+(i+1)+'.jpg">Tải ảnh</a></div></div>';}).join('');}
   $('don').innerHTML=C.ds.length?C.ds.map(function(d){var t=TT[d.tt]||['',''],p=d.tt==='soat'?'Xong ngày '+d.han:d.tt==='tra'?d.tra:d.tt==='huy'?d.ghi:t[1];return'<div class="don"><div><b>'+esc(d.ma)+'</b><small>'+esc(d.tg)+(d.bo?', '+esc(d.bo)+' bộ':'')+'</small></div><div class="p t-'+d.tt+'">'+t[0]+(d.tt==='huy'||d.tt==='cho'?'':' '+tien(d.tien))+(p?'<small>'+esc(p)+'</small>':'')+'</div></div>';}).join(''):'<p class="nho" style="margin:0">Chưa có đơn nào. Bạn gửi link cho 5 người quen trước nhé.</p>';

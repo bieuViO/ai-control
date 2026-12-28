@@ -320,7 +320,9 @@ function daXuTu(d) {
   return mk && /KH\d{4}/.test(d.mau) ? mk.ten : (xn.length === 1 ? xn[0].ten : "");
 }
 /* tiền cọc = tổng - ship - tiền xưởng; chưa có giá xưởng thì 70% tiền áo. Trùng cách tính tinhCoc_ trong NhanDon.gs */
-function daTienCoc(d) { var ao = d.tong - d.ship, x = d.von || daGiaXuong(d, daXuong(daXuTu(d))), c = x ? ao - x : 0; return c > 0 ? c : Math.ceil(ao * DA.COC / 1000) * 1000; }
+/* xưởng đã ghi chưa có giá vải này: lấy giá Makan, rồi tới xưởng đầu tiên có giá (giống tinhCoc_) */
+function daGiaMac(d) { var L = DA.xuong.filter(function (x) { return x.nhan && daGiaXuong(d, x); }); return L.length ? daGiaXuong(d, L.filter(function (x) { return abhNorm(x.ten) === "makan"; })[0] || L[0]) : 0; }
+function daTienCoc(d) { var ao = d.tong - d.ship, x = d.von || daGiaXuong(d, daXuong(daXuTu(d))) || daGiaMac(d), c = x ? ao - x : 0; return c > 0 ? c : Math.ceil(ao * DA.COC / 1000) * 1000; }
 /* > 0: anh còn phải chuyển xưởng; < 0: xưởng phải chuyển lại anh; 0: mỗi bên đã thu đúng phần mình */
 function daLech(d) { return d.von > 0 ? d.nhan - (d.tong - d.ship - d.von) - d.tra : 0; }
 /* khách không nhận hàng: đền tiền may + ship 2 chiều, trừ cọc đã giữ */
@@ -374,7 +376,7 @@ function daMo(row, xem) {
   /* tóm tắt bước đã xong */
   var xongTxt = { 1: d.nhan > 0 ? "Đã nhận " + daTien(d.nhan) : (daThuSau(d) ? "Khách quen, thu sau" : "Chưa ghi tiền"), 2: (d.xuong || "Chưa ghi xưởng") + (d.von ? ", tiền may " + daTien(d.von) : ""), 3: (d.vd ? "Vận đơn " + d.vd : "Đã giao") };
   var than = {
-    1: function () { return (moi.some(function (t) { return DA_CK.test(t.nd); }) ? '<div class="note">Khách báo đã chuyển khoản lúc ' + esc(moi.filter(function (t) { return DA_CK.test(t.nd); }).slice(-1)[0].tg) + '.</div>' : '') + '<p class="da-hd">Mở Vietcombank (SHOP PALTAL), thấy <b>' + daTien(cocV) + '</b> với nội dung <b>' + esc(d.ma) + '</b> thì bấm:</p>' +
+    1: function () { return (moi.some(function (t) { return DA_CK.test(t.nd); }) ? '<div class="note">Khách báo đã chuyển khoản lúc ' + esc(moi.filter(function (t) { return DA_CK.test(t.nd); }).slice(-1)[0].tg) + '.</div>' : '') + (daTuGiao(d) ? '<div class="note info">Khách từ link của <b>' + esc(d.xuong) + '</b>. Anh nhận cọc xong là đơn giao ' + esc(d.xuong) + ' may luôn.</div>' : '') + '<p class="da-hd">Mở Vietcombank (SHOP PALTAL), thấy <b>' + daTien(cocV) + '</b> với nội dung <b>' + esc(d.ma) + '</b> thì bấm:</p>' +
       nut("daCoc", "Đã nhận cọc " + daTien(cocV)) + '<details class="da-sua"><summary>Khách chuyển số khác</summary><div class="abh-two">' + so("daNhan", "Số tiền đã nhận", d.nhan) + '</div><div class="da-lai" id="daLai" role="status"></div>' +
       '<button class="btn sec" type="button" id="daN2">Lưu số này</button></details>' +
       '<div class="da-nhac"><b>Chưa thấy tiền?</b>' + (daLanNhac(d) ? '<small>Lần nhắc gần nhất: ' + esc(daLanNhac(d)) + '</small>' : '') + '<div class="abh-row2"><button type="button" class="btn sec" id="daNhac">Nhắc đặt cọc</button><button type="button" class="btn sec" id="daChua">Báo chưa nhận được tiền</button></div></div>'; },
@@ -434,12 +436,19 @@ function daMo(row, xem) {
       toast(d.ma + ": " + loi); if (tiep) return tiep(); if (DA.mo === d) { DA.tb = null; daMo(d.row); }
     }).catch(function (e) { n.disabled = false; n.textContent = cu; toast("Không lưu được: " + e.message); });
   };
+  /* giao xưởng xong: tải lại để lấy đúng bản khách sửa sau cùng, rồi cho bot gửi */
+  var giaoXong = function (xu) { DA.doi = null;
+    return daLoad().then(function () { var m = DA.ds.filter(function (x) { return x.ma === d.ma; })[0]; if (!m) return; DA.mo = m; DA.tb = null; daMo(m.row); if (daNoi(xu)) { toast("Đã giao " + xu + ", bot đang gửi đơn"); daCho(m.ma, 0); } else toast("Đã giao " + xu + ". Giờ bấm Gửi đơn cho " + xu); });
+  };
+  /* khách đến từ link của xưởng: nhận cọc xong là giao xưởng đó luôn, không phải chọn xưởng */
+  var tg = daTuGiao(d), tgT = tg ? "\n\nKhách đến từ link của " + tg.x + ": bấm OK là đơn giao " + tg.x + " may luôn" + (daNoi(tg.x) ? ", bot tự gửi qua Zalo." : ". " + tg.x + " chưa nối Zalo nên anh bấm gửi đơn ở màn tiếp theo.") : "";
+  var cocXong = function (n, id, loi) { luu(tg ? { nhan: n, tt: "Đang may", xuong: tg.x, von: tg.von, han: "" } : { nhan: n, tt: "Đã xác nhận" }, id, tg ? loi + ", đã giao " + tg.x : loi, tg ? function () { return giaoXong(tg.x); } : null); };
   if (el("daNhan")) {
     var tc = daTienCoc(d), tinh = function () { var n = v("daNhan"); el("daLai").innerHTML = !n ? "Chưa nhập số tiền." : (n < tc ? '<span class="da-no">Thiếu ' + daTien(tc - n) + ' so với tiền cọc.</span>' : (n > tc ? 'Khách trả nhiều hơn cọc, anh sẽ chuyển xưởng <b>' + daTien(n - tc) + '</b>.' : '<b class="da-du">Đúng tiền cọc</b>')); };
     el("daNhan").oninput = tinh; tinh();
-    on("daCoc", function () { if (confirm("Vietcombank đã nhận " + daTien(cocV) + " cho đơn " + d.ma + "?")) { daCkXong(d); daCocNho(d); luu({ nhan: d.nhan + cocV, tt: "Đã xác nhận" }, "daCoc", "đã nhận cọc " + daTien(cocV)); } });
+    on("daCoc", function () { if (confirm("Vietcombank đã nhận " + daTien(cocV) + " cho đơn " + d.ma + "?" + tgT)) { daCkXong(d); daCocNho(d); cocXong(d.nhan + cocV, "daCoc", "đã nhận cọc " + daTien(cocV)); } });
     on("daN2", function () { var n = v("daNhan"); if (!n) { toast("Nhập số tiền khách đã chuyển"); el("daNhan").focus(); return; }
-      if (n < tc && !confirm("Khách cọc thiếu " + daTien(tc - n) + ". Vẫn cho may?")) return; if (n > d.tong && !confirm("Số tiền " + daTien(n) + " lớn hơn giá trị đơn. Vẫn lưu?")) return; daCkXong(d); luu({ nhan: n, tt: "Đã xác nhận" }, "daN2", "đã ghi " + daTien(n)); });
+      if (n < tc && !confirm("Khách cọc thiếu " + daTien(tc - n) + ". Vẫn cho may?")) return; if (n > d.tong && !confirm("Số tiền " + daTien(n) + " lớn hơn giá trị đơn. Vẫn lưu?")) return; if (tg && !confirm("Ghi nhận " + daTien(n) + " cho đơn " + d.ma + "?" + tgT)) return; daCkXong(d); cocXong(n, "daN2", "đã ghi " + daTien(n)); });
   }
   if (el("daX")) {
     var xu = xuTu;
@@ -453,9 +462,7 @@ function daMo(row, xem) {
       if (moi.length && !confirm("Khách có " + moi.length + " tin chưa trả lời:\n" + moi.slice(-1)[0].nd + "\n\nVẫn giao xưởng?")) return;
       if (!confirm("Đơn " + d.ma + " của " + d.ten + "\n" + d.bo + daDv(d) + ", giao xưởng " + xu + ", " + daTien(vo) + ".\n" + (daNoi(xu) ? "Đơn tự gửi vào Zalo " + xu + ".\n" : "") + "Giao xong khách không tự sửa đơn được nữa.\nĐúng chưa?")) return;
       /* khóa đơn trước, rồi tải lại để lấy đúng bản khách sửa sau cùng */
-      luu({ xuong: xu, von: vo, tt: "Đang may", han: "" }, "daN3", "đã giao " + xu, function () { DA.doi = null;
-        return daLoad().then(function () { var m = DA.ds.filter(function (x) { return x.ma === d.ma; })[0]; if (!m) return; DA.mo = m; DA.tb = null; daMo(m.row); if (daNoi(xu)) { toast("Đã giao " + xu + ", bot đang gửi đơn"); daCho(m.ma, 0); } else toast("Đã giao " + xu + ". Giờ bấm Gửi đơn cho " + xu); });
-      }); });
+      luu({ xuong: xu, von: vo, tt: "Đang may", han: "" }, "daN3", "đã giao " + xu, function () { return giaoXong(xu); }); });
   }
   on("daHanL", function () { var cu = daHan(d), h = daHanDoc("daHan2", cu); if (!h) return; if (h === cu) { toast("Ngày không đổi"); return; }
     luu({ han: h }, "daHanL", "hẹn may xong " + h, function () { daMo(d.row); }); });
@@ -541,6 +548,8 @@ function daCkXong(d) {
 function daDaDoc(ds) {
   return ds.reduce(function (p, t) { return p.then(function () { return abhApi("sheet.update", { file: DA.file, tab: "TinNhan", row: t.row, check: { col: 2, value: t.ma }, changes: [{ col: 5, value: "x" }] }).then(function () { t.xong = true; }); }); }, Promise.resolve());
 }
+/* đơn từ link của xưởng (ctv.js), xưởng còn nhận và có giá: {x: tên xưởng, von: tiền may} */
+function daTuGiao(d) { if (daBuoc(d) !== 1 && !(daBuoc(d) === 2 && !d.nhan)) return null; var t = typeof ctvXuongDon === "function" ? ctvXuongDon(d) : "", x = t && daXuong(t), g = x && x.nhan ? daGiaXuong(d, x) : 0; return g ? { x: t, von: g } : null; }
 function daXuong(t) { return DA.xuong.filter(function (y) { return y.ten === t; })[0]; }
 /* áo thun cotton: chưa có giá xưởng riêng, tạm lấy cột Mè Âu */
 function daCt(d) { return abhNorm(d.vai) === "cotton"; }

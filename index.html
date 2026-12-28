@@ -163,6 +163,7 @@ pre.res{white-space:pre-wrap;word-break:break-word;background:#F8FAFD;border:1px
 .ht-it .b1{margin-left:auto;border:0;background:var(--blue);color:#fff;border-radius:10px;padding:10px 14px;font-weight:700}
 .ht-it .b2{border:0;background:var(--blue-soft);color:var(--blue);border-radius:10px;padding:10px 11px;font-weight:700}
 @media (prefers-reduced-motion:reduce){.node,.hub::before,.spoke.act,.node.busy::after,.node.wait::after{animation:none}}
+.lk{display:flex;gap:6px;align-items:center;margin:8px 0}.lk .lkv{flex:1;min-width:0;box-sizing:border-box;border:1px solid #B8C4DA;border-radius:10px;padding:9px;font:inherit;font-size:13px;color:#1D2939;user-select:text;-webkit-user-select:text}.lk .btn{flex:none;padding:9px 12px;text-decoration:none}
 </style>
 </head>
 <body>
@@ -349,7 +350,7 @@ var TOOLS = [
   /* Quản lý thanh toán (06/11/2026): đối chiếu đã đóng/chưa đóng đợt "Sổ liên lạc điện tử VnEdu" → đăng ký/hủy gói SLL. Màn riêng trong tttt.js; job vnedu_serial (act tt_*). GHI lên vnEdu nên luôn có hộp xác nhận. */
   {id:"vnedu_tt", parent:"vnedu_admin", tttt:true, short:"Sổ Liên Lạc Điện Tử", name:"Sổ Liên Lạc Điện Tử", sub:"Đã đóng → đăng ký SLL, chưa đóng → hủy SLL · Nhắc nợ", icon:"users", ready:true, risk:"R2", fields:[]},
   {id:"vnedu_sync", parent:"vnedu_admin", short:"Sync vnEdu", name:"VNEDU Sync Analyzer", sub:"Phân tích lịch sử đồng bộ", icon:"chart", ready:false},
-  {id:"hoadon_pdf", parent:"my_tool", short:"PDF hóa đơn", name:"Tải PDF hóa đơn", sub:"Tải hàng loạt từ VNPT Invoice", icon:"download", ready:false},
+  /* TẠM ẨN 28/12/2026 (bỏ dấu comment để hiện lại): {id:"hoadon_pdf", parent:"my_tool", short:"PDF hóa đơn", name:"Tải PDF hóa đơn", sub:"Tải hàng loạt từ VNPT Invoice", icon:"download", ready:false}, */
   /* Báo cáo (đổi tên từ "DL khách" 31/10/2026): nút nhóm, bên trong có Doanh thu + Công nợ theo tháng. Chưa nối dữ liệu → ready:false. */
   {id:"invoice_kh", group:true, short:"Báo cáo", name:"Báo cáo", sub:"Doanh thu, công nợ, điểm danh", icon:"chart", ready:true},
   {id:"bc_doanh_thu", parent:"invoice_kh", doanhthu:true, short:"Doanh thu", name:"Doanh thu", sub:"Doanh thu từng khách hàng, theo tháng", icon:"chart", ready:true, risk:"R0"},
@@ -360,7 +361,7 @@ var TOOLS = [
    fields:[]},
   /* My ViO (aic-v68, 12/11/2026): trợ lý cá nhân – việc cần làm, nhắc việc, theo dõi, ghi chú (myvio.js, backend MyVio.gs). Thay chỗ CA Plugin trên vòng ngoài. */
   {id:"my_vio", myvio:true, short:"My ViO", name:"My ViO – Trợ lý cá nhân", sub:"Việc cần làm, nhắc việc, theo dõi, ghi chú", icon:"vio", ready:true, risk:"R0"},
-  {id:"ca_plugin", parent:"my_tool", short:"CA Plugin", name:"Sửa lỗi VNPT-CA Plugin", sub:"Gỡ và cài lại plugin", icon:"wrench", ready:false},
+  /* TẠM ẨN 28/12/2026 (bỏ dấu comment để hiện lại): {id:"ca_plugin", parent:"my_tool", short:"CA Plugin", name:"Sửa lỗi VNPT-CA Plugin", sub:"Gỡ và cài lại plugin", icon:"wrench", ready:false}, */
   /* (14/11/2026) 3 công cụ offline trên máy tính, agent gọi qua tool_ca_nhan.py */
   {id:"chung_thuc", parent:"my_tool", short:"Hồ sơ chứng thực", name:"Tạo hồ sơ chứng thực", sub:"Ghép CCCD + giấy tờ, đóng dấu Đã đối chiếu bản chính", icon:"file", ready:true, risk:"R1",
    desc:"Máy tính ghép ảnh CCCD (trước) + PDF giấy tờ (sau) trong thư mục khách, đóng dấu trang 1, lưu hoso_chungthuc_<tên>.pdf vào đúng thư mục đó và gửi file về điện thoại. Anh nhớ đối chiếu tên, ngày sinh, số CCCD.",
@@ -915,6 +916,20 @@ function bindFileList(j){
 
 /* ---------- chi tiết một việc ---------- */
 var FLOW = ["queued","running","await_confirm","done"];
+/* (28/12/2026) Hàng link đầy đủ trong màn chi tiết lệnh: ô chọn được + Copy + Mở (chép lời / tải video) */
+function lkRows(j){
+  var p = j.params || {}, u = [], i;
+  if (p.link) u.push(String(p.link));
+  if (p.links) String(p.links).split(String.fromCharCode(10)).join(" ").split(" ").forEach(function(x){ if (x) u.push(x); });
+  u = u.filter(function(x){ return /^https?:/i.test(x); }).slice(0, 6);
+  return u.map(function(x){ var e = esc(x);
+    return '<div class="lk"><input class="lkv" readonly value="' + e + '" onfocus="this.select()"><button class="btn sec" data-lk="' + e + '" onclick="aicLkCopy(this)">Copy</button><a class="btn sec" href="' + e + '" target="_blank" rel="noopener">Mở</a></div>'; }).join("");
+}
+function aicLkCopy(b){
+  var v = b.getAttribute("data-lk") || "";
+  function fb(){ var a = document.createElement("textarea"); a.value = v; a.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(a); a.select(); try { document.execCommand("copy"); toast("Đã copy link"); } catch (e) { toast("Không copy được, chọn ô link rồi copy tay"); } a.remove(); }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(function(){ toast("Đã copy link"); }, fb); else fb();
+}
 function openJob(id){ openJobId=id; renderJobSheet(true); }
 function renderJobSheet(first){
   var j=JOBS.filter(function(x){return x.id===openJobId;})[0]; if(!j){ return; }
@@ -932,7 +947,7 @@ function renderJobSheet(first){
   var st=j.trang_thai, idx=st==="confirmed"?2:FLOW.indexOf(st);
   var bar='<div class="steps">'+FLOW.map(function(s,i){
     var c = st==="error"?(i<=Math.max(idx,1)?"bad":""):(st==="done"?"fin":(i<=idx?"on":"")); return '<i class="'+c+'"></i>'; }).join("")+'</div>';
-  var h='<div class="sh-h"><span class="ic">'+svg(t.icon)+'</span><div><b>'+esc(t.name)+'</b><div class="sub">'+esc(summary(j))+'</div></div><span class="tag '+esc(st)+'" style="margin-left:auto">'+esc(STATE_VN[st]||st)+'</span></div>'+bar;
+  var h='<div class="sh-h"><span class="ic">'+svg(t.icon)+'</span><div><b>'+esc(t.name)+'</b><div class="sub">'+esc(summary(j))+'</div></div><span class="tag '+esc(st)+'" style="margin-left:auto">'+esc(STATE_VN[st]||st)+'</span></div>'+bar+lkRows(j);
   if(st==="queued") h+='<p class="sh-d">Đang chờ máy tính nhận lệnh'+(j.id.charAt(0)==="D"?"":". Máy tính cần đang bật và chạy chương trình nền.")+'</p>';
   if(st==="running"||st==="confirmed") h+='<p class="sh-d">Máy tính đang xử lý, màn hình tự cập nhật.</p>';
   var isKh = j.tool==="hop_dong_web" && st==="await_confirm" && String(j.ket_qua||"").indexOf("⏸KHDN")===0;

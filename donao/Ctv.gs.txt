@@ -10,7 +10,7 @@ var CTV_DK_GIO = 40, CTV_XEM_GIO = 60, CTV_SAI_GIO = 6;     // mỗi giờ: số
 
 function ctvTab_(ss, ten) {
   var s = ss.getSheetByName(ten); if (s) return s;
-  var dau = ten === CTV_TAB ? ['Mã CTV', 'Tên', 'SĐT Zalo', 'PIN (đã khóa)', 'Ngân hàng', 'Số tài khoản', 'Chủ tài khoản', 'Ngày đăng ký', 'Trạng thái', 'Xưởng']
+  var dau = ten === CTV_TAB ? ['Mã CTV', 'Tên', 'SĐT Zalo', 'PIN (đã khóa)', 'Ngân hàng', 'Số tài khoản', 'Chủ tài khoản', 'Ngày đăng ký', 'Trạng thái', 'Xưởng', 'Đăng ký là', 'Địa chỉ xưởng']
     : ['Mã đơn', 'Mã CTV', 'Ngày đặt', 'Ngày giao', 'Trạng thái', 'Ngày trả', 'Số tiền', 'Ghi chú'];
   s = ss.insertSheet(ten); s.getRange(1, 1, s.getMaxRows(), dau.length).setNumberFormat('@');
   s.getRange(1, 1, 1, dau.length).setValues([dau]).setFontWeight('bold'); s.setFrozenRows(1); return s;
@@ -54,21 +54,22 @@ function ctv_(p) {
   if (s(p.website, 50)) return { ok: false, error: 'tu_choi' };
   if (!/^0\d{9}$/.test(sdt)) return { ok: false, error: 'sai_sdt' };
   var ss = SpreadsheetApp.openById(SHEET_ID), sh = ctvTab_(ss, CTV_TAB);
-  var tim = function () { var b = ctvBang_(sh, 10); for (var i = 0; i < b.length; i++) if (ctvSdt_(b[i][2]) === sdt) return { r: b[i], dong: i + 2 }; return null; };
+  var tim = function () { var b = ctvBang_(sh, 12); for (var i = 0; i < b.length; i++) if (ctvSdt_(b[i][2]) === sdt) return { r: b[i], dong: i + 2 }; return null; };
 
   if (p.action === 'ctv_dk') {
-    var ten = s(p.ten, 40); if (ten.length < 2) return { ok: false, error: 'thieu_ten' };
+    var ten = s(p.ten, 40), laX = p.loai === 'xuong', dc = laX ? s(p.dc, 120) : ''; if (ten.length < 2) return { ok: false, error: 'thieu_ten' };
+    if (laX && dc.length < 3) return { ok: false, error: 'thieu_dc' };
     if (!/^\d{4}$/.test(pin)) return { ok: false, error: 'sai_pin' };
     var kd = 'cdk_' + Math.floor(Date.now() / 36e5), n = Number(cache.get(kd) || 0) + 1; if (n > CTV_DK_GIO) return { ok: false, error: 'thu_lai_sau' };
     var lock = LockService.getScriptLock(), ma, moi; lock.waitLock(20000);
     try {
       if (tim()) return { ok: false, error: 'da_co' };
       cache.put(kd, String(n), 3600);
-      var chu = ten.replace(/đ/g, 'd').replace(/Đ/g, 'D').normalize('NFD').replace(/[^A-Za-z ]/g, '').trim().toUpperCase().split(/\s+/).pop().slice(0, 8); if (chu.length < 2) chu = 'CTV';
+      var chu = ten.replace(/đ/g, 'd').replace(/Đ/g, 'D').normalize('NFD').replace(/[^A-Za-z ]/g, '').trim().toUpperCase().split(/\s+/).pop().slice(0, 8); if (chu.length < 2) chu = 'CTV'; if (laX) chu = 'XM';     // mã xưởng trung tính, không lộ tên xưởng trong link
       ma = chu + (101 + ctvBang_(sh, 1).reduce(function (a, r) { var m = r[0].match(/(\d+)$/); return Math.max(a, m ? m[1] - 100 : 0); }, 0));
-      ctvThem_(sh, [ma, ten, sdt, ctvPin_(sdt, pin), '', '', '', ctvGio_(), 'Đang chạy']); SpreadsheetApp.flush(); moi = tim();
+      ctvThem_(sh, [ma, ten, sdt, ctvPin_(sdt, pin), '', '', '', ctvGio_(), 'Đang chạy', '', laX ? 'Xưởng may' : '', dc]); SpreadsheetApp.flush(); moi = tim();
     } finally { lock.releaseLock(); }
-    try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'CTV mới: ' + ma + ' - ' + ten, ten + ' vừa đăng ký làm cộng tác viên.\nZalo: ' + sdt + '\nMã: ' + ma + '\n\nXem ở AI Control > AI Bán Hàng > Đơn áo > Cộng tác viên.'); } catch (x) { console.warn('Email: ' + x); }
+    try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), (laX ? 'Xưởng may chờ duyệt: ' : 'CTV mới: ') + ma + ' - ' + ten, ten + (laX ? ' vừa đăng ký là XƯỞNG MAY.\nĐịa chỉ: ' + dc + '\nAnh hỏi giá may rồi bấm Duyệt xưởng trong AI Control. Chưa duyệt thì đơn qua link này không tự giao cho họ.' : ' vừa đăng ký làm người bán hàng.') + '\nZalo: ' + sdt + '\nMã: ' + ma + '\n\nXem ở AI Control > AI Bán Hàng > Đơn áo > Cộng tác viên.'); } catch (x) { console.warn('Email: ' + x); }
     return ctvXem_(ss, moi.r);
   }
 
@@ -102,5 +103,5 @@ function ctvXem_(ss, r) {
     if (t === 'tam') tong.tam += tien; if (t === 'soat' || t === 'han') tong.soat += tien; if (t === 'tra') tong.tra += tien;
     ds.push({ ma: g[0], tg: g[2].slice(0, 10), tt: t, bo: d ? d.bo : '', tien: tien, han: t === 'soat' ? Utilities.formatDate(new Date(ctvLuc_(g[3]) + CTV_NGAY * 864e5), TZ, 'dd/MM') : '', tra: g[5].slice(0, 10), ghi: t === 'huy' && g[7] ? g[7] : '' });
   });
-  return { ok: true, the: ctvThe_(r), ctv: { ma: r[0], ten: r[1], sdt: ctvSdt_(r[2]), khoa: r[8] === 'Khóa', xuong: !!String(r[9] || '').trim(), tk: r[5] ? r[4] + ' ••••' + r[5].trim().slice(-4) : '', tong: tong, soDon: ds.length, ds: ds.reverse().slice(0, 60) } };
+  return { ok: true, the: ctvThe_(r), ctv: { ma: r[0], ten: r[1], sdt: ctvSdt_(r[2]), khoa: r[8] === 'Khóa', xuong: !!String(r[9] || '').trim(), cho: r[10] === 'Xưởng may' && !String(r[9] || '').trim(), tk: r[5] ? r[4] + ' ••••' + r[5].trim().slice(-4) : '', tong: tong, soDon: ds.length, ds: ds.reverse().slice(0, 60) } };
 }

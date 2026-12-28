@@ -154,6 +154,7 @@ function khach_(p) {
   if (!h || h.sdt !== sdt) { cache.put(ks, String(sai + 1), 3600); return { ok: false, error: 'khong_thay' }; }
   var tin = ss.getSheetByName(TAB_TIN);
   if (p.action === 'tracuu') return traDon_(h, tin);
+  if (p.action === 'anh') return anhKhach_(h, tinhCoc_(ss, h), Math.max(0, Math.min(5, Number(p.i) || 0)), cache);
   if (p.action !== 'sua' && p.action !== 'nhan') return { ok: false, error: 'tu_choi' };
 
   var kt = 'tin_' + ma, n = Number(cache.get(kt) || 0) + 1;
@@ -199,9 +200,9 @@ function timSdt_(sdt, k, cache) {
   return { ok: true, ds: ds.slice(-8).reverse().map(function (h) { return { k: h.k, tg: h.tg, mau: h.mau.replace(/^(KH\d+|COTTON)\s*-\s*/, ''), bo: h.bo, buoc: buoc_(h, h.nhan > 0 ? tinhCoc_(ss, h) : 0) }; }) };
 }
 function docDong_(sh, dong) {
-  var a = sh.getRange(dong, 1, 1, 18).getDisplayValues()[0], so = function (v) { return Number(String(v).replace(/[^\d]/g, '')) || 0; };
+  var a = sh.getRange(dong, 1, 1, 19).getDisplayValues()[0], so = function (v) { return Number(String(v).replace(/[^\d]/g, '')) || 0; };
   var sdt = String(a[3]).replace(/\D/g, ''); if (sdt.length === 9) sdt = '0' + sdt;
-  return { ma: a[0], tg: a[1], ten: a[2], sdt: sdt, dc: a[4], mau: a[5], vai: a[6], bo: so(a[7]), ds: a[8], tong: so(a[9]), nhan: so(a[10]), xuong: String(a[12]).trim(), ship: so(a[15]), vd: a[16], tt: String(a[17]).trim() || 'Mới' };
+  return { ma: a[0], tg: a[1], ten: a[2], sdt: sdt, dc: a[4], mau: a[5], vai: a[6], bo: so(a[7]), ds: a[8], tong: so(a[9]), nhan: so(a[10]), xuong: String(a[12]).trim(), ship: so(a[15]), vd: a[16], tt: String(a[17]).trim() || 'Mới', anh: String(a[18] || '') };
 }
 function duocSua_(tt) { return tt === 'Mới' || tt === 'Đã xác nhận'; }
 /** "Bố, số 10, size L, x2" -> {ten, so, size, sl} */
@@ -239,8 +240,23 @@ function traDon_(h, tin) {
   var coc = tinhCoc_(tin.getParent(), h);
   var n = tin.getLastRow(), ds = n > 1 ? tin.getRange(2, 1, n - 1, 4).getDisplayValues().filter(function (r) { return r[1] === h.ma; }).slice(-30) : [];
   var dc = h.dc.split(','), xem = dc.length > 1 ? '***,' + dc.slice(1).join(',') : '***';
-  return { ok: true, don: { ma: h.ma, tg: h.tg, buoc: buoc_(h, coc), mau: h.mau.replace(/^(KH\d+|COTTON)\s*-\s*/, ''), vai: h.vai, bo: h.bo, rows: tachDs_(h.ds), dc: xem, tong: h.tong, coc: coc, nhan: h.nhan, con: Math.max(0, h.tong - h.nhan), ship: h.ship, vd: h.vd, sua: duocSua_(h.tt),
+  return { ok: true, don: { ma: h.ma, tg: h.tg, buoc: buoc_(h, coc), mau: h.mau.replace(/^(KH\d+|COTTON)\s*-\s*/, ''), vai: h.vai, bo: h.bo, rows: tachDs_(h.ds), dc: xem, tong: h.tong, coc: coc, nhan: h.nhan, con: Math.max(0, h.tong - h.nhan), ship: h.ship, vd: h.vd, anh: !!h.anh, sua: duocSua_(h.tt),
     tin: ds.map(function (r) { return { tg: r[0], ai: r[2] === 'Khách' ? 'ban' : (r[2] === 'Shop' ? 'shop' : 'he'), nd: r[3] }; }) } };
+}
+
+/** Ảnh áo khách tải về: chỉ trả khi shop đã nhận cọc (anh Biểu chốt 29/12/2026). Trả từng ảnh, mỗi đơn tối đa 20 lần mỗi giờ. */
+function anhKhach_(h, coc, i, cache) {
+  if (buoc_(h, coc) < 2) return { ok: false, error: 'chua_coc' };
+  var k = 'anh_' + h.ma, n = Number(cache.get(k) || 0) + 1, L = []; if (n > 20) return { ok: false, error: 'nhieu_anh' }; cache.put(k, String(n), 3600);
+  try {
+    var f = h.anh.match(/folders\/([\w-]{15,})/), t = h.anh.match(/\/d\/([\w-]{15,})/) || h.anh.match(/[?&]id=([\w-]{15,})/), goc = t && DriveApp.getFileById(t[1]);
+    if (goc && /_truoc\./.test(goc.getName())) { var tm = goc.getParents(); if (tm.hasNext()) { var it = tm.next().getFiles(); while (it.hasNext() && L.length < 500) { var x = it.next(); if (x.getName().indexOf(h.ma + '_') === 0 && !/hinh_in/.test(x.getName())) L.push(x); } } }
+    else if (goc) L.push(goc);
+    else if (f) { var ds = DriveApp.getFolderById(f[1]).getFiles(); while (ds.hasNext() && L.length < 6) { var y = ds.next(); if (!/hinh_in/.test(y.getName())) L.push(y); } }
+    L = L.filter(function (x) { return /^image\/(png|jpeg)$/.test(x.getMimeType()); }).sort(function (a, b) { return /_sau/.test(a.getName()) - /_sau/.test(b.getName()); });
+  } catch (e) { console.warn('Ảnh khách: ' + e); }
+  if (!L[i] || L[i].getSize() > 6e6) return { ok: false, error: 'khong_co_anh' };
+  var b = L[i].getBlob(); return { ok: true, so: L.length, u: 'data:' + b.getContentType() + ';base64,' + Utilities.base64Encode(b.getBytes()) };
 }
 
 /** Kiểm tra + cắt gọn dữ liệu khách gửi. */

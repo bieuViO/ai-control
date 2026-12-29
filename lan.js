@@ -76,8 +76,17 @@ function lnVe() {
   document.querySelectorAll("[data-lnm]").forEach(function (b) { b.onclick = function () { lnMo(+b.getAttribute("data-lnm")); }; });
 }
 function lnTinXuong(d) {
-  return "ĐƠN CHẬU LAN " + d.ma + "\n" + d.mau + "\nNgười nhận: " + d.sdt + "\nĐịa chỉ: " + d.dc + (d.ghi ? "\nGhi chú: " + d.ghi : "") +
-    "\nXưởng thu khi giao: " + lnTien(d.thu) + (/\d/.test(d.ship) ? " (đã gồm ship)" : " + phí ship") + "\nKhách đã cọc cho shop, xưởng không thu thêm phần cọc.";
+  var so = (String(d.mau).match(/Mẫu\s*(\d+)/i) || [])[1], ds = typeof LAN_MAU !== "undefined" ? LAN_MAU : [];
+  var m = so ? ds.filter(function (x) { return +x.k.slice(1) === +so; })[0] : null, n = so ? ("0" + (+so)).slice(-2) : "";
+  var t = "ĐƠN CHẬU LAN " + d.ma + " – SỐ LƯỢNG: 1 CHẬU\n";
+  if (m) t += "Mẫu " + n + " " + m.n + " (cắm giống ảnh): " + LN.web + "img/m" + n + ".jpg\n" +
+    "• Hoa: lan hồ điệp lụa, màu " + m.h.toLowerCase() + " – " + m.s + " cành\n" +
+    "• Chậu: " + m.b + " – 1 cái\n" +
+    "• Phụ kiện: " + (typeof LAN_PHU_KIEN !== "undefined" ? LAN_PHU_KIEN : "lá lan + rêu phủ gốc như ảnh") + "\n";
+  else t += d.mau + "\n";
+  return t + "\nGIAO TỚI\nSĐT người nhận: " + d.sdt + "\nĐịa chỉ: " + d.dc + (d.ghi ? "\nGhi chú: " + d.ghi : "") +
+    "\n\nTHU TIỀN\nXưởng thu khi giao: " + lnTien(d.thu) + (/\d/.test(d.ship) ? " (đã gồm ship)" : " + phí ship") + "\nKhách đã cọc cho shop, xưởng không thu thêm phần cọc." +
+    "\n\nXưởng chụp ảnh chậu đã cắm gửi lại shop trước khi giao giúp em.";
 }
 function lnMo(row) {
   var d = (LN.ds || []).filter(function (x) { return x.row === row; })[0]; if (!d) return lnVe();

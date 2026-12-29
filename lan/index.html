@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chậu lan hồ điệp cắm sẵn</title>
+<meta name="description" content="Chậu lan hồ điệp lụa cắm sẵn, gồm bình và cành lan như hình. Đặt cọc nhẹ, giao tận nơi.">
+<meta property="og:title" content="Chậu lan hồ điệp cắm sẵn">
+<meta property="og:image" content="https://bieuvio.github.io/ai-control/lan/img/m10.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:'Be Vietnam Pro',system-ui,sans-serif;color:#2B1B2A;background:#FBF7F4;line-height:1.55}
+a{color:inherit;text-decoration:none}
+h1,h2,.serif{font-family:'Playfair Display',serif;font-weight:600;color:#3B1F3A}
+.wrap{max-width:1152px;margin:0 auto;padding:0 20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 24px;border-radius:999px;border:0;background:#9D3668;color:#fff;font:600 16px 'Be Vietnam Pro',sans-serif;cursor:pointer}
+.btn:hover{background:#7E2A57}.btn:disabled{opacity:.6;cursor:wait}
+.btn.ghost{background:none;border:1.5px solid #9D3668;color:#7E2A57}
+.btn.w{width:100%}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:18px 0}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:40px;align-items:center;padding:24px 0 56px}
+.hero h1{font-size:clamp(34px,5vw,52px);line-height:1.12;margin:12px 0}
+.hero img{width:100%;max-width:440px;border-radius:24px;box-shadow:0 24px 48px rgba(91,31,68,.18);display:block;margin:auto}
+.kick{font-size:14px;font-weight:600;letter-spacing:.12em;color:#9D3668}
+.band{background:#F3E8EE;padding:40px 0}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:24px}
+.g3 b{display:block;font-family:'Playfair Display',serif;font-size:21px;color:#5B1F44;margin-bottom:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:24px}
+.card{background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 8px 24px rgba(59,31,58,.08);display:flex;flex-direction:column}
+.card img{width:100%;aspect-ratio:446/492;object-fit:cover;display:block}
+.card .in{padding:18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.code{font-size:13px;font-weight:600;letter-spacing:.1em;color:#9D3668}
+.card h3{margin:0;font-family:'Playfair Display',serif;font-size:22px;color:#3B1F3A}
+.gia{font-size:24px;font-weight:600;color:#5B1F44}
+.sub{font-size:14px;color:#5A4558}
+.card .btn{margin-top:auto}
+.tt{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:2px 0 4px;font-size:15px}.tt dt{color:#7A6378}.tt dd{margin:0;font-weight:500;color:#2B1B2A}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
+.steps div{background:#F3E8EE;border-radius:16px;padding:22px}
+.steps i{font-style:normal;font-family:'Playfair Display',serif;font-size:30px;font-weight:700;color:#9D3668}
+footer{margin-top:56px;background:#3B1F3A;color:#EAD8E3;padding:48px 0;text-align:center}
+footer h2{color:#fff}
+.mask{position:fixed;inset:0;background:rgba(43,27,42,.6);display:none;align-items:flex-start;justify-content:center;padding:20px 14px;overflow:auto;z-index:50}
+.mask.on{display:flex}
+.box{background:#fff;border-radius:20px;width:100%;max-width:440px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.box .top{display:flex;justify-content:space-between;align-items:center}
+.x{border:0;background:#F3E8EE;color:#5B1F44;width:44px;height:44px;border-radius:50%;font-size:22px;cursor:pointer}
+.pick{display:flex;gap:12px;align-items:center;background:#FBF7F4;border-radius:12px;padding:10px}
+.pick img{width:56px;height:62px;object-fit:cover;border-radius:8px}
+label{font-size:14px;font-weight:600}
+input,textarea{width:100%;border:1.5px solid #CDB7C5;border-radius:12px;padding:12px 14px;font:16px 'Be Vietnam Pro',sans-serif}
+.err{color:#A0262B;font-size:14px;min-height:1px}
+table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 0}td:last-child{text-align:right}
+tr.c td{font-weight:600;color:#9D3668;border-top:1px solid #E8D8E1;padding-top:9px}
+.qr{width:240px;max-width:100%;margin:0 auto;display:block;border:1px solid #E8D8E1;border-radius:14px}
+.ck{text-align:center;font-size:14px;color:#4A3547}.ck b{font-size:16px;color:#3B1F3A}
+.hp{position:absolute;left:-9999px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="serif" style="font-size:22px;color:#5B1F44">Lan Hồ Điệp Cắm Sẵn</div>
+<a class="btn" href="https://zalo.me/0819619699" target="_blank" rel="noopener">Nhắn Zalo tư vấn</a>
+</header>
+<section class="hero">
+<div>
+<div class="kick">CHẬU LAN SẴN SÀNG ĐỂ TRƯNG</div>
+<h1>Chậu lan hồ điệp cắm sẵn, tinh tế và bền màu</h1>
+<p style="font-size:18px;color:#5A4558;margin:0 0 20px">Chọn mẫu bạn thích. Chậu được cắm sẵn với bình và cành lan đúng như hình, giao tận nơi. Đặt cọc nhẹ, nhận hàng rồi thanh toán phần còn lại.</p>
+<div style="display:flex;flex-wrap:wrap;gap:12px"><a class="btn" href="#mau">Xem các mẫu</a></div>
+</div>
+<img src="img/m10.jpg" alt="Chậu lan hồ điệp màu hồng tím cắm trong bình trắng buộc dây thừng, đặt trên bàn phòng khách" width="446" height="492">
+</section>
+</div>
+
+<section class="band"><div class="wrap g3">
+<div><b>Mua là có đủ bộ</b>Mỗi chậu gồm bình và đủ số cành lan như mô tả. Về tới nơi là đặt được ngay.</div>
+<div><b>Không lo tưới, không lo héo</b>Hoa lụa cao cấp giữ dáng và màu lâu dài, hợp phòng khách, quầy lễ tân, bàn làm việc.</div>
+<div><b>Giao tận nơi</b>Xưởng hoa giao trực tiếp đến bạn, nhận hàng kiểm tra rồi thanh toán phần còn lại.</div>
+</div></section>
+
+<div class="wrap">
+<section id="mau" style="padding:64px 0 16px">
+<h2 style="font-size:36px;margin:0 0 6px">Chọn mẫu chậu của bạn</h2>
+<p class="sub" style="margin:0 0 32px;font-size:16px">Ảnh minh họa phối cảnh. Hàng thực tế có thể chênh nhẹ về dáng cành và sắc hoa.</p>
+<div class="grid" id="grid"></div>
+</section>
+
+<section style="padding:48px 0 0">
+<h2 style="font-size:32px;margin:0 0 24px">Đặt hàng trong 3 bước</h2>
+<div class="steps">
+<div><i>1</i><p style="margin:4px 0 0"><b>Chọn mẫu, điền thông tin.</b> Bấm "Đặt cọc mẫu này", nhập số điện thoại và địa chỉ nhận hàng.</p></div>
+<div><i>2</i><p style="margin:4px 0 0"><b>Quét QR đặt cọc.</b> Xem rõ tiền cọc và tiền trả khi nhận hàng, quét mã rồi bấm "Đã chuyển khoản".</p></div>
+<div><i>3</i><p style="margin:4px 0 0"><b>Nhận hàng, trả phần còn lại.</b> Xưởng giao tận nơi, bạn kiểm tra rồi trả phần còn lại cho người giao.</p></div>
+</div>
+</section>
+</div>
+
+<footer><div class="wrap" style="max-width:720px">
+<h2 style="font-size:32px;margin:0 0 10px">Chưa thấy mẫu ưng ý?</h2>
+<p style="margin:0 0 18px">Nhắn Zalo để chọn màu hoa, kiểu bình và số cành theo ý bạn.</p>
+<a class="btn" style="background:#fff;color:#5B1F44" href="https://zalo.me/0819619699" target="_blank" rel="noopener">Nhắn Zalo ngay</a>
+<p style="margin:28px 0 0;font-size:14px">Hộ kinh doanh Shop PALTAL<br>21 QL13, Khu phố Hưng Long, Phường Chơn Thành, TP Đồng Nai</p>
+</div></footer>
+
+<div class="mask" id="mask" role="dialog" aria-modal="true" aria-labelledby="bt">
+<div class="box">
+<div class="top"><div class="serif" id="bt" style="font-size:22px">Thông tin nhận hàng</div><button class="x" type="button" id="dong" aria-label="Đóng">×</button></div>
+<div class="pick"><img id="pImg" src="img/m01.jpg" alt=""><div><b id="pTen"></b><div class="sub" id="pGia"></div></div></div>
+
+<div id="b1">
+<div style="display:flex;flex-direction:column;gap:8px">
+<label for="sdt">Số điện thoại</label><input id="sdt" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ví dụ 0912 345 678">
+<label for="dc">Địa chỉ nhận hàng</label><textarea id="dc" rows="3" autocomplete="street-address" placeholder="Số nhà, đường, phường/xã, tỉnh/thành"></textarea>
+<label for="ghi">Ghi chú (không bắt buộc)</label><input id="ghi" placeholder="Ví dụ: giao giờ hành chính">
+<input class="hp" id="web" tabindex="-1" autocomplete="off" aria-hidden="true">
+<p class="err" id="e1" role="alert"></p>
+<button class="btn w" type="button" id="tiep">Tiếp tục đặt cọc</button>
+</div>
+</div>
+
+<div id="b2" hidden>
+<table id="tien"></table>
+<div id="qrBox"></div>
+<p class="ck">Chủ tài khoản: <b>HỘ KINH DOANH SHOP PALTAL</b><br>Vietcombank, quét bằng app ngân hàng bất kỳ<br>Nội dung chuyển khoản: <b id="nd"></b></p>
+<p class="err" id="e2" role="alert"></p>
+<button class="btn w" type="button" id="daCk">Đã chuyển khoản</button>
+<button class="btn ghost w" type="button" id="luuQr">Lưu mã QR</button>
+<p class="sub" style="margin:0;text-align:center">Chuyển xong, bấm <b>Đã chuyển khoản</b> để gửi đơn cho shop.</p>
+</div>
+
+<div id="b3" hidden>
+<p style="margin:0;font-size:18px"><b>Mã đơn: <span id="ma3"></span></b></p>
+<p style="margin:8px 0 0">Shop kiểm tra tiền cọc và xác nhận đơn trong 1-2 giờ.</p>
+<p style="margin:8px 0 0">Xưởng hoa giao chậu đến địa chỉ của bạn. Bạn trả phần còn lại <b id="con3"></b> cho người giao.</p>
+<p style="margin:8px 0 16px">Cần xem tiến độ hoặc sửa đơn: nhắn Zalo kèm mã đơn.</p>
+<a class="btn w" href="https://zalo.me/0819619699" target="_blank" rel="noopener">Nhắn Zalo cho shop</a>
+</div>
+</div>
+</div>
+
+<script src="../ao/qrcode.js"></script>
+<script>
+"use strict";
+/* Đơn gửi tới Apps Script "Nhận đơn áo - VB" (tệp Lan.gs), ghi tab DonLan. AI Control > AI Bán Hàng > Đơn lan xử lý.
+   Giá ở đây chỉ để hiển thị; tiền cọc thật do máy chủ trả về theo LAN_GIA trong Lan.gs. Đổi giá: sửa cả 2 nơi. */
+var NHAN_DON = 'https://script.google.com/macros/s/AKfycbzl0yRDAPSaf-qzGMD9KDXcNf2w0bfx9MumWpz43QT8LHA-HALZHqjOHmESayNp3sKe/exec';
+var GOC = '00020101021138540010A00000072701240006970436011010652820440208QRIBFTTA53037045802VN6304545D';   // QR Vietcombank Hộ kinh doanh Shop PALTAL (giống trang áo)
+var MAU = [   // h: màu hoa, s: số cành, b: bình kèm theo, d: hợp đặt ở đâu
+  {k:'M01',n:'Phòng khách',c:'MẪU 01',h:'Trắng',s:7,b:'Bình gốm trắng cao 30cm',d:'Bàn console, phòng khách',g:559000,o:185000},
+  {k:'M02',n:'Đỏ đô quyền quý',c:'MẪU 02',h:'Đỏ đô',s:5,b:'Bình gốm trắng dáng oval',d:'Bàn trà phòng khách'},
+  {k:'M03',n:'Thanh lịch',c:'MẪU 03',h:'Tím xanh',s:5,b:'Bình gốm trắng cao 21cm',d:'Quầy lễ tân, spa',g:389000,o:120000},
+  {k:'M04',n:'Bắc Âu nhẹ nhàng',c:'MẪU 04',h:'Trắng tâm hồng',s:5,b:'Bình gốm trắng dáng donut',d:'Phòng khách tối giản'},
+  {k:'M05',n:'Tết Phúc',c:'MẪU 05',h:'Hồng đỏ',s:5,b:'Túi phúc vàng',d:'Trưng Tết, quà biếu',g:369000,o:115000},
+  {k:'M06',n:'Sảnh biệt thự',c:'MẪU 06',h:'Tím đậm',s:5,b:'Bình gốm trắng miệng loe',d:'Sảnh, phòng tiếp khách'},
+  {k:'M07',n:'Mini để bàn',c:'MẪU 07',h:'Trắng tâm tím',s:3,b:'Bình trắng thắt nơ đỏ',d:'Bàn làm việc',g:249000,o:89000},
+  {k:'M08',n:'Hồng phấn dịu dàng',c:'MẪU 08',h:'Hồng phấn',s:5,b:'Bình gốm trắng xếp tầng',d:'Tủ đầu giường'},
+  {k:'M09',n:'Quán cà phê',c:'MẪU 09',h:'Tím xanh cánh hồng cam',s:5,b:'Bình gốm trắng vân dệt',d:'Quán cà phê, cửa hàng'},
+  {k:'M10',n:'Sắc hồng tím',c:'MẪU 10',h:'Hồng tím',s:5,b:'Bình gốm trắng buộc dây thừng',d:'Bàn tiếp khách'}
+];
+var $ = function (id) { return document.getElementById(id); };
+var tien = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ'; };
+var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+var S = { m: null, ma: '', coc: 0, gia: 0, sdt: '', req: '' };
+
+$('grid').innerHTML = MAU.map(function (m, i) {
+  var img = 'img/m' + ('0' + (i + 1)).slice(-2) + '.jpg';
+  return '<article class="card"><img src="' + img + '" alt="Chậu lan ' + esc(m.h.toLowerCase()) + ', ' + m.s + ' cành, ' + esc(m.b.toLowerCase()) + '" loading="lazy" width="446" height="492"><div class="in"><div class="code">' + m.c + '</div><h3>' + esc(m.n) + '</h3>' +
+    '<dl class="tt"><dt>Màu hoa</dt><dd>' + esc(m.h) + '</dd><dt>Số cành</dt><dd>' + m.s + ' cành lan hồ điệp</dd><dt>Kèm chậu</dt><dd>' + esc(m.b) + '</dd><dt>Hợp đặt</dt><dd>' + esc(m.d) + '</dd></dl>' +
+    (m.g ? '<div class="gia">' + tien(m.g) + '</div><div class="sub">Đặt cọc ' + tien(m.o) + ', còn lại trả khi nhận hàng</div><button class="btn" type="button" data-i="' + i + '">Đặt cọc mẫu này</button>'
+         : '<div class="gia" style="font-size:20px">Giá: đang cập nhật</div>') + '</div></article>';
+}).join('');
+
+function buoc(n) { [1, 2, 3].forEach(function (k) { $('b' + k).hidden = k !== n; }); $('bt').textContent = ['', 'Thông tin nhận hàng', 'Đặt cọc', 'Đặt hàng hoàn tất'][n]; }
+function mo(i) {
+  var m = MAU[i]; if (S.m !== m) { S.ma = ''; S.req = ''; }
+  S.m = m; $('pImg').src = 'img/m' + ('0' + (i + 1)).slice(-2) + '.jpg'; $('pTen').textContent = m.c + ' · ' + m.n; $('pGia').textContent = m.h + ' · ' + m.s + ' cành · ' + m.b + ' · ' + tien(m.g);
+  $('e1').textContent = ''; buoc(S.ma ? 2 : 1); $('mask').classList.add('on'); setTimeout(function () { (S.ma ? $('daCk') : $('sdt')).focus(); }, 50);
+}
+function dong() { $('mask').classList.remove('on'); }
+$('grid').addEventListener('click', function (e) { var b = e.target.closest('[data-i]'); if (b) mo(+b.dataset.i); });
+$('dong').onclick = dong;
+$('mask').addEventListener('click', function (e) { if (e.target === $('mask')) dong(); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('mask').classList.contains('on')) dong(); });
+
+var LOI = { sai_sdt: 'Số điện thoại cần 10 số, bắt đầu bằng 0.', thieu_dia_chi: 'Bạn ghi rõ địa chỉ nhận hàng.', het_mau: 'Mẫu này tạm hết, bạn nhắn Zalo giúp mình.', nhieu_don: 'Bạn đặt nhiều đơn quá, nhắn Zalo 0819 619 699 giúp mình.', sai_ma: 'Không tìm thấy đơn, bạn nhắn Zalo giúp mình.' };
+function goi(o) {
+  var ctl = window.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); }, 30000);
+  return fetch(NHAN_DON, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(o), signal: ctl ? ctl.signal : undefined })
+    .then(function (r) { return r.json(); }).finally(function () { clearTimeout(tm); });
+}
+
+$('tiep').onclick = function () {
+  var sdt = $('sdt').value.replace(/\D/g, ''), dc = $('dc').value.trim(), b = this;
+  if (!/^0\d{9}$/.test(sdt)) { $('e1').textContent = LOI.sai_sdt; $('sdt').focus(); return; }
+  if (dc.length < 8) { $('e1').textContent = LOI.thieu_dia_chi; $('dc').focus(); return; }
+  S.sdt = sdt; S.req = S.req || ('r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9));
+  b.disabled = true; b.textContent = 'Đang tạo mã QR...'; $('e1').textContent = '';
+  goi({ action: 'lan_dat', mau: S.m.k, sdt: sdt, dc: dc, ghi: $('ghi').value.trim(), website: $('web').value, reqId: S.req }).then(function (j) {
+    if (!j.ok) throw new Error(j.error);
+    S.ma = j.code; S.coc = j.coc; S.gia = j.gia; veQr(); buoc(2); $('daCk').focus();
+  }).catch(function (e) { $('e1').textContent = LOI[e.message] || 'Chưa gửi được, bạn thử lại hoặc nhắn Zalo 0819 619 699.'; })
+    .finally(function () { b.disabled = false; b.textContent = 'Tiếp tục đặt cọc'; });
+};
+
+/* QR tự điền số tiền và mã đơn: lấy đúng QR Vietcombank của shop, thêm số tiền (54) và nội dung (62-08), tính lại mã kiểm tra (63). Giống trang áo. */
+function qrChuoi(so, nd) {
+  var co62 = false, tlv = function (t) { var o = [], i = 0, n; while (i < t.length) { n = +t.substr(i + 2, 2); o.push([t.substr(i, 2), t.substr(i + 4, n)]); i += 4 + n; } return o; },
+    ghep = function (o) { return o.map(function (x) { return x[0] + ('0' + x[1].length).slice(-2) + x[1]; }).join(''); }, o = [];
+  tlv(GOC).forEach(function (x) { if (x[0] === '63') return; if (x[0] === '62') co62 = true; if (x[0] === '01') x[1] = '12'; if (x[0] === '62') x[1] = ghep(tlv(x[1]).concat([['08', nd]])); o.push(x); if (x[0] === '53') o.push(['54', String(so)]); });
+  if (!co62) o.push(['62', ghep([['08', nd]])]);
+  var s = ghep(o) + '6304', c = 0xFFFF, i, k; for (i = 0; i < s.length; i++) { c ^= s.charCodeAt(i) << 8; for (k = 0; k < 8; k++) c = c & 0x8000 ? (c << 1) ^ 0x1021 : c << 1; c &= 0xFFFF; }
+  return s + ('000' + c.toString(16).toUpperCase()).slice(-4);
+}
+function veQr() {
+  var nd = S.ma.replace(/[^A-Z0-9]/gi, ''), con = S.gia - S.coc;
+  $('tien').innerHTML = '<tr><td>Giá chậu</td><td>' + tien(S.gia) + '</td></tr><tr><td>Phí giao hàng</td><td>Theo xưởng báo</td></tr><tr class="c"><td>Tiền cọc (chuyển ngay)</td><td>' + tien(S.coc) + '</td></tr><tr><td>Trả khi nhận hàng</td><td>' + tien(con) + ' + ship</td></tr>';
+  $('nd').textContent = nd; $('ma3').textContent = S.ma; $('con3').textContent = tien(con) + ' + phí ship';
+  var q = qrcode(0, 'M'); q.addData(qrChuoi(S.coc, nd)); q.make();
+  var cv = document.createElement('canvas'), n = q.getModuleCount(), z = 8, p = 4 * z, x = cv.getContext('2d'), r, c;
+  cv.width = cv.height = n * z + 2 * p; x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); x.fillStyle = '#000';
+  for (r = 0; r < n; r++) for (c = 0; c < n; c++) if (q.isDark(r, c)) x.fillRect(p + c * z, p + r * z, z, z);
+  S.png = cv.toDataURL('image/png');
+  $('qrBox').innerHTML = '<img class="qr" src="' + S.png + '" alt="Mã QR chuyển ' + tien(S.coc) + ' vào tài khoản Hộ kinh doanh Shop PALTAL, nội dung ' + nd + '">';
+}
+$('luuQr').onclick = function () { var a = document.createElement('a'); a.href = S.png; a.download = 'QR-' + S.ma + '.png'; document.body.appendChild(a); a.click(); a.remove(); };
+$('daCk').onclick = function () {
+  var b = this; b.disabled = true; b.textContent = 'Đang gửi đơn...'; $('e2').textContent = '';
+  goi({ action: 'lan_ck', ma: S.ma, sdt: S.sdt }).then(function (j) {
+    if (!j.ok) throw new Error(j.error);
+    buoc(3); S.m = null; S.ma = ''; S.req = '';
+  }).catch(function (e) { $('e2').textContent = LOI[e.message] || 'Chưa gửi được, bạn bấm lại hoặc nhắn Zalo 0819 619 699.'; })
+    .finally(function () { b.disabled = false; b.textContent = 'Đã chuyển khoản'; });
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+/**
+ * ĐƠN CHẬU LAN HỒ ĐIỆP - VB. Nằm cùng dự án Apps Script "Nhận đơn áo - VB" (như Ctv.gs), dùng chung json_, sach_, TZ, SHEET_ID.
+ * Trang https://bieuvio.github.io/ai-control/lan/ gửi đơn tới đây. Ghi vào tab DonLan của Sheet "Đơn áo gia đình - VB".
+ *   lan_dat: khách chọn mẫu + SĐT + địa chỉ -> cấp mã LH2912-01, trạng thái "Chờ CK", trả số tiền cọc để trang vẽ mã QR.
+ *   lan_ck : khách bấm "Đã chuyển khoản" -> trạng thái "Mới", gửi email báo anh. AI Control > AI Bán Hàng > Đơn lan xử lý tiếp.
+ * Giá và cọc chỉ lấy ở bảng LAN_GIA dưới đây (trang web không tự đặt giá được). Đổi giá: sửa ở đây VÀ trong lan/index.html.
+ *
+ * Cài đặt (1 lần):
+ * 1. Mở dự án Apps Script "Nhận đơn áo - VB" -> Tệp + -> Tập lệnh -> đặt tên Lan -> dán toàn bộ tệp này.
+ * 2. Trong NhanDon.gs, hàm doPost, ngay TRƯỚC dòng  if (/^ctv_/.test(p.action)) ...  thêm 1 dòng:
+ *      if (/^lan_/.test(p.action)) return json_(raw.length > 5000 ? { ok: false, error: 'qua_lon' } : lan_(p));
+ * 3. Chọn hàm LAN_CAI_DAT -> Chạy (tạo tab DonLan).
+ * 4. Triển khai -> Quản lý triển khai -> bút chì -> Phiên bản: Phiên bản mới -> Triển khai. Địa chỉ web giữ nguyên.
+ */
+var LAN_TAB = 'DonLan';
+var LAN_GIA = {                 // mã mẫu: [tên, giá bán, tiền cọc]. Mẫu chưa có ở đây thì chưa nhận đặt.
+  M01: ['Mẫu 01 Phòng khách - 7 cành lan trắng, bình cao 30cm', 559000, 185000],
+  M03: ['Mẫu 03 Thanh lịch - 5 cành lan tím xanh, bình cao 21cm', 389000, 120000],
+  M05: ['Mẫu 05 Tết Phúc - 5 cành lan hồng đỏ, túi phúc vàng', 369000, 115000],
+  M07: ['Mẫu 07 Mini để bàn - 3 cành lan trắng tâm tím, bình nơ đỏ', 249000, 89000]
+};
+var LAN_SHIP = 0;               // phí ship khách trả xưởng khi nhận hàng. 0 = theo xưởng báo
+var LAN_MOI_NGAY = 80, LAN_MOI_SDT = 4;   // chống spam: số đơn tối đa mỗi ngày, mỗi SĐT trong 1 giờ
+var LAN_DAU = ['Mã đơn', 'Thời gian', 'SĐT', 'Địa chỉ', 'Mẫu', 'Giá bán', 'Cọc', 'Thu khi giao', 'Ship', 'Trạng thái', 'Ghi chú', 'Báo CK lúc', 'reqId'];
+
+function lanTab_() {
+  var ss = SpreadsheetApp.openById(SHEET_ID), s = ss.getSheetByName(LAN_TAB); if (s) return s;
+  s = ss.insertSheet(LAN_TAB); s.getRange(1, 1, s.getMaxRows(), LAN_DAU.length).setNumberFormat('@');
+  s.getRange(1, 1, 1, LAN_DAU.length).setValues([LAN_DAU]).setFontWeight('bold'); s.setFrozenRows(1); return s;
+}
+function LAN_CAI_DAT() { console.log('Tab ' + lanTab_().getName() + ' sẵn sàng. Email báo đơn: ' + Session.getEffectiveUser().getEmail()); }
+
+function lan_(p) {
+  var s = function (v, n) { return String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n); };
+  var sdt = s(p.sdt, 20).replace(/\D/g, ''); if (/^84\d{9}$/.test(sdt)) sdt = '0' + sdt.slice(2);
+  if (!/^0\d{9}$/.test(sdt)) return { ok: false, error: 'sai_sdt' };
+  if (p.action === 'lan_dat') return lanDat_(p, s, sdt);
+  if (p.action === 'lan_ck') return lanCk_(s(p.ma, 20).toUpperCase(), sdt);
+  return { ok: false, error: 'tu_choi' };
+}
+
+function lanDat_(p, s, sdt) {
+  if (s(p.website, 50)) return { ok: false, error: 'tu_choi' };               // ô bẫy máy spam
+  var g = LAN_GIA[s(p.mau, 5).toUpperCase()]; if (!g) return { ok: false, error: 'het_mau' };
+  var dc = s(p.dc, 300); if (dc.length < 8) return { ok: false, error: 'thieu_dia_chi' };
+  var ghi = s(p.ghi, 300), req = s(p.reqId, 40), cache = CacheService.getScriptCache();
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var sh = lanTab_(), n = sh.getLastRow(), ds = n > 1 ? sh.getRange(2, 1, n - 1, LAN_DAU.length).getDisplayValues() : [];
+    if (req) { var cu = ds.filter(function (r) { return r[12] === req && r[2] === sdt; })[0]; if (cu) return { ok: true, code: cu[0], coc: g[2], gia: g[1] }; }   // bấm 2 lần: giữ 1 đơn
+    var kd = 'lan_ngay_' + Utilities.formatDate(new Date(), TZ, 'yyyyMMdd'), ks = 'lan_sdt_' + sdt;
+    var nd = Number(cache.get(kd) || 0), ns = Number(cache.get(ks) || 0);
+    if (nd >= LAN_MOI_NGAY || ns >= LAN_MOI_SDT) return { ok: false, error: 'nhieu_don' };
+    var ngay = Utilities.formatDate(new Date(), TZ, 'ddMM'), stt = ds.filter(function (r) { return r[0].indexOf('LH' + ngay + '-') === 0; }).length + 1;
+    var ma = 'LH' + ngay + '-' + ('0' + stt).slice(-2);
+    sh.appendRow([ma, Utilities.formatDate(new Date(), TZ, 'dd/MM/yyyy HH:mm'), "'" + sdt, sach_(dc), g[0], g[1], g[2], g[1] - g[2] + LAN_SHIP, LAN_SHIP || 'Theo xưởng', 'Chờ CK', sach_(ghi), '', req]);
+    cache.put(kd, String(nd + 1), 21600); cache.put(ks, String(ns + 1), 3600);
+    return { ok: true, code: ma, coc: g[2], gia: g[1] };
+  } finally { lock.releaseLock(); }
+}
+
+function lanCk_(ma, sdt) {
+  if (!/^LH\d{4}-\d{2,3}$/.test(ma)) return { ok: false, error: 'sai_ma' };
+  var sh = lanTab_(), n = sh.getLastRow(), ds = n > 1 ? sh.getRange(2, 1, n - 1, LAN_DAU.length).getDisplayValues() : [];
+  for (var i = ds.length - 1; i >= 0; i--) {
+    if (ds[i][0] !== ma) continue;
+    if (ds[i][2].replace(/\D/g, '') !== sdt) return { ok: false, error: 'sai_ma' };
+    if (ds[i][9] !== 'Chờ CK') return { ok: true, code: ma };                // đã báo rồi
+    var dong = i + 2, gio = Utilities.formatDate(new Date(), TZ, 'dd/MM/yyyy HH:mm');
+    sh.getRange(dong, 10).setValue('Mới'); sh.getRange(dong, 12).setValue(gio);
+    try {
+      MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'Đơn chậu lan ' + ma + ' - khách báo đã chuyển cọc',
+        'Mẫu: ' + ds[i][4] + '\nSĐT: ' + sdt + '\nĐịa chỉ: ' + ds[i][3] + '\nCọc cho anh: ' + ds[i][6] + 'đ (nội dung CK: ' + ma.replace(/\W/g, '') + ')\nXưởng thu khi giao: ' + ds[i][7] + 'đ' + (ds[i][10] ? '\nGhi chú: ' + ds[i][10] : '') +
+        '\n\nAnh kiểm tra tiền vào Vietcombank, rồi mở AI Control > AI Bán Hàng > Đơn lan bấm Đã nhận cọc.');
+    } catch (x) { console.warn('Email: ' + x); }
+    return { ok: true, code: ma };
+  }
+  return { ok: false, error: 'sai_ma' };
+}

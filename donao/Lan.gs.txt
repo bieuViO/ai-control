@@ -23,7 +23,17 @@ var LAN_GIA = {                 // mã mẫu: [tên, giá bán, tiền cọc]. M
   M07: ['Mẫu 07 Mini để bàn - 3 cành lan trắng tâm hồng tím, bình trắng nhiều cạnh thắt nơ đỏ', 249000, 89000],
   M08: ['Mẫu 08 Hồng phấn dịu dàng - 5 cành lan hồng phấn, bình gốm trắng xếp tầng', 389000, 126000],
   M09: ['Mẫu 09 Quán cà phê - 5 cành lan cam đào viền tím xanh, bình gốm trắng vân dệt', 399000, 126000],
-  M10: ['Mẫu 10 Sắc hồng tím - 5 cành lan hồng tím vân, bình gốm trắng buộc dây thừng', 389000, 123000]
+  M10: ['Mẫu 10 Sắc hồng tím - 5 cành lan hồng tím vân, bình gốm trắng buộc dây thừng', 389000, 123000],
+  M11: ['Mẫu 11 Ban công nắng - 5 cành lan hồng cam vân sọc, xô thiếc trắng chữ flowers & garden', 379000, 122000],
+  M12: ['Mẫu 12 Bếp ấm - 5 cành lan trắng tâm hồng, chậu cốc trắng chân cao', 389000, 126000],
+  M13: ['Mẫu 13 Tết Đỏ Phát Lộc - 6 cành lan hồng sen đậm, túi phúc đỏ', 449000, 146000],
+  M14: ['Mẫu 14 Kệ tivi sang trọng - 7 cành lan trắng nhụy vàng, chậu gốm trắng oval dài vân sọc', 539000, 170000],
+  M15: ['Mẫu 15 Quà tặng xinh - 3 cành lan trắng tâm hồng, túi xách thiếc trắng chữ flowers & garden', 239000, 81000],
+  M16: ['Mẫu 16 Góc làm việc - 3 cành lan hồng cam vân sọc, bình gốm trắng dáng nhăn', 249000, 82000],
+  M17: ['Mẫu 17 Kệ sách - 3 cành lan hồng sen đậm, bình gốm trắng dáng côn gân sọc', 249000, 81000],
+  M18: ['Mẫu 18 Bậu cửa sổ - 5 cành lan trắng nhụy vàng, chậu trắng hình hàng rào', 369000, 119000],
+  M19: ['Mẫu 19 Cà phê vintage - 5 cành lan đỏ đô, xô thiếc trắng quai da chữ jolie fleur', 369000, 118000],
+  M20: ['Mẫu 20 Bàn trang điểm - 3 cành lan tím đậm viền trắng, nhụy vàng, bình gốm trắng dáng eo thắt', 239000, 76000]
 };
 var LAN_SHIP = 0;               // phí ship khách trả xưởng khi nhận hàng. 0 = theo xưởng báo
 var LAN_MOI_NGAY = 80, LAN_MOI_SDT = 4;   // chống spam: số đơn tối đa mỗi ngày, mỗi SĐT trong 1 giờ

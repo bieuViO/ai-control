@@ -79,10 +79,11 @@ function lnTinXuong(d) {
   var so = (String(d.mau).match(/Mẫu\s*(\d+)/i) || [])[1], ds = typeof LAN_MAU !== "undefined" ? LAN_MAU : [];
   var m = so ? ds.filter(function (x) { return +x.k.slice(1) === +so; })[0] : null, n = so ? ("0" + (+so)).slice(-2) : "";
   var t = "ĐƠN CHẬU LAN " + d.ma + " – SỐ LƯỢNG: 1 CHẬU\n";
-  if (m) t += "Mẫu " + n + " " + m.n + " (cắm giống ảnh): " + LN.web + "img/m" + n + ".jpg\n" +
-    "• Hoa: lan hồ điệp lụa, màu " + m.h.toLowerCase() + " – " + m.s + " cành\n" +
-    "• Chậu: " + m.b + " – 1 cái\n" +
-    "• Phụ kiện: " + (typeof LAN_PHU_KIEN !== "undefined" ? LAN_PHU_KIEN : "lá lan + rêu phủ gốc như ảnh") + "\n";
+  if (m) t += "Mẫu " + n + " " + m.n + " – ảnh chậu hoàn chỉnh (cắm giống ảnh này): " + LN.web + "img/m" + n + ".jpg\n\n" +
+    "CẦN CHUẨN BỊ\n" +
+    "1) Hoa: lan hồ điệp lụa màu " + m.h.toLowerCase() + " – SỐ LƯỢNG " + m.s + " CÀNH\n   Ảnh cành của xưởng: " + LN.web + m.hc + "\n" +
+    "2) Chậu: " + m.b + " – SỐ LƯỢNG 1 CÁI" + (m.bn ? " (" + m.bn + ")" : "") + "\n   Ảnh chậu của xưởng: " + LN.web + m.bc + "\n" +
+    "3) Phụ kiện: " + (typeof LAN_PHU_KIEN !== "undefined" ? LAN_PHU_KIEN : "lá lan + rêu phủ gốc như ảnh") + "\n";
   else t += d.mau + "\n";
   return t + "\nGIAO TỚI\nSĐT người nhận: " + d.sdt + "\nĐịa chỉ: " + d.dc + (d.ghi ? "\nGhi chú: " + d.ghi : "") +
     "\n\nTHU TIỀN\nXưởng thu khi giao: " + lnTien(d.thu) + (/\d/.test(d.ship) ? " (đã gồm ship)" : " + phí ship") + "\nKhách đã cọc cho shop, xưởng không thu thêm phần cọc." +

@@ -98,8 +98,10 @@ function lnMo(row) {
     '<br>Đặt lúc: ' + esc(d.tg) + (d.ck ? '<br>Khách báo CK lúc: ' + esc(d.ck) : '') + '</p>' +
     '<p class="da-hd">Giá bán ' + lnTien(d.gia) + '<br><b>Cọc cho anh: ' + lnTien(d.coc) + '</b> (nội dung CK: ' + esc(d.ma.replace(/\W/g, "")) + ')<br>Xưởng thu khi giao: ' + lnTien(d.thu) + '</p></div>';
   if (d.tt === "Mới") h += '<div class="note">Anh mở app Vietcombank kiểm tra đã có ' + lnTien(d.coc) + ' với nội dung ' + esc(d.ma.replace(/\W/g, "")) + ' rồi mới bấm.</div>';
-  if (next && !huy) h += '<button class="btn" type="button" id="lnNext">' + nut + '</button>';
-  if (d.tt === "Đã nhận cọc" || d.tt === "Đã giao xưởng") h += '<button class="btn sec" type="button" id="lnChep">Chép tin gửi xưởng</button>';
+  var guiX = d.tt === "Đã nhận cọc" || d.tt === "Đã giao xưởng";
+  if (d.tt === "Mới" && !huy) h += '<button class="btn" type="button" id="lnNext">' + nut + '</button>';
+  if (guiX) h += '<button class="btn" type="button" id="lnChep">' + (d.tt === "Đã giao xưởng" ? "Gửi lại xưởng hoa" : "Gửi xưởng hoa") + '</button>';
+  if (d.tt === "Đã giao xưởng") h += '<button class="btn sec" type="button" id="lnXong">Khách đã nhận hàng</button>';
   if (!huy && d.tt !== "Hoàn tất") h += '<button class="da-lk da-xoa" type="button" id="lnHuy">Hủy đơn</button>';
   h += '<button class="btn sec" type="button" id="lnVe">Quay lại danh sách</button>';
   openSheet(h);
@@ -111,8 +113,15 @@ function lnMo(row) {
   };
   if (el("lnNext")) el("lnNext").onclick = function () { ghi(next, this); };
   if (el("lnHuy")) el("lnHuy").onclick = function () { if (confirm("Hủy đơn " + d.ma + "?")) ghi("Hủy", this); };
+  /* Gửi xưởng hoa: chép tin đơn để dán vào Zalo xưởng, đơn chuyển sang "Đã giao xưởng" */
   if (el("lnChep")) el("lnChep").onclick = function () {
-    var t = lnTinXuong(d); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast("Đã chép, dán vào Zalo xưởng"); }).catch(function () { prompt("Chép tin này gửi xưởng:", t); });
+    var b = this, t = lnTinXuong(d), sau = function () { if (d.tt === "Đã nhận cọc") ghi("Đã giao xưởng", b); };
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast("Đã chép tin, dán vào Zalo xưởng hoa"); sau(); })
+      .catch(function () { prompt("Chép tin này gửi xưởng hoa:", t); sau(); });
+  };
+  /* Khách đã nhận hàng: hỏi xác nhận rồi mới chuyển "Hoàn tất" */
+  if (el("lnXong")) el("lnXong").onclick = function () {
+    if (confirm("Xác nhận khách đã nhận hàng đơn " + d.ma + "?\nĐơn sẽ chuyển sang Hoàn tất.")) ghi("Hoàn tất", this);
   };
   el("lnVe").onclick = lnVe;
 }

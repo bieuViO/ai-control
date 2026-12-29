@@ -80,7 +80,7 @@ tr.c td{font-weight:600;color:#9D3668;border-top:1px solid #E8D8E1;padding-top:9
 <section class="band"><div class="wrap g3">
 <div><b>Mua là có đủ bộ</b>Mỗi chậu gồm bình và đủ số cành lan như mô tả. Về tới nơi là đặt được ngay.</div>
 <div><b>Không lo tưới, không lo héo</b>Hoa lụa cao cấp giữ dáng và màu lâu dài, hợp phòng khách, quầy lễ tân, bàn làm việc.</div>
-<div><b>Giao tận nơi</b>Xưởng hoa giao trực tiếp đến bạn, nhận hàng kiểm tra rồi thanh toán phần còn lại.</div>
+<div><b>Giao toàn quốc</b>Phí ship 30.000đ. Xưởng hoa giao trực tiếp đến bạn, nhận hàng kiểm tra rồi thanh toán phần còn lại.</div>
 </div></section>
 
 <div class="wrap">
@@ -95,7 +95,7 @@ tr.c td{font-weight:600;color:#9D3668;border-top:1px solid #E8D8E1;padding-top:9
 <div class="steps">
 <div><i>1</i><p style="margin:4px 0 0"><b>Chọn mẫu, điền thông tin.</b> Bấm "Đặt cọc mẫu này", nhập số điện thoại và địa chỉ nhận hàng.</p></div>
 <div><i>2</i><p style="margin:4px 0 0"><b>Quét QR đặt cọc.</b> Xem rõ tiền cọc và tiền trả khi nhận hàng, quét mã rồi bấm "Đã chuyển khoản".</p></div>
-<div><i>3</i><p style="margin:4px 0 0"><b>Nhận hàng, trả phần còn lại.</b> Xưởng giao tận nơi, bạn kiểm tra rồi trả phần còn lại cho người giao.</p></div>
+<div><i>3</i><p style="margin:4px 0 0"><b>Nhận hàng, trả phần còn lại.</b> Xưởng giao tận nơi, bạn kiểm tra rồi trả phần còn lại và phí ship 30.000đ cho người giao.</p></div>
 </div>
 </section>
 </div>
@@ -151,7 +151,7 @@ tr.c td{font-weight:600;color:#9D3668;border-top:1px solid #E8D8E1;padding-top:9
    Giá ở đây chỉ để hiển thị; tiền cọc thật do máy chủ trả về theo LAN_GIA trong Lan.gs. Đổi giá: sửa cả 2 nơi. */
 var NHAN_DON = 'https://script.google.com/macros/s/AKfycbzl0yRDAPSaf-qzGMD9KDXcNf2w0bfx9MumWpz43QT8LHA-HALZHqjOHmESayNp3sKe/exec';
 var GOC = '00020101021138540010A00000072701240006970436011010652820440208QRIBFTTA53037045802VN6304545D';   // QR Vietcombank Hộ kinh doanh Shop PALTAL (giống trang áo)
-var MAU = LAN_MAU;
+var MAU = LAN_MAU, SHIP = 30000;   // phí ship toàn quốc, khách trả khi nhận hàng. Đổi: sửa cả LAN_SHIP trong Lan.gs
 var $ = function (id) { return document.getElementById(id); };
 var tien = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ'; };
 var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
@@ -161,7 +161,7 @@ $('grid').innerHTML = MAU.map(function (m, i) {
   var img = 'img/m' + ('0' + (i + 1)).slice(-2) + '.jpg?v=2';
   return '<article class="card"><img src="' + img + '" alt="Chậu lan ' + esc(m.h.toLowerCase()) + ', ' + m.s + ' cành, ' + esc(m.b.toLowerCase()) + '" loading="lazy" width="446" height="492"><div class="in"><div class="code">' + m.c + '</div><h3>' + esc(m.n) + '</h3>' +
     '<dl class="tt"><dt>Màu hoa</dt><dd>' + esc(m.h) + '</dd><dt>Số cành</dt><dd>' + m.s + ' cành lan hồ điệp</dd><dt>Kèm chậu</dt><dd>' + esc(m.b) + '</dd><dt>Hợp đặt</dt><dd>' + esc(m.d) + '</dd></dl>' +
-    (m.g ? '<div class="gia">' + tien(m.g) + '</div><div class="sub">Đặt cọc ' + tien(m.o) + ', còn lại trả khi nhận hàng</div><button class="btn" type="button" data-i="' + i + '">Đặt cọc mẫu này</button>'
+    (m.g ? '<div class="gia">' + tien(m.g) + '</div><div class="sub">Đặt cọc ' + tien(m.o) + ', còn lại trả khi nhận hàng. Phí ship ' + tien(SHIP) + '</div><button class="btn" type="button" data-i="' + i + '">Đặt cọc mẫu này</button>'
          : '<div class="gia" style="font-size:20px">Giá: đang cập nhật</div>') + '</div></article>';
 }).join('');
 
@@ -208,8 +208,8 @@ function qrChuoi(so, nd) {
 }
 function veQr() {
   var nd = S.ma.replace(/[^A-Z0-9]/gi, ''), con = S.gia - S.coc;
-  $('tien').innerHTML = '<tr><td>Giá chậu</td><td>' + tien(S.gia) + '</td></tr><tr><td>Phí giao hàng</td><td>Theo xưởng báo</td></tr><tr class="c"><td>Tiền cọc (chuyển ngay)</td><td>' + tien(S.coc) + '</td></tr><tr><td>Trả khi nhận hàng</td><td>' + tien(con) + ' + ship</td></tr>';
-  $('nd').textContent = nd; $('ma3').textContent = S.ma; $('con3').textContent = tien(con) + ' + phí ship';
+  $('tien').innerHTML = '<tr><td>Giá chậu</td><td>' + tien(S.gia) + '</td></tr><tr><td>Phí giao hàng</td><td>' + tien(SHIP) + '</td></tr><tr class="c"><td>Tiền cọc (chuyển ngay)</td><td>' + tien(S.coc) + '</td></tr><tr><td>Trả khi nhận hàng</td><td>' + tien(con + SHIP) + '</td></tr>';
+  $('nd').textContent = nd; $('ma3').textContent = S.ma; $('con3').textContent = tien(con + SHIP) + ' (đã gồm phí ship)';
   var q = qrcode(0, 'M'); q.addData(qrChuoi(S.coc, nd)); q.make();
   var cv = document.createElement('canvas'), n = q.getModuleCount(), z = 8, p = 4 * z, x = cv.getContext('2d'), r, c;
   cv.width = cv.height = n * z + 2 * p; x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); x.fillStyle = '#000';

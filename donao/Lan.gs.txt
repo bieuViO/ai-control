@@ -14,10 +14,10 @@
  */
 var LAN_TAB = 'DonLan';
 var LAN_GIA = {                 // mã mẫu: [tên, giá bán, tiền cọc]. Mẫu chưa có ở đây thì chưa nhận đặt.
-  M01: ['Mẫu 01 Phòng khách - 7 cành lan trắng, bình cao 30cm', 559000, 185000],
-  M03: ['Mẫu 03 Thanh lịch - 5 cành lan tím xanh, bình cao 21cm', 389000, 120000],
-  M05: ['Mẫu 05 Tết Phúc - 5 cành lan hồng đỏ, túi phúc vàng', 369000, 115000],
-  M07: ['Mẫu 07 Mini để bàn - 3 cành lan trắng tâm tím, bình nơ đỏ', 249000, 89000]
+  M01: ['Mẫu 01 Phòng khách - 6 cành lan trắng, bình gốm trắng dáng cao', 559000, 185000],
+  M03: ['Mẫu 03 Thanh lịch - 5 cành lan tím xanh, bình gốm trắng nhiều cạnh', 389000, 120000],
+  M05: ['Mẫu 05 Tết Phúc - 4 cành lan hồng sen, túi phúc vàng', 369000, 115000],
+  M07: ['Mẫu 07 Mini để bàn - 3 cành lan trắng tâm hồng tím, bình trắng thắt nơ đỏ', 249000, 89000]
 };
 var LAN_SHIP = 0;               // phí ship khách trả xưởng khi nhận hàng. 0 = theo xưởng báo
 var LAN_MOI_NGAY = 80, LAN_MOI_SDT = 4;   // chống spam: số đơn tối đa mỗi ngày, mỗi SĐT trong 1 giờ

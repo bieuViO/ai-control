@@ -8,7 +8,7 @@
 "use strict";
 var LN = { TAB: "DonLan", ds: null, cho: [], loc: "lam", seq: 0, web: "https://bieuvio.github.io/ai-control/lan/" };
 /* cột tab DonLan, trùng LAN_DAU trong Lan.gs */
-var LN_C = { ma: 0, tg: 1, sdt: 2, dc: 3, mau: 4, gia: 5, coc: 6, thu: 7, ship: 8, tt: 9, ghi: 10, ck: 11 };
+var LN_C = { ma: 0, tg: 1, sdt: 2, dc: 3, mau: 4, gia: 5, coc: 6, thu: 7, ship: 8, tt: 9, ghi: 10, ck: 11, luu: 13 };   /* cột N (14): bản lưu chi tiết đơn lúc gửi xưởng */
 var LN_BUOC = ["Mới", "Đã nhận cọc", "Đã giao xưởng", "Hoàn tất"];
 var LN_LOC = [
   { k: "lam", n: "Cần làm", f: function (d) { return d.tt === "Mới" || d.tt === "Đã nhận cọc"; } },
@@ -75,6 +75,19 @@ function lnVe() {
   document.querySelectorAll("[data-lnl]").forEach(function (b) { b.onclick = function () { LN.loc = b.getAttribute("data-lnl"); lnVe(); }; });
   document.querySelectorAll("[data-lnm]").forEach(function (b) { b.onclick = function () { lnMo(+b.getAttribute("data-lnm")); }; });
 }
+function lnMauOf(d) {
+  var so = (String(d.mau).match(/Mẫu\s*(\d+)/i) || [])[1], ds = typeof LAN_MAU !== "undefined" ? LAN_MAU : [];
+  return so ? ds.filter(function (x) { return +x.k.slice(1) === +so; })[0] || null : null;
+}
+function lnChiTiet(d) {
+  var m = lnMauOf(d); if (!m) return "";
+  var n = m.k.slice(1), anh = function (u, cap) { return '<a href="' + LN.web + u + '" target="_blank" rel="noopener" style="flex:1;min-width:0;text-decoration:none;color:inherit"><img src="' + LN.web + u + '" alt="' + esc(cap) + '" loading="lazy" style="width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;display:block;background:#eee"><span style="display:block;font-size:12px;margin-top:4px;text-align:center">' + esc(cap) + '</span></a>'; };
+  return '<div class="da-gl"><b>Chi tiết đơn (lưu cùng đơn)</b>' +
+    '<div style="display:flex;gap:8px;margin:8px 0">' + anh("img/m" + n + ".jpg", "Mẫu khách đặt") + anh(m.hc, "Cành hoa gốc xưởng") + anh(m.bc, "Chậu gốc xưởng") + '</div>' +
+    '<p class="da-hd">1) Hoa: lan hồ điệp lụa màu ' + esc(m.h.toLowerCase()) + ' – <b>' + m.s + ' cành</b><br>2) Chậu: ' + esc(m.b) + ' – <b>1 cái</b>' + (m.bn ? ' (' + esc(m.bn) + ')' : '') +
+    '<br>3) Phụ kiện: ' + esc(typeof LAN_PHU_KIEN !== "undefined" ? LAN_PHU_KIEN : "lá lan + rêu phủ gốc") + '</p>' +
+    (d.luu ? '<details class="da-sua"><summary>Bản tin đã gửi xưởng</summary><pre style="white-space:pre-wrap;font:13px/1.5 inherit;margin:6px 0 0">' + esc(d.luu) + '</pre></details>' : '') + '</div>';
+}
 function lnTinXuong(d) {
   /* Mẫu tin gửi xưởng do anh Biểu chốt 29/12/2026. Tên người nhận nằm đầu ô Ghi chú dạng "Tên: ... | ghi chú". */
   var so = (String(d.mau).match(/Mẫu\s*(\d+)/i) || [])[1], ds = typeof LAN_MAU !== "undefined" ? LAN_MAU : [];
@@ -96,7 +109,7 @@ function lnMo(row) {
   var h = lnHead() + '<div class="da-gl"><b>' + esc(d.ma) + ' · ' + esc(huy ? "Đã hủy" : d.tt) + '</b>' +
     '<p class="da-hd">' + esc(d.mau) + '</p><p class="da-hd">SĐT: <a href="tel:' + esc(d.sdt) + '">' + esc(d.sdt) + '</a><br>Địa chỉ: ' + esc(d.dc) + (d.ghi ? '<br>Ghi chú: ' + esc(d.ghi) : '') +
     '<br>Đặt lúc: ' + esc(d.tg) + (d.ck ? '<br>Khách báo CK lúc: ' + esc(d.ck) : '') + '</p>' +
-    '<p class="da-hd">Giá bán ' + lnTien(d.gia) + '<br><b>Cọc cho anh: ' + lnTien(d.coc) + '</b> (nội dung CK: ' + esc(d.ma.replace(/\W/g, "")) + ')<br>Xưởng thu khi giao: ' + lnTien(d.thu) + '</p></div>';
+    '<p class="da-hd">Giá bán ' + lnTien(d.gia) + '<br><b>Cọc cho anh: ' + lnTien(d.coc) + '</b> (nội dung CK: ' + esc(d.ma.replace(/\W/g, "")) + ')<br>Xưởng thu khi giao: ' + lnTien(d.thu) + '</p></div>' + lnChiTiet(d);
   if (d.tt === "Mới") h += '<div class="note">Anh mở app Vietcombank kiểm tra đã có ' + lnTien(d.coc) + ' với nội dung ' + esc(d.ma.replace(/\W/g, "")) + ' rồi mới bấm.</div>';
   var guiX = d.tt === "Đã nhận cọc" || d.tt === "Đã giao xưởng";
   if (d.tt === "Mới" && !huy) h += '<button class="btn" type="button" id="lnNext">' + nut + '</button>';
@@ -105,17 +118,18 @@ function lnMo(row) {
   if (!huy && d.tt !== "Hoàn tất") h += '<button class="da-lk da-xoa" type="button" id="lnHuy">Hủy đơn</button>';
   h += '<button class="btn sec" type="button" id="lnVe">Quay lại danh sách</button>';
   openSheet(h);
-  var ghi = function (tt, b) {
+  var ghi = function (tt, b, luu) {
     if (b) b.disabled = true;
-    abhApi("sheet.update", { file: DA.file, tab: LN.TAB, row: d.row, check: { col: 1, value: d.ma }, changes: [{ col: LN_C.tt + 1, value: tt }] })
-      .then(function () { d.tt = tt; toast("Đã lưu: " + tt); lnMo(d.row); })
+    var ch = [{ col: LN_C.tt + 1, value: tt }]; if (luu) ch.push({ col: LN_C.luu + 1, value: luu });
+    abhApi("sheet.update", { file: DA.file, tab: LN.TAB, row: d.row, check: { col: 1, value: d.ma }, changes: ch })
+      .then(function () { d.tt = tt; if (luu) d.luu = luu; toast("Đã lưu: " + tt); lnMo(d.row); })
       .catch(function (e) { if (b) b.disabled = false; toast("Không lưu được: " + e.message); });
   };
   if (el("lnNext")) el("lnNext").onclick = function () { ghi(next, this); };
   if (el("lnHuy")) el("lnHuy").onclick = function () { if (confirm("Hủy đơn " + d.ma + "?")) ghi("Hủy", this); };
   /* Gửi xưởng hoa: chép tin đơn để dán vào Zalo xưởng, đơn chuyển sang "Đã giao xưởng" */
   if (el("lnChep")) el("lnChep").onclick = function () {
-    var b = this, t = lnTinXuong(d), sau = function () { if (d.tt === "Đã nhận cọc") ghi("Đã giao xưởng", b); };
+    var b = this, t = d.luu || lnTinXuong(d), sau = function () { if (d.tt === "Đã nhận cọc") ghi("Đã giao xưởng", b, t); };
     (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast("Đã chép tin, dán vào Zalo xưởng hoa"); sau(); })
       .catch(function () { prompt("Chép tin này gửi xưởng hoa:", t); sau(); });
   };

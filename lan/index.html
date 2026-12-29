@@ -64,7 +64,7 @@ tr.c td{font-weight:600;color:#9D3668;border-top:1px solid #E8D8E1;padding-top:9
 <div class="wrap">
 <header>
 <div class="serif" style="font-size:22px;color:#5B1F44">Lan Hồ Điệp Cắm Sẵn</div>
-<a class="btn" href="https://zalo.me/0819619699" target="_blank" rel="noopener">Nhắn Zalo tư vấn</a>
+<a class="btn" href="https://zalo.me/0918203603" target="_blank" rel="noopener">Nhắn Zalo tư vấn</a>
 </header>
 <section class="hero">
 <div>
@@ -103,7 +103,7 @@ tr.c td{font-weight:600;color:#9D3668;border-top:1px solid #E8D8E1;padding-top:9
 <footer><div class="wrap" style="max-width:720px">
 <h2 style="font-size:32px;margin:0 0 10px">Chưa thấy mẫu ưng ý?</h2>
 <p style="margin:0 0 18px">Nhắn Zalo để chọn màu hoa, kiểu bình và số cành theo ý bạn.</p>
-<a class="btn" style="background:#fff;color:#5B1F44" href="https://zalo.me/0819619699" target="_blank" rel="noopener">Nhắn Zalo ngay</a>
+<a class="btn" style="background:#fff;color:#5B1F44" href="https://zalo.me/0918203603" target="_blank" rel="noopener">Nhắn Zalo ngay</a>
 <p style="margin:28px 0 0;font-size:14px">Hộ kinh doanh Shop PALTAL<br>21 QL13, Khu phố Hưng Long, Phường Chơn Thành, TP Đồng Nai</p>
 </div></footer>
 
@@ -138,7 +138,7 @@ tr.c td{font-weight:600;color:#9D3668;border-top:1px solid #E8D8E1;padding-top:9
 <p style="margin:8px 0 0">Shop kiểm tra tiền cọc và xác nhận đơn trong 1-2 giờ.</p>
 <p style="margin:8px 0 0">Xưởng hoa giao chậu đến địa chỉ của bạn. Bạn trả phần còn lại <b id="con3"></b> cho người giao.</p>
 <p style="margin:8px 0 16px">Cần xem tiến độ hoặc sửa đơn: nhắn Zalo kèm mã đơn.</p>
-<a class="btn w" href="https://zalo.me/0819619699" target="_blank" rel="noopener">Nhắn Zalo cho shop</a>
+<a class="btn w" href="https://zalo.me/0918203603" target="_blank" rel="noopener">Nhắn Zalo cho shop</a>
 </div>
 </div>
 </div>
@@ -187,7 +187,7 @@ $('dong').onclick = dong;
 $('mask').addEventListener('click', function (e) { if (e.target === $('mask')) dong(); });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('mask').classList.contains('on')) dong(); });
 
-var LOI = { sai_sdt: 'Số điện thoại cần 10 số, bắt đầu bằng 0.', thieu_dia_chi: 'Bạn ghi rõ địa chỉ nhận hàng.', het_mau: 'Mẫu này tạm hết, bạn nhắn Zalo giúp mình.', nhieu_don: 'Bạn đặt nhiều đơn quá, nhắn Zalo 0819 619 699 giúp mình.', sai_ma: 'Không tìm thấy đơn, bạn nhắn Zalo giúp mình.' };
+var LOI = { sai_sdt: 'Số điện thoại cần 10 số, bắt đầu bằng 0.', thieu_dia_chi: 'Bạn ghi rõ địa chỉ nhận hàng.', het_mau: 'Mẫu này tạm hết, bạn nhắn Zalo giúp mình.', nhieu_don: 'Bạn đặt nhiều đơn quá, nhắn Zalo 0918 203 603 giúp mình.', sai_ma: 'Không tìm thấy đơn, bạn nhắn Zalo giúp mình.' };
 function goi(o) {
   var ctl = window.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); }, 30000);
   return fetch(NHAN_DON, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(o), signal: ctl ? ctl.signal : undefined })
@@ -203,7 +203,7 @@ $('tiep').onclick = function () {
   goi({ action: 'lan_dat', mau: S.m.k, sdt: sdt, dc: dc, ghi: $('ghi').value.trim(), website: $('web').value, reqId: S.req }).then(function (j) {
     if (!j.ok) throw new Error(j.error);
     S.ma = j.code; S.coc = j.coc; S.gia = j.gia; veQr(); buoc(2); $('daCk').focus();
-  }).catch(function (e) { $('e1').textContent = LOI[e.message] || 'Chưa gửi được, bạn thử lại hoặc nhắn Zalo 0819 619 699.'; })
+  }).catch(function (e) { $('e1').textContent = LOI[e.message] || 'Chưa gửi được, bạn thử lại hoặc nhắn Zalo 0918 203 603.'; })
     .finally(function () { b.disabled = false; b.textContent = 'Tiếp tục đặt cọc'; });
 };
 
@@ -233,7 +233,7 @@ $('daCk').onclick = function () {
   goi({ action: 'lan_ck', ma: S.ma, sdt: S.sdt }).then(function (j) {
     if (!j.ok) throw new Error(j.error);
     buoc(3); S.m = null; S.ma = ''; S.req = '';
-  }).catch(function (e) { $('e2').textContent = LOI[e.message] || 'Chưa gửi được, bạn bấm lại hoặc nhắn Zalo 0819 619 699.'; })
+  }).catch(function (e) { $('e2').textContent = LOI[e.message] || 'Chưa gửi được, bạn bấm lại hoặc nhắn Zalo 0918 203 603.'; })
     .finally(function () { b.disabled = false; b.textContent = 'Đã chuyển khoản'; });
 };
 </script>

@@ -6,7 +6,7 @@
 <title>Chậu lan hồ điệp cắm sẵn</title>
 <meta name="description" content="Chậu lan hồ điệp lụa cắm sẵn, gồm bình và cành lan như hình. Đặt cọc nhẹ, giao tận nơi.">
 <meta property="og:title" content="Chậu lan hồ điệp cắm sẵn">
-<meta property="og:image" content="https://bieuvio.github.io/ai-control/lan/img/m10.jpg">
+<meta property="og:image" content="https://bieuvio.github.io/ai-control/lan/img/chia_se.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -73,7 +73,7 @@ tr.c td{font-weight:600;color:#9D3668;border-top:1px solid #E8D8E1;padding-top:9
 <p style="font-size:18px;color:#5A4558;margin:0 0 20px">Chọn mẫu bạn thích. Chậu được cắm sẵn với bình và cành lan đúng như hình, giao tận nơi. Đặt cọc nhẹ, nhận hàng rồi thanh toán phần còn lại.</p>
 <div style="display:flex;flex-wrap:wrap;gap:12px"><a class="btn" href="#mau">Xem các mẫu</a></div>
 </div>
-<img src="img/m10.jpg" alt="Chậu lan hồ điệp màu hồng tím cắm trong bình trắng buộc dây thừng, đặt trên bàn phòng khách" width="446" height="492">
+<img src="img/m10.jpg?v=2" alt="Chậu lan hồ điệp màu hồng tím cắm trong bình trắng buộc dây thừng, đặt trên bàn phòng khách" width="446" height="492">
 </section>
 </div>
 
@@ -168,7 +168,7 @@ var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { retu
 var S = { m: null, ma: '', coc: 0, gia: 0, sdt: '', req: '' };
 
 $('grid').innerHTML = MAU.map(function (m, i) {
-  var img = 'img/m' + ('0' + (i + 1)).slice(-2) + '.jpg';
+  var img = 'img/m' + ('0' + (i + 1)).slice(-2) + '.jpg?v=2';
   return '<article class="card"><img src="' + img + '" alt="Chậu lan ' + esc(m.h.toLowerCase()) + ', ' + m.s + ' cành, ' + esc(m.b.toLowerCase()) + '" loading="lazy" width="446" height="492"><div class="in"><div class="code">' + m.c + '</div><h3>' + esc(m.n) + '</h3>' +
     '<dl class="tt"><dt>Màu hoa</dt><dd>' + esc(m.h) + '</dd><dt>Số cành</dt><dd>' + m.s + ' cành lan hồ điệp</dd><dt>Kèm chậu</dt><dd>' + esc(m.b) + '</dd><dt>Hợp đặt</dt><dd>' + esc(m.d) + '</dd></dl>' +
     (m.g ? '<div class="gia">' + tien(m.g) + '</div><div class="sub">Đặt cọc ' + tien(m.o) + ', còn lại trả khi nhận hàng</div><button class="btn" type="button" data-i="' + i + '">Đặt cọc mẫu này</button>'
@@ -178,7 +178,7 @@ $('grid').innerHTML = MAU.map(function (m, i) {
 function buoc(n) { [1, 2, 3].forEach(function (k) { $('b' + k).hidden = k !== n; }); $('bt').textContent = ['', 'Thông tin nhận hàng', 'Đặt cọc', 'Đặt hàng hoàn tất'][n]; }
 function mo(i) {
   var m = MAU[i]; if (S.m !== m) { S.ma = ''; S.req = ''; }
-  S.m = m; $('pImg').src = 'img/m' + ('0' + (i + 1)).slice(-2) + '.jpg'; $('pTen').textContent = m.c + ' · ' + m.n; $('pGia').textContent = m.h + ' · ' + m.s + ' cành · ' + m.b + ' · ' + tien(m.g);
+  S.m = m; $('pImg').src = 'img/m' + ('0' + (i + 1)).slice(-2) + '.jpg?v=2'; $('pTen').textContent = m.c + ' · ' + m.n; $('pGia').textContent = m.h + ' · ' + m.s + ' cành · ' + m.b + ' · ' + tien(m.g);
   $('e1').textContent = ''; buoc(S.ma ? 2 : 1); $('mask').classList.add('on'); setTimeout(function () { (S.ma ? $('daCk') : $('sdt')).focus(); }, 50);
 }
 function dong() { $('mask').classList.remove('on'); }

@@ -55,6 +55,7 @@ function doPost(e) {
     if (raw.length > 6000000) return json_({ ok: false, error: 'qua_lon' });
     if (raw.slice(0, 5) === 'TIEN|') return json_(tienVe_(raw));
     var p = JSON.parse(raw || '{}');
+    if (/^lan_/.test(p.action)) return json_(raw.length > 5000 ? { ok: false, error: 'qua_lon' } : lan_(p));   // chậu lan: tệp Lan.gs
     if (/^ctv_/.test(p.action)) return json_(raw.length > 5000 ? { ok: false, error: 'qua_lon' } : ctv_(p));   // cộng tác viên: tệp Ctv.gs
     if (p.action) return json_(raw.length > 20000 ? { ok: false, error: 'qua_lon' } : khach_(p));
     var d = kiemTra_(p);

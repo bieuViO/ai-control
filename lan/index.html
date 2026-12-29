@@ -114,6 +114,7 @@ tr.c td{font-weight:600;color:#9D3668;border-top:1px solid #E8D8E1;padding-top:9
 
 <div id="b1">
 <div style="display:flex;flex-direction:column;gap:8px">
+<label for="ten">Tên người nhận</label><input id="ten" autocomplete="name" placeholder="Ví dụ: Anh Biểu">
 <label for="sdt">Số điện thoại</label><input id="sdt" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ví dụ 0912 345 678">
 <label for="dc">Địa chỉ nhận hàng</label><textarea id="dc" rows="3" autocomplete="street-address" placeholder="Số nhà, đường, phường/xã, tỉnh/thành"></textarea>
 <label for="ghi">Ghi chú (không bắt buộc)</label><input id="ghi" placeholder="Ví dụ: giao giờ hành chính">
@@ -190,7 +191,7 @@ $('tiep').onclick = function () {
   if (dc.length < 8) { $('e1').textContent = LOI.thieu_dia_chi; $('dc').focus(); return; }
   S.sdt = sdt; S.req = S.req || ('r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9));
   b.disabled = true; b.textContent = 'Đang tạo mã QR...'; $('e1').textContent = '';
-  goi({ action: 'lan_dat', mau: S.m.k, sdt: sdt, dc: dc, ghi: $('ghi').value.trim(), website: $('web').value, reqId: S.req }).then(function (j) {
+  goi({ action: 'lan_dat', mau: S.m.k, sdt: sdt, dc: dc, ghi: (function () { var tn = $('ten').value.trim().replace(/\|/g, ' '), gc = $('ghi').value.trim(); return tn ? 'Tên: ' + tn + (gc ? ' | ' + gc : '') : gc; })(), website: $('web').value, reqId: S.req }).then(function (j) {
     if (!j.ok) throw new Error(j.error);
     S.ma = j.code; S.coc = j.coc; S.gia = j.gia; veQr(); buoc(2); $('daCk').focus();
   }).catch(function (e) { $('e1').textContent = LOI[e.message] || 'Chưa gửi được, bạn thử lại hoặc nhắn Zalo 0918 203 603.'; })

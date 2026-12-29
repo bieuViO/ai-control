@@ -8,12 +8,32 @@ var VT_ST={m:"Mật khẩu khởi tạo",s:"Đã gửi SMS",d:"Đã đổi MK",x
 function vtNo(s){ return String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").toLowerCase(); }
 
 /* Gửi lệnh cho máy tính rồi chờ kết quả (tối đa ~3 phút). onProg nhận dòng tiến độ đầu tiên của máy tính. */
+/* Rớt mạng / máy chủ bận tạm thời (điện thoại đổi sóng, tắt màn hình, Apps Script trả trang lỗi) → thử lại được */
+var VT_RETRY=1500, VT_POLL=2000, VT_TMO=30000;
+function vtIsNet(e){ return !!e&&(e.name==="TypeError"||e.name==="SyntaxError"||/failed to fetch|networkerror|load failed|network|chờ khóa|đang bận|hết giờ chờ/i.test(String(e.message||""))); }
+/* Gọi máy chủ có giới hạn chờ, để không treo mãi khi sóng yếu */
+function vtApi(action,data){
+  return new Promise(function(res,rej){
+    var t=setTimeout(function(){ rej(new Error("Hết giờ chờ máy chủ")); },VT_TMO);
+    api(action,data).then(function(v){ clearTimeout(t); res(v); },function(e){ clearTimeout(t); rej(e); });
+  });
+}
+/* Gửi lệnh. Lệnh CHỈ ĐỌC thì tự gửi lại tối đa 3 lần khi rớt mạng; lệnh GHI (reset, đăng ký, hủy, nhắc nợ) không tự gửi lại để tránh chạy 2 lần. */
+function vtEnqueue(params,n){
+  return vtApi("job.enqueue",{tool:"vnedu_serial", params:params}).catch(function(e){
+    if(!vtIsNet(e)) throw e;
+    if(!/^(ph_lop|ph_hs|tt_plan|tt_nhac_plan)$/.test(params.act)) throw new Error("Mất mạng lúc gửi lệnh, chưa rõ máy tính đã nhận chưa. Xem lại tình trạng thực tế trước khi bấm lại.");
+    if(n>=3) throw new Error("Mất kết nối máy chủ. Kiểm tra mạng điện thoại rồi thử lại.");
+    return new Promise(function(r){ setTimeout(r,VT_RETRY*(n+1)); }).then(function(){ return vtEnqueue(params,n+1); });
+  });
+}
 function vtRun(params,onProg,maxN){
-  return api("job.enqueue",{tool:"vnedu_serial", params:params}).then(function(r){
-    var id=r.id, n=0;
+  return vtEnqueue(params,0).then(function(r){
+    var id=r.id, n=0, fail=0;
     return new Promise(function(res,rej){
       (function poll(){
-        api("job.get",{id:id}).then(function(g){
+        vtApi("job.get",{id:id}).then(function(g){
+          fail=0;
           var j=g.job||{}, t=String(j.ket_qua||"");
           if(j.trang_thai==="done"){ res({id:id,text:t}); return; }
           if(j.trang_thai==="error"||j.trang_thai==="cancelled"){ rej(new Error(t||"Máy tính báo lỗi")); return; }
@@ -25,14 +45,23 @@ function vtRun(params,onProg,maxN){
           }
           if(onProg) onProg(t.split("\n")[0]);
           if(++n>(maxN||90)){ rej(new Error("Máy tính chưa phản hồi. Kiểm tra máy tính đang bật và Chrome đang mở.")); return; }
-          setTimeout(poll,2000);
-        }).catch(rej);
+          setTimeout(poll,VT_POLL);
+        }).catch(function(e){
+          // Rớt mạng khi đang chờ: máy tính vẫn làm tiếp nên nối lại và hỏi tiếp; hỏng 20 lần liền mới báo lỗi
+          if(!vtIsNet(e)){ rej(e); return; }
+          if(++fail>=20){ rej(new Error("Mất kết nối máy chủ quá lâu. Máy tính có thể vẫn đang chạy lệnh, kiểm tra mạng rồi xem lại kết quả trước khi bấm lại.")); return; }
+          if(onProg&&fail>1) onProg("Mạng chập chờn, đang nối lại… (máy tính vẫn đang chạy)");
+          setTimeout(poll,VT_POLL);
+        });
       })();
     });
   });
 }
 /* Đọc xong thì ghi đè kết quả trong Jobs để mật khẩu không nằm lại trên Sheet */
-function vtWipe(id){ api("job.update",{id:id,trang_thai:"done",ket_qua:"Đã đọc xong, dữ liệu đã xóa khỏi hàng đợi."}).catch(function(){}); }
+function vtWipe(id,n){
+  n=n||0;
+  vtApi("job.update",{id:id,trang_thai:"done",ket_qua:"Đã đọc xong, dữ liệu đã xóa khỏi hàng đợi."}).catch(function(){ if(n<4) setTimeout(function(){ vtWipe(id,n+1); },VT_RETRY*(n+1)); });
+}
 function vtCopy(t){
   function ok(){ toast("Đã copy, dán vào Zalo gửi giáo viên"); }
   function fb(){

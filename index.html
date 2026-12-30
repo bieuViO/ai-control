@@ -670,16 +670,16 @@ function toast(m){ var t=el("toast"); t.textContent=m; t.style.display="block"; 
 
 /* ---------- tra tên công ty theo MST ----------
    1) Tab KHACH_HANG trong Google Sheet (nếu đã kết nối)  2) Tra cứu công khai theo dữ liệu Tổng cục Thuế (VietQR) */
-function lookupName(mst){
-  var own = connected() ? api("khach.lookup",{mst:mst}).then(function(r){ return r.ten||""; }).catch(function(){ return ""; }) : Promise.resolve("");
-  return own.then(function(n){
-    if(n) return n;
+function lookupInfo(mst){
+  var own = connected() ? api("khach.lookup",{mst:mst}).then(function(r){ return {ten:r.ten||"",dia_chi:r.dia_chi||r.diachi||""}; }).catch(function(){ return {ten:"",dia_chi:""}; }) : Promise.resolve({ten:"",dia_chi:""});
+  return own.then(function(o){
+    if(o.ten && o.dia_chi) return o;
     var ctl = window.AbortController ? new AbortController() : null;
     var tm = setTimeout(function(){ if(ctl) ctl.abort(); }, 8000);
     return fetch("https://api.vietqr.io/v2/business/"+mst, ctl?{signal:ctl.signal}:{})
       .then(function(r){ return r.json(); })
-      .then(function(j){ clearTimeout(tm); return (j && j.data && j.data.name) ? j.data.name : ""; })
-      .catch(function(){ clearTimeout(tm); return ""; });
+      .then(function(j){ clearTimeout(tm); var d=(j&&j.data)||{}; return {ten:o.ten||d.name||"", dia_chi:o.dia_chi||d.address||""}; })
+      .catch(function(){ clearTimeout(tm); return o; });
   });
 }
 
@@ -845,13 +845,22 @@ function openTool(t, prefill, missing){
   }
   el("btnClose").onclick=closeSheet;
   if(t.id==="bien_ban_hd") bbHdAuto(form);
-  var mstIn=form.elements.mst, tenIn=form.elements.ten;
+  var mstIn=form.elements.mst, tenIn=form.elements.ten, dcIn=form.elements.dia_chi;
   if(mstIn && tenIn){
-    var lastQ="";
-    mstIn.addEventListener("input",function(){
+    var lastQ="", autoT="", autoD="";
+    var doLookup=function(){
       var m=mstIn.value.replace(/\D/g,"");
-      if((m.length===10||m.length===13) && !tenIn.value && m!==lastQ){ lastQ=m; lookupName(m).then(function(n){ if(n && !tenIn.value){ tenIn.value=n; toast("Đã tra tên: "+n); } else if(!n){ toast("Không tra được tên, anh nhập tay"); } }); }
-    });
+      if((m.length!==10 && m.length!==13) || m===lastQ) return;
+      lastQ=m;
+      lookupInfo(m).then(function(r){
+        if(m!==mstIn.value.replace(/\D/g,"")) return;
+        var got=[];
+        if(r.ten && (!tenIn.value || tenIn.value===autoT)){ tenIn.value=autoT=r.ten; got.push("tên"); }
+        if(r.dia_chi && dcIn && (!dcIn.value || dcIn.value===autoD)){ dcIn.value=autoD=r.dia_chi; got.push("địa chỉ"); }
+        if(got.length) toast("Đã tra "+got.join(" + ")+": "+(r.ten||r.dia_chi)); else if(!r.ten) toast("Không tra được MST, anh nhập tay");
+      });
+    };
+    mstIn.addEventListener("input",doLookup); mstIn.addEventListener("change",doLookup); mstIn.addEventListener("blur",doLookup);
   }
   form.onsubmit=function(e){
     e.preventDefault();

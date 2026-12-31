@@ -19,6 +19,6 @@ var LAN_MAU = [   // h: màu hoa, s: số cành, b: bình kèm theo, d: hợp đ
   {k:'M17',hc:'goc/c9.jpg',bc:'goc/b61.jpg',n:'Kệ sách',c:'MẪU 17',h:'Hồng sen đậm',s:3,b:'Bình gốm trắng dáng côn gân sọc',d:'Kệ sách, phòng đọc',g:279000,o:82000},
   {k:'M18',hc:'goc/c12.jpg',bc:'goc/b30.jpg',n:'Bậu cửa sổ',c:'MẪU 18',h:'Trắng nhụy vàng',s:5,b:'Chậu trắng hình hàng rào',d:'Bậu cửa sổ, kệ dài',g:419000,o:121000},
   {k:'M19',hc:'goc/c19.jpg',bc:'goc/b29.jpg',n:'Cà phê vintage',c:'MẪU 19',h:'Đỏ đô',s:5,b:'Xô thiếc trắng quai da chữ Jolie Fleur',d:'Quán cà phê, cửa hàng',g:419000,o:120000},
-  {k:'M20',hc:'goc/c23.jpg',bc:'goc/b64.jpg',n:'Bàn trang điểm',c:'MẪU 20',h:'Tím đậm viền trắng, nhụy vàng',s:3,b:'Bình gốm trắng dáng eo thắt',d:'Bàn trang điểm, phòng ngủ',g:269000,o:77000}
+  {k:'M20',hc:'goc/c23.jpg',bc:'goc/b64.jpg',n:'Bàn trang điểm',c:'MẪU 20',h:'Tím đậm viền trắng, nhụy vàng',s:6,b:'Bình gốm trắng dáng eo thắt',d:'Bàn trang điểm, phòng ngủ',g:449000,o:84000}
 ];
 var LAN_PHU_KIEN = "Không kèm xốp cắm (khách tự cắm tại nhà)";

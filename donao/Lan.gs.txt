@@ -33,7 +33,7 @@ var LAN_GIA = {                 // mã mẫu: [tên, giá bán, tiền cọc]. M
   M17: ['Mẫu 17 Kệ sách - 3 cành lan hồng sen đậm, bình gốm trắng dáng côn gân sọc', 279000, 82000],
   M18: ['Mẫu 18 Bậu cửa sổ - 5 cành lan trắng nhụy vàng, chậu trắng hình hàng rào', 419000, 121000],
   M19: ['Mẫu 19 Cà phê vintage - 5 cành lan đỏ đô, xô thiếc trắng quai da chữ jolie fleur', 419000, 120000],
-  M20: ['Mẫu 20 Bàn trang điểm - 3 cành lan tím đậm viền trắng, nhụy vàng, bình gốm trắng dáng eo thắt', 269000, 77000]
+  M20: ['Mẫu 20 Bàn trang điểm - 6 cành lan tím đậm viền trắng, nhụy vàng, bình gốm trắng dáng eo thắt', 449000, 84000]
 };
 var LAN_SHIP = 30000;               // phí ship khách trả xưởng khi nhận hàng. 0 = theo xưởng báo
 var LAN_MOI_NGAY = 80, LAN_MOI_SDT = 4;   // chống spam: số đơn tối đa mỗi ngày, mỗi SĐT trong 1 giờ

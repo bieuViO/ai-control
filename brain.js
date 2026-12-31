@@ -26,7 +26,26 @@
     ".brsug button{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;color:var(--blue);cursor:pointer}";
   document.head.appendChild(stl);
 
-  var B = { hist: [], today: null, busy: false };       // hist: [{r:'u'|'a', t}] – nhớ ngữ cảnh trong phiên
+  var B = { hist: [], today: null, busy: false, viaMic: false };
+  /* ĐỌC TO CÂU TRẢ LỜI (aic-v181): chế độ lưu localStorage aic_br_voice = mic (mặc định: chỉ khi anh hỏi bằng mic) | all | off */
+  var VMODES = { mic: ["🎙", "Đọc to khi hỏi bằng mic"], all: ["🔊", "Đọc to mọi câu trả lời"], off: ["🔇", "Tắt đọc to"] };
+  function vMode() { try { var m = localStorage.getItem("aic_br_voice"); return VMODES[m] ? m : "mic"; } catch (e) { return "mic"; } }
+  function vSet(m) { try { localStorage.setItem("aic_br_voice", m); } catch (e) {} }
+  function vStop() { try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {} }
+  // Làm sạch chữ để đọc: bỏ ** , gạch đầu dòng, biểu tượng, link
+  function vClean(t) {
+    return String(t || "").replace(/https?:\/\/\S+/g, " ").replace(/\*\*/g, "").replace(/[•·►▶✓✔→]/g, ", ").replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}]/gu, " ")
+      .replace(/(\d)\.(?=\d{3}(?:\D|$))/g, "$1").replace(/(\d)\s*đ(?=[\s.,;:)]|$)/g, "$1 đồng").replace(/\n+/g, ". ").replace(/\s+/g, " ").trim().slice(0, 900);
+  }
+  function speak(t) {
+    var ss = window.speechSynthesis; if (!ss || !window.SpeechSynthesisUtterance) return;
+    var txt = vClean(t); if (!txt) return; vStop();
+    var u = new SpeechSynthesisUtterance(txt); u.lang = "vi-VN"; u.rate = 1; u.pitch = 1;
+    try { var vs = ss.getVoices() || [], v = vs.filter(function (x) { return /^vi/i.test(x.lang); })[0]; if (v) u.voice = v; } catch (e) {}
+    try { ss.speak(u); } catch (e) {}
+  }
+  // Gọi sau khi AI/lệnh nhanh trả lời. fromMic: câu hỏi vừa rồi do anh nói bằng mic
+  function maybeSpeak(t) { var m = vMode(); if (m === "all" || (m === "mic" && B.viaMic)) speak(t); B.viaMic = false; }       // hist: [{r:'u'|'a', t}] – nhớ ngữ cảnh trong phiên
   var SUG = ["Hôm nay có việc gì cần làm?", "Việc của tôi hôm nay", "Nhắc tôi ", "Tổng nợ còn bao nhiêu?", "Khách nào sắp hết hạn?", "Doanh thu tháng này?", "Báo giá VAN 100 cho MST "];
   function money(n) { return fmtMoney(Math.round(n || 0)) + " đ"; }
   function tr(n) { n = Math.round(n || 0); return n >= 1e6 ? (n / 1e6).toFixed(1).replace(".", ",").replace(/,0$/, "") + " tr" : fmtMoney(n); }
@@ -42,12 +61,17 @@
       '<div class="brchat" id="brChat"></div>' +
       '<div class="brsug" id="brSug">' + SUG.map(function (s, i) { return '<button type="button" data-s="' + i + '">' + esc(s) + "</button>"; }).join("") + "</div>" +
       '<form class="brask" id="brForm" autocomplete="off"><input id="brIn" placeholder="Hỏi hoặc ra lệnh cho các node…">' +
-      '<button type="button" class="btn-mic" id="brMic">' + svg("mic") + '</button><button type="submit" class="btn-go">' + svg("send") + "</button></form>";
+      '<button type="button" class="btn-mic" id="brVoice" title="' + VMODES[vMode()][1] + '" style="font-size:20px">' + VMODES[vMode()][0] + '</button><button type="button" class="btn-mic" id="brMic">' + svg("mic") + '</button><button type="submit" class="btn-go">' + svg("send") + "</button></form>";
     openSheet(h);
     renderChat();
     el("brSug").onclick = function (e) {
       var b = e.target.closest("[data-s]"); if (!b) return; var s = SUG[+b.getAttribute("data-s")];
       if (/(MST|tôi) $/.test(s)) { el("brIn").value = s; el("brIn").focus(); } else send(s);
+    };
+    el("brVoice").onclick = function () {
+      var order = ["mic", "all", "off"], m = order[(order.indexOf(vMode()) + 1) % 3]; vSet(m); vStop();
+      this.textContent = VMODES[m][0]; this.title = VMODES[m][1]; toast(VMODES[m][1]);
+      if (m !== "off") speak(m === "all" ? "Tôi sẽ đọc to mọi câu trả lời." : "Tôi sẽ đọc to khi anh hỏi bằng mic.");
     };
     el("brForm").onsubmit = function (e) { e.preventDefault(); var v = el("brIn").value.trim(); if (v) { el("brIn").value = ""; send(v); } };
     wireMic();
@@ -111,7 +135,7 @@
   /* ---------- LỆNH NHANH: chạy ngay, KHÔNG cần Gemini (Gemini hay quá tải) ----------
      Trả true nếu đã xử lý. Câu khác mới gửi cho bộ não (Gemini). */
   function nz(x) { return String(x || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase().replace(/\s+/g, " ").trim(); }
-  function say(text, t, act) { B.hist.push({ r: "u", t: text }); B.hist.push({ r: "a", t: t, act: act || [], steps: ["lệnh nhanh"] }); renderChat(); }
+  function say(text, t, act) { B.hist.push({ r: "u", t: text }); B.hist.push({ r: "a", t: t, act: act || [], steps: ["lệnh nhanh"] }); renderChat(); maybeSpeak(t); }
   function quick(text) {
     var n = nz(text), m, T = B.today || {};
     // 0) My ViO: "nhắc tôi …", "thêm việc …", "theo dõi …" → tạo việc; "ghi chú: …" → ghi chú; "việc của tôi / hôm nay tôi có việc gì" → đọc
@@ -182,13 +206,14 @@
 
   var BR_TIMEOUT = 45;   // giây: Gemini quá tải thì không bắt anh chờ mãi
   function send(text) {
+    if (!B.viaMic) vStop();
     if (B.busy) return; if (!connected()) { toast("Cần kết nối backend (Cài đặt)"); return; }
     try { if (quick(text)) return; } catch (e) { /* lệnh nhanh lỗi → để bộ não xử lý */ }
     var hist = B.hist.slice(-6).map(function (m) { return { r: m.r, t: m.t }; });
     B.hist.push({ r: "u", t: text }); B.busy = true; renderChat();
     var t0 = Date.now(), done = false;
     var tick = setInterval(function () { var w = el("brWait"); if (w) w.textContent = "Đang suy nghĩ… " + Math.round((Date.now() - t0) / 1000) + " giây"; }, 1000);
-    var finish = function (msg) { if (done) return false; done = true; clearInterval(tick); B.busy = false; if (msg) { B.hist.push(msg); renderChat(); } return true; };
+    var finish = function (msg) { if (done) return false; done = true; clearInterval(tick); B.busy = false; if (msg) { B.hist.push(msg); renderChat(); if (msg.r === "a") maybeSpeak(msg.t); } return true; };
     var isDebt = /^[\d\s\-]{9,}$/.test(text) || (/(^|[\s,.?!:;])nợ($|[\s,.?!:;])/i.test(text) && !/nhắc|gửi|mail|zalo/i.test(text));
     var timer = setTimeout(function () {
       if (!finish({ r: "a", t: "Gemini đang chậm hoặc quá tải (đã chờ " + BR_TIMEOUT + " giây). Anh thử lại sau ít phút. Số liệu ở bảng Hôm nay vẫn xem được bình thường." + (isDebt ? "\nTôi tra công nợ trực tiếp (không cần Gemini)…" : "") })) return;
@@ -224,9 +249,9 @@
     var rec = null;
     b.onclick = function () {
       if (rec) { rec.stop(); return; }
-      rec = new SR(); rec.lang = "vi-VN"; rec.interimResults = false; b.classList.add("rec");
+      vStop(); rec = new SR(); rec.lang = "vi-VN"; rec.interimResults = false; b.classList.add("rec");
       rec.onresult = function (ev) { el("brIn").value = ev.results[0][0].transcript; };
-      rec.onend = function () { b.classList.remove("rec"); rec = null; var v = el("brIn") && el("brIn").value.trim(); if (v) { el("brIn").value = ""; send(v); } };
+      rec.onend = function () { b.classList.remove("rec"); rec = null; var v = el("brIn") && el("brIn").value.trim(); if (v) { el("brIn").value = ""; B.viaMic = true; send(v); } };
       rec.onerror = function () { b.classList.remove("rec"); rec = null; toast("Không nghe được, thử lại"); };
       try { rec.start(); } catch (e) { b.classList.remove("rec"); rec = null; }
     };

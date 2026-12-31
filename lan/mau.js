@@ -21,4 +21,4 @@ var LAN_MAU = [   // h: màu hoa, s: số cành, b: bình kèm theo, d: hợp đ
   {k:'M19',hc:'goc/c19.jpg',bc:'goc/b29.jpg',n:'Cà phê vintage',c:'MẪU 19',h:'Đỏ đô',s:5,b:'Xô thiếc trắng quai da chữ Jolie Fleur',d:'Quán cà phê, cửa hàng',g:419000,o:120000},
   {k:'M20',hc:'goc/c23.jpg',bc:'goc/b64.jpg',n:'Bàn trang điểm',c:'MẪU 20',h:'Tím đậm viền trắng, nhụy vàng',s:3,b:'Bình gốm trắng dáng eo thắt',d:'Bàn trang điểm, phòng ngủ',g:269000,o:77000}
 ];
-var LAN_PHU_KIEN = "Lá lan xanh + rêu phủ gốc, cắm cố định bằng xốp như ảnh";
+var LAN_PHU_KIEN = "Không kèm xốp cắm (khách tự cắm tại nhà)";

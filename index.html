@@ -280,7 +280,7 @@ var TOOLS = [
    ]},
   /* (17/11/2026) Biên bản thay thế / điều chỉnh hóa đơn — nằm trong nút Báo giá, chạy trên cloud (BienBanHD.gs), xuất Word gửi Zalo */
   {id:"bien_ban_hd", parent:"bao_gia", jobTool:"bao_gia", short:"BB hóa đơn", name:"Biên bản hóa đơn", sub:"Thay thế / điều chỉnh HĐ sai, xuất Word gửi khách ký", icon:"word", ready:true, risk:"R1",
-   desc:"Điền theo mẫu BB đã duyệt, xuất file Word. Mỗi dòng hóa đơn: SỐ_HĐ NGÀY (vd 571149 03/09/2026). Nội dung trước/sau: mỗi dòng “Nhãn : giá trị”.",
+   desc:"Điền theo mẫu BB đã duyệt, xuất file Word. Hóa đơn bị sai: nhập riêng Số hóa đơn và Ngày, bấm + để thêm. Nội dung trước/sau: mỗi dòng “Nhãn : giá trị”.",
    fields:[
      {k:"loai", label:"Loại biên bản", type:"select", req:true, opts:[["thay_the","Thay thế hóa đơn"],["dieu_chinh","Điều chỉnh hóa đơn"]]},
      {k:"mst", label:"MST Bên A (khách hàng)", type:"text", mode:"numeric", req:true, lookup:true},
@@ -288,7 +288,7 @@ var TOOLS = [
      {k:"dia_chi", label:"Địa chỉ Bên A (đúng)", type:"text", req:true},
      {k:"dai_dien", label:"Người đại diện", type:"text", req:true, sub:"Ghi cả Ông/Bà, vd: Bà Lê Thị Thảo Chi"},
      {k:"chuc_vu", label:"Chức vụ", type:"text", req:true},
-     {k:"ds_hd", label:"Hóa đơn bị sai (mỗi dòng 1 HĐ)", type:"textarea", req:true, ph:"571149 03/09/2026\n646492 02/10/2026", sub:"Thay thế: mẫu 1/23, ký hiệu 1K26THC tự điền. Điều chỉnh: mẫu 1, ký hiệu ở ô dưới"},
+     {k:"ds_hd", label:"Hóa đơn bị sai", type:"hdlist", req:true, sub:"Thay thế: mẫu 1/23, ký hiệu 1K26THC tự điền. Điều chỉnh: mẫu 1, ký hiệu ở ô dưới"},
      {k:"ky_hieu", label:"Ký hiệu hóa đơn (điều chỉnh)", type:"text", when:["loai","dieu_chinh"], sub:"Bỏ trống = K26TKC. Sang 2027 nhập K27TKC"},
      {k:"ly_do", label:"Lý do", type:"select", req:true, opts:[["Sai tên, địa chỉ và mã số thuế người mua","Sai tên, địa chỉ, MST người mua"],["Sai tên người mua","Sai tên người mua"],["Sai địa chỉ người mua","Sai địa chỉ người mua"],["Sai mã số thuế người mua","Sai MST người mua"],["Sai tên và địa chỉ người mua","Sai tên + địa chỉ người mua"],["Sai thuế suất","Sai thuế suất"],["Sai số lượng, đơn giá","Sai số lượng, đơn giá"],["Sai tên hàng hóa, dịch vụ","Sai tên hàng hóa, dịch vụ"],["Sai số tiền","Sai số tiền"],["khac","Khác (nhập tay)"]]},
      {k:"ly_do_khac", label:"Lý do (nhập tay)", type:"text", req:true, when:["ly_do","khac"]},
@@ -810,6 +810,7 @@ function openTool(t, prefill, missing){
     var v=prefill&&prefill[f.k]!=null?prefill[f.k]:"";
     h+='<div class="fld" data-k="'+f.k+'"'+(f.when?' data-wk="'+f.when[0]+'" data-wv="'+esc(f.when[1])+'"':'')+'><label>'+esc(f.label)+(f.req?' <i>*</i>':'')+'</label>';
     if(f.type==="select"){ h+='<select name="'+f.k+'">'+f.opts.map(function(o){return '<option value="'+esc(o[0])+'"'+(String(o[0])===String(v)?' selected':'')+'>'+esc(o[1])+'</option>';}).join("")+'</select>'; }
+    else if(f.type==="hdlist") h+='<input type="hidden" name="'+f.k+'" value="'+esc(v)+'"><div class="hdl" data-for="'+f.k+'"></div><button type="button" class="btn sec hdl-add">+ Thêm hóa đơn</button>';
     else if(f.type==="textarea") h+='<textarea name="'+f.k+'" rows="3"'+(f.ph?' placeholder="'+esc(f.ph.replace(/\\n/g,"\n"))+'"':'')+'>'+esc(v)+'</textarea>';
     else h+='<input name="'+f.k+'" type="text"'+(f.mode?' inputmode="'+f.mode+'"':'')+' value="'+esc(v)+'">';
     if(f.sub) h+='<div class="sub" '+(f.lookup?'':'')+'>'+esc(f.sub)+'</div>';
@@ -831,6 +832,22 @@ function openTool(t, prefill, missing){
     });
   }
   form.addEventListener("change",applyWhen); applyWhen();
+  [].forEach.call(form.querySelectorAll(".hdl"),function(box){
+    var hid=form.elements[box.dataset.for], addBtn=box.nextElementSibling;
+    function sync(){ var L=[]; [].forEach.call(box.querySelectorAll(".hdl-r"),function(r){ var so=r.children[0].value.replace(/\D/g,""), ng=r.children[1].value.trim(); if(so||ng) L.push(so+" "+ng); }); hid.value=L.join("\n"); }
+    function row(so,ng){
+      var r=document.createElement("div"); r.className="hdl-r"; r.style.cssText="display:flex;gap:8px;margin-bottom:8px";
+      r.innerHTML='<input type="text" inputmode="numeric" placeholder="Số hóa đơn" style="flex:1;min-width:0"><input type="text" inputmode="numeric" placeholder="Ngày dd/mm/yyyy" maxlength="10" style="flex:1;min-width:0"><button type="button" class="btn sec" style="width:44px;padding:0;margin:0" aria-label="Xóa dòng">✕</button>';
+      r.children[0].value=so||""; r.children[1].value=ng||"";
+      r.children[1].addEventListener("input",function(){ var d=this.value.replace(/\D/g,"").slice(0,8), o=d.slice(0,2); if(d.length>2) o+="/"+d.slice(2,4); if(d.length>4) o+="/"+d.slice(4); this.value=o; });
+      r.addEventListener("input",sync);
+      r.children[2].onclick=function(){ if(box.children.length>1){ r.remove(); sync(); } else { r.children[0].value=""; r.children[1].value=""; sync(); } };
+      box.appendChild(r);
+    }
+    var init=String(hid.value||"").split("\n").filter(Boolean);
+    if(!init.length) row(); else init.forEach(function(l){ var m=l.match(/^\s*(\d+)\D+(\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4})/); row(m?m[1]:l, m?m[2].replace(/[\-.]/g,"/"):""); });
+    addBtn.onclick=function(){ row(); box.lastChild.children[0].focus(); };
+  });
   // Tự điền "Tổng tiền" theo dịch vụ (anh vẫn sửa tay được). Chỉ chạy lại khi đổi dịch vụ/gói/hình thức.
   if(t.price && form.elements.tong_tien){
     var tongIn=form.elements.tong_tien, tongSub=form.querySelector('.fld[data-k="tong_tien"] .sub');
@@ -875,6 +892,7 @@ function openTool(t, prefill, missing){
     });
     if(p.mst && !/^(\d{10}(-?\d{3})?|\d{12}|\d{9})$/.test(p.mst)) miss.push("Mã số thuế (10, 12 hoặc 13 số)");
     if(miss.length){ toast("Cần nhập: "+miss[0]); return; }
+    if(p.ds_hd){ var bad=p.ds_hd.split("\n").filter(function(x){ return !/^\d+ \d{2}\/\d{2}\/\d{4}$/.test(x); }); if(bad.length){ toast("Hóa đơn cần đủ số HĐ và ngày dd/mm/yyyy"); return; } }
     if(t.id==="bien_ban_hd"){ var trong=[].concat(String(p.truoc||"").split("\n"),String(p.sau||"").split("\n")).filter(function(x){ return /:\s*$/.test(x.trim()); }); if(trong.length){ toast("Chưa điền: "+trong[0].replace(/:\s*$/,"")); return; } }
     if(t.build) p=t.build(p);
     el("btnSend").disabled=true; el("btnSend").textContent="Đang gửi…";

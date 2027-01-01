@@ -128,3 +128,24 @@ x = mot(r'(?<=/lan/</loc><lastmod>)[\d-]+', nay, x)
 them = ''.join(f'<url><loc>{U}mau-{i:02d}/</loc><lastmod>{nay}</lastmod><image:image><image:loc>{U}img/m{i:02d}.jpg</image:loc></image:image></url>\n' for i in range(1, len(MAU)+1)) + f'<url><loc>{U}chinh-sach-doi-tra/</loc><lastmod>{nay}</lastmod></url>\n'
 x = x.replace('</urlset>', them + '</urlset>'); q.write_text(x, encoding='utf8')
 print('Xong:', len(MAU), 'mẫu,', tien(lo), '-', tien(hi))
+
+# 7. Tệp khai báo sản phẩm cho Google Merchant Center (Google tự đọc theo lịch) và nhãn "ảnh tạo bằng AI" trong ảnh (Google bắt buộc)
+XMP = ('<?xpacket begin="\ufeff" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:Iptc4xmpExt="http://iptc.org/std/Iptc4xmpExt/2008-02-29/">'
+       '<Iptc4xmpExt:DigitalSourceType>http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia</Iptc4xmpExt:DigitalSourceType></rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end="w"?>').encode()
+muc = []
+for i, m in enumerate(MAU, 1):
+    f = G/f'lan/img/m{i:02d}.jpg'; b = f.read_bytes()
+    if b'trainedAlgorithmicMedia' not in b:
+        assert b[:2] == b'\xff\xd8'
+        ph = b'http://ns.adobe.com/xap/1.0/\x00' + XMP
+        vt = 2 + (2 + int.from_bytes(b[4:6], 'big') if b[2:4] == b'\xff\xe0' else 0)
+        f.write_bytes(b[:vt] + b'\xff\xe1' + (len(ph)+2).to_bytes(2, 'big') + ph + b[vt:])
+    ai = '<g:digital_source_type>trained_algorithmic_media</g:digital_source_type>'
+    ten = f'Bộ lan hồ điệp giả {m["s"]} cành {thuong(m["h"])}, {thuong(m["b"])} - {m["c"].capitalize()}'[:150]
+    mt = f'Bộ tự cắm gồm {m["s"]} cành lan hồ điệp lụa màu {thuong(m["h"])} và {thuong(m["b"])}. Hợp đặt: {thuong(m["d"])}. Bạn tự cắm tại nhà, không cần tưới. Đặt cọc {tien(m["o"])} khi đặt hàng, phần còn lại trả khi nhận hàng. Ảnh phối cảnh minh họa.'
+    muc.append(f'<item><g:id>LAN-{m["k"]}</g:id><g:structured_title>{ai}<g:content>{e(ten)}</g:content></g:structured_title><g:structured_description>{ai}<g:content>{e(mt)}</g:content></g:structured_description>'
+      f'<g:link>{U}mau-{i:02d}/</g:link><g:image_link>{U}img/m{i:02d}.jpg</g:image_link><g:availability>in_stock</g:availability><g:price>{m["g"]} VND</g:price><g:condition>new</g:condition><g:brand>Shop PALTAL</g:brand><g:identifier_exists>no</g:identifier_exists>'
+      f'<g:google_product_category>Home &amp; Garden &gt; Decor &gt; Artificial Flora</g:google_product_category><g:product_type>Lan hồ điệp giả &gt; {m["s"]} cành</g:product_type><g:color>{e(m["h"].split(",")[0][:40])}</g:color><g:material>Lụa</g:material>'
+      f'<g:shipping><g:country>VN</g:country><g:price>30000 VND</g:price></g:shipping></item>')
+(G/'lan/google.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel><title>Lan Hồ Điệp Giả - Shop PALTAL</title><link>' + U + '</link><description>Bộ lan hồ điệp giả tự cắm</description>\n' + '\n'.join(muc) + '\n</channel></rss>\n', encoding='utf8')
+print('Đã tạo lan/google.xml')

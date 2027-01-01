@@ -63,7 +63,7 @@ def trang(d, ten, tieu, mota, h1, dan, than, anh, nut=('../', 'Thiết kế áo 
 <main class="in">
 {than}
 </main>
-<footer><div class="in"><a href="../">Tự thiết kế áo gia đình</a>{''.join(f'<a href="../{x}/">{t}</a>' for x, t in TRANG if x != d)}
+<footer><div class="in"><a href="../">Tự thiết kế áo gia đình</a>{''.join(f'<a href="../{x}/">{t}</a>' for x, t in TRANG if x != d)}<a href="../ctv/">Làm affiliate (cộng tác viên)</a>
 <p>Hộ kinh doanh Shop PALTAL, 21 QL13, Khu phố Hưng Long, Phường Chơn Thành, TP Đồng Nai. Mở cửa 7h-21h mỗi ngày. Zalo 0918 203 603.</p></div></footer>
 <script>['contextmenu','dragstart'].forEach(function(e){{document.addEventListener(e,function(v){{if(v.target.tagName==='IMG')v.preventDefault();}});}});</script>
 </body>
@@ -108,8 +108,8 @@ trang(TRANG[2][0], TRANG[2][1], f'Bảng size áo gia đình theo số ký, từ
 # ---------- sơ đồ trang ----------
 dong = lambda u, anh='': f'<url><loc>{WEB}{u}</loc><lastmod>{NGAY}</lastmod>{anh}</url>'
 anh = ''.join(f'<image:image><image:loc>{WEB}ao/anh/{m["anh"]}</image:loc></image:image>' for m in MAU)
-# trang lan do chat khác quản lý: giữ nguyên dòng của trang đó. Trang affiliate không đưa lên Google.
+# trang lan do chat khác quản lý: giữ nguyên dòng của trang đó. Trang affiliate đưa lên Google từ 01/01/2027 (Biểu muốn người tìm bằng AI thấy trang đăng ký).
 cu = open(GOC + '/sitemap.xml', encoding='utf8').read() if os.path.exists(GOC + '/sitemap.xml') else ''; LAN = (re.findall(r'<url><loc>[^<]*/lan/</loc>.*?</url>', cu, re.S) or [dong('lan/')])[0]
-open(GOC + '/sitemap.xml', 'w', encoding='utf8').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + '\n'.join([dong('ao/'), dong('ao/' + TRANG[0][0] + '/', anh), dong('ao/' + TRANG[1][0] + '/'), dong('ao/' + TRANG[2][0] + '/'), LAN]) + '\n</urlset>\n')
+open(GOC + '/sitemap.xml', 'w', encoding='utf8').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + '\n'.join([dong('ao/'), dong('ao/' + TRANG[0][0] + '/', anh), dong('ao/' + TRANG[1][0] + '/'), dong('ao/' + TRANG[2][0] + '/'), dong('ao/ctv/'), LAN]) + '\n</urlset>\n')
 json.dump(SHOP, open('/tmp/shop.json', 'w'), ensure_ascii=False)
 print(len(MAU), 'mẫu;', NGAY)

@@ -88,7 +88,7 @@ def trang(thu_muc, tieu_de, mo_ta, anh, than, ld, them=''):
 <title>{e(tieu_de)}</title><meta name="description" content="{e(mo_ta)}"><meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="{url}">
 <meta property="og:type" content="website"><meta property="og:locale" content="vi_VN"><meta property="og:url" content="{url}"><meta property="og:title" content="{e(tieu_de)}"><meta property="og:description" content="{e(mo_ta)}"><meta property="og:image" content="{anh}">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')}</script>
-<script src="../chung.js?v=1"></script>{them}
+<script src="../chung.js?v=2"></script>{them}
 {FONT}
 {CSS}</head><body><div class="wrap"><header><a class="serif" style="font-size:22px" href="../">Lan Hồ Điệp Giả</a><a class="btn ghost" href="../#mau">Xem tất cả mẫu</a></header>
 {than}

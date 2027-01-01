@@ -2,7 +2,7 @@
    GẮN PIXEL: dán ID Meta Pixel (dãy số trong Trình quản lý sự kiện) vào FB_PIXEL bên dưới. Để trống thì không tải Pixel. */
 (function () {
   "use strict";
-  var FB_PIXEL = '';
+  var FB_PIXEL = '1073411425776587';   // Pixel "Lan ho diep Paltal", trang quản lý DN Shop Paltal (tạo 02/01/2027)
   var ZALO = 'https://zalo.me/0918203603', DT = '0918203603', MESS = 'https://m.me/100066866792186';
 
   /* 1) Meta Pixel */

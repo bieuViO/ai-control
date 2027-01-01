@@ -79,8 +79,8 @@ p.write_text(s, encoding='utf8')
 CSS = re.search(r'<style>.*?</style>', s, re.S)[0].replace('</style>', '.ct{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:36px;padding:12px 0 24px}.ct>img{width:100%;border-radius:20px;display:block}.ct h1{font-size:32px;line-height:1.2;margin:6px 0 10px}.cs{max-width:760px}.cs h2{font-size:24px;margin:28px 0 8px}.cs p,.cs li{color:#3A2838}.duong{font-size:14px;color:#5A4558;padding:0 0 12px}.duong a,.cs a,.link{text-decoration:underline}</style>')
 FONT = '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">'
 CHAN = ('<footer><div class="wrap" style="max-width:720px"><p style="margin:0 0 16px">Cần tư vấn màu hoa, kiểu bình? Nhắn Zalo 0918 203 603.</p><a class="btn" style="background:#fff;color:#5B1F44" href="https://zalo.me/0918203603" target="_blank" rel="noopener">Nhắn Zalo ngay</a>'
-        '<p style="margin:24px 0 0;font-size:14px">Hộ kinh doanh Shop PALTAL<br>21 QL13, Khu phố Hưng Long, Phường Chơn Thành, TP Đồng Nai<br>Điện thoại 0918 203 603<br><a class="link" href="../">Tất cả mẫu lan</a> · <a class="link" href="../chinh-sach-doi-tra/">Chính sách đổi trả và giao hàng</a></p></div></footer>')
-def trang(thu_muc, tieu_de, mo_ta, anh, than, ld):
+        '<p style="margin:24px 0 0;font-size:14px">Hộ kinh doanh Shop PALTAL<br>21 QL13, Khu phố Hưng Long, Phường Chơn Thành, TP Đồng Nai<br>Điện thoại 0918 203 603<br><a class="link" href="../">Tất cả mẫu lan</a> · <a class="link" href="../chinh-sach-doi-tra/">Chính sách đổi trả và giao hàng</a> · <a class="link" href="../chinh-sach-bao-mat/">Chính sách bảo mật</a></p></div></footer>')
+def trang(thu_muc, tieu_de, mo_ta, anh, than, ld, them=''):
     url = f'{U}{thu_muc}/'; d = G/'lan'/thu_muc; d.mkdir(exist_ok=True)
     (d/'index.html').write_text(f"""<!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -88,6 +88,7 @@ def trang(thu_muc, tieu_de, mo_ta, anh, than, ld):
 <title>{e(tieu_de)}</title><meta name="description" content="{e(mo_ta)}"><meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="{url}">
 <meta property="og:type" content="website"><meta property="og:locale" content="vi_VN"><meta property="og:url" content="{url}"><meta property="og:title" content="{e(tieu_de)}"><meta property="og:description" content="{e(mo_ta)}"><meta property="og:image" content="{anh}">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')}</script>
+<script src="../chung.js?v=1"></script>{them}
 {FONT}
 {CSS}</head><body><div class="wrap"><header><a class="serif" style="font-size:22px" href="../">Lan Hồ Điệp Giả</a><a class="btn ghost" href="../#mau">Xem tất cả mẫu</a></header>
 {than}
@@ -110,7 +111,8 @@ for i, m in enumerate(MAU, 1):
     ld = {'@context': 'https://schema.org', '@type': 'Product', 'name': f'{ten}, {m["c"].capitalize()}', 'sku': m['k'], 'image': anh, 'description': mt, 'color': m['h'], 'material': 'Lụa', 'brand': {'@type': 'Brand', 'name': 'Shop PALTAL'},
           'offers': {'@type': 'Offer', 'url': url, 'price': m['g'], 'priceCurrency': 'VND', 'availability': 'https://schema.org/InStock', 'itemCondition': 'https://schema.org/NewCondition', 'seller': {'@type': 'Organization', 'name': 'Shop PALTAL'}, 'hasMerchantReturnPolicy': DT,
                      'shippingDetails': {'@type': 'OfferShippingDetails', 'shippingRate': {'@type': 'MonetaryAmount', 'value': 30000, 'currency': 'VND'}, 'shippingDestination': {'@type': 'DefinedRegion', 'addressCountry': 'VN'}}}}
-    trang(f'mau-{i:02d}', f'{ten}, {m["c"].capitalize()} – {tien(m["g"])}', f'{mt} Giá {tien(m["g"])}, giao toàn quốc.', anh, than, ld)
+    vc = '<script>lanFb("ViewContent",{content_ids:["' + m['k'] + '"],value:' + str(m['g']) + '});</script>'
+    trang(f'mau-{i:02d}', f'{ten}, {m["c"].capitalize()} – {tien(m["g"])}', f'{mt} Giá {tien(m["g"])}, giao toàn quốc.', anh, than, ld, vc)
 cs = """<nav class="duong"><a href="../">Lan hồ điệp giả</a> › Chính sách đổi trả và giao hàng</nav>
 <article class="cs"><h1 style="font-size:34px;margin:0 0 8px">Chính sách đổi trả và giao hàng</h1><p class="sub">Áp dụng cho các bộ lan hồ điệp giả của Hộ kinh doanh Shop PALTAL, từ ngày 02/01/2027.</p>
 <h2>1. Hàng hư, thiếu cành hoặc sai mẫu</h2><p>Bạn báo shop trong <b>3 ngày</b> kể từ khi nhận hàng, kèm ảnh hoặc video. Shop gửi bù hoặc đổi mới <b>miễn phí</b>, bạn không trả thêm phí ship. Nếu không còn hàng để đổi, shop hoàn lại toàn bộ số tiền bạn đã trả.</p>
@@ -121,11 +123,22 @@ cs = """<nav class="duong"><a href="../">Lan hồ điệp giả</a> › Chính s
 <h2>6. Liên hệ</h2><p>Hộ kinh doanh Shop PALTAL, 21 QL13, Khu phố Hưng Long, Phường Chơn Thành, TP Đồng Nai. Điện thoại 0918 203 603.</p></article>"""
 trang('chinh-sach-doi-tra', 'Chính sách đổi trả và giao hàng – Lan Hồ Điệp Giả, Shop PALTAL', 'Hàng hư, thiếu, sai mẫu đổi mới miễn phí trong 3 ngày. Giao toàn quốc phí ship 30.000đ. Quy định về tiền cọc và đổi mẫu.', U + 'img/m10.jpg', cs, {'@context': 'https://schema.org', '@type': 'WebPage', 'name': 'Chính sách đổi trả và giao hàng', 'url': U + 'chinh-sach-doi-tra/'})
 
+bm = """<nav class="duong"><a href="../">Lan hồ điệp giả</a> › Chính sách bảo mật</nav>
+<article class="cs"><h1 style="font-size:34px;margin:0 0 8px">Chính sách bảo mật thông tin</h1><p class="sub">Áp dụng cho trang đặt lan hồ điệp giả của Hộ kinh doanh Shop PALTAL, từ ngày 02/01/2027.</p>
+<h2>1. Thông tin shop thu thập</h2><p>Khi bạn đặt hàng: tên người nhận, số điện thoại, địa chỉ nhận hàng và ghi chú. Shop chỉ thu những gì cần để giao hàng.</p>
+<h2>2. Dùng thông tin để làm gì</h2><ul><li>Xác nhận đơn, liên hệ khi cần và giao hàng đến bạn.</li><li>Gửi tên, số điện thoại và địa chỉ cho xưởng hoa để xưởng giao hàng và thu phần tiền còn lại.</li><li>Giải quyết đổi trả, khiếu nại.</li></ul>
+<p>Shop không bán hay cho thuê thông tin của bạn.</p>
+<h2>3. Cookie và công cụ đo lường</h2><p>Trang dùng Meta Pixel của Facebook để đo hiệu quả quảng cáo, ví dụ biết có bao nhiêu người xem mẫu hoặc đặt hàng sau khi thấy quảng cáo. Công cụ này có thể dùng cookie trên trình duyệt của bạn. Trình duyệt cũng ghi lại bạn đến từ quảng cáo hay bài đăng nào để shop biết kênh nào hiệu quả. Shop không gửi số điện thoại hay địa chỉ của bạn cho Facebook. Bạn có thể xóa cookie hoặc chặn cookie bên thứ ba trong cài đặt trình duyệt.</p>
+<h2>4. Lưu trữ</h2><p>Thông tin đơn hàng được lưu trên Google Sheets của shop, chỉ chủ shop xem được, và giữ trong thời gian cần cho việc giao hàng, đổi trả và sổ sách kinh doanh.</p>
+<h2>5. Quyền của bạn</h2><p>Bạn có thể yêu cầu xem, sửa hoặc xóa thông tin đơn hàng của mình bằng cách nhắn <a href="https://zalo.me/0918203603" rel="noopener">Zalo 0918 203 603</a> kèm mã đơn.</p>
+<h2>6. Liên hệ</h2><p>Hộ kinh doanh Shop PALTAL, 21 QL13, Khu phố Hưng Long, Phường Chơn Thành, TP Đồng Nai. Điện thoại 0918 203 603.</p></article>"""
+trang('chinh-sach-bao-mat', 'Chính sách bảo mật – Lan Hồ Điệp Giả, Shop PALTAL', 'Shop PALTAL thu thập tên, số điện thoại, địa chỉ để giao hàng; không bán thông tin khách. Trang dùng Meta Pixel để đo quảng cáo.', f'{U}img/m10.jpg', bm, {'@context': 'https://schema.org', '@type': 'WebPage', 'name': 'Chính sách bảo mật', 'url': f'{U}chinh-sach-bao-mat/'})
+
 nay = datetime.date.today().isoformat()
 q = G/'sitemap.xml'; x = q.read_text(encoding='utf8')
 x = re.sub(r'<url><loc>[^<]*/lan/[^<]+</loc>.*?</url>\n?', '', x, flags=re.S)
 x = mot(r'(?<=/lan/</loc><lastmod>)[\d-]+', nay, x)
-them = ''.join(f'<url><loc>{U}mau-{i:02d}/</loc><lastmod>{nay}</lastmod><image:image><image:loc>{U}img/m{i:02d}.jpg</image:loc></image:image></url>\n' for i in range(1, len(MAU)+1)) + f'<url><loc>{U}chinh-sach-doi-tra/</loc><lastmod>{nay}</lastmod></url>\n'
+them = ''.join(f'<url><loc>{U}mau-{i:02d}/</loc><lastmod>{nay}</lastmod><image:image><image:loc>{U}img/m{i:02d}.jpg</image:loc></image:image></url>\n' for i in range(1, len(MAU)+1)) + f'<url><loc>{U}chinh-sach-doi-tra/</loc><lastmod>{nay}</lastmod></url>\n<url><loc>{U}chinh-sach-bao-mat/</loc><lastmod>{nay}</lastmod></url>\n'
 x = x.replace('</urlset>', them + '</urlset>'); q.write_text(x, encoding='utf8')
 print('Xong:', len(MAU), 'mẫu,', tien(lo), '-', tien(hi))
 

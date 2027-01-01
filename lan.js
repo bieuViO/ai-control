@@ -8,7 +8,7 @@
 "use strict";
 var LN = { TAB: "DonLan", ds: null, cho: [], loc: "lam", seq: 0, web: "https://bieuvio.github.io/ai-control/lan/" };
 /* cột tab DonLan, trùng LAN_DAU trong Lan.gs */
-var LN_C = { ma: 0, tg: 1, sdt: 2, dc: 3, mau: 4, gia: 5, coc: 6, thu: 7, ship: 8, tt: 9, ghi: 10, ck: 11, luu: 13 };   /* cột N (14): bản lưu chi tiết đơn lúc gửi xưởng */
+var LN_C = { ma: 0, tg: 1, sdt: 2, dc: 3, mau: 4, gia: 5, coc: 6, thu: 7, ship: 8, tt: 9, ghi: 10, ck: 11, luu: 13, nguon: 14 };   /* cột O (15): nguồn khách từ trang lan (utm/fbclid) */   /* cột N (14): bản lưu chi tiết đơn lúc gửi xưởng */
 var LN_BUOC = ["Mới", "Đã nhận cọc", "Đã giao xưởng", "Hoàn tất"];
 var LN_LOC = [
   { k: "lam", n: "Cần làm", f: function (d) { return d.tt === "Mới" || d.tt === "Đã nhận cọc"; } },
@@ -86,6 +86,7 @@ function lnChiTiet(d) {
     '<div style="display:flex;gap:8px;margin:8px 0">' + anh("img/m" + n + ".jpg", "Mẫu khách đặt") + anh(m.hc, "Cành hoa gốc xưởng") + anh(m.bc, "Chậu gốc xưởng") + '</div>' +
     '<p class="da-hd">1) Hoa: lan hồ điệp lụa màu ' + esc(m.h.toLowerCase()) + ' – <b>' + m.s + ' cành</b><br>2) Chậu: ' + esc(m.b) + ' – <b>1 cái</b>' + (m.bn ? ' (' + esc(m.bn) + ')' : '') +
     '<br>3) Phụ kiện: ' + esc(typeof LAN_PHU_KIEN !== "undefined" ? LAN_PHU_KIEN : "lá lan + rêu phủ gốc") + '</p>' +
+    (d.nguon ? '<p class="da-hd" style="margin-top:4px">Nguồn khách: <b>' + esc(d.nguon) + '</b></p>' : '') +
     (d.luu ? '<details class="da-sua"><summary>Bản tin đã gửi xưởng</summary><pre style="white-space:pre-wrap;font:13px/1.5 inherit;margin:6px 0 0">' + esc(d.luu) + '</pre></details>' : '') + '</div>';
 }
 function lnTinXuong(d) {

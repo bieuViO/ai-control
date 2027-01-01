@@ -47,7 +47,7 @@ var LAN_GIA = {                 // mã mẫu: [tên, giá bán, tiền cọc]. M
 };
 var LAN_SHIP = 30000;               // phí ship khách trả xưởng khi nhận hàng. 0 = theo xưởng báo
 var LAN_MOI_NGAY = 80, LAN_MOI_SDT = 4;   // chống spam: số đơn tối đa mỗi ngày, mỗi SĐT trong 1 giờ
-var LAN_DAU = ['Mã đơn', 'Thời gian', 'SĐT', 'Địa chỉ', 'Mẫu', 'Giá bán', 'Cọc', 'Thu khi giao', 'Ship', 'Trạng thái', 'Ghi chú', 'Báo CK lúc', 'reqId'];
+var LAN_DAU = ['Mã đơn', 'Thời gian', 'SĐT', 'Địa chỉ', 'Mẫu', 'Giá bán', 'Cọc', 'Thu khi giao', 'Ship', 'Trạng thái', 'Ghi chú', 'Báo CK lúc', 'reqId', 'Bản lưu gửi xưởng', 'Nguồn'];   // cột O: nguồn khách (utm / fbclid), đo hiệu quả quảng cáo
 
 function lanTab_() {
   var ss = SpreadsheetApp.openById(SHEET_ID), s = ss.getSheetByName(LAN_TAB); if (s) return s;
@@ -79,7 +79,8 @@ function lanDat_(p, s, sdt) {
     if (nd >= LAN_MOI_NGAY || ns >= LAN_MOI_SDT) return { ok: false, error: 'nhieu_don' };
     var ngay = Utilities.formatDate(new Date(), TZ, 'ddMM'), stt = ds.filter(function (r) { return r[0].indexOf('LH' + ngay + '-') === 0; }).length + 1;
     var ma = 'LH' + ngay + '-' + ('0' + stt).slice(-2);
-    sh.appendRow([ma, Utilities.formatDate(new Date(), TZ, 'dd/MM/yyyy HH:mm'), "'" + sdt, sach_(dc), g[0], g[1], g[2], g[1] - g[2] + LAN_SHIP, LAN_SHIP || 'Theo xưởng', 'Chờ CK', sach_(ghi), '', req]);
+    sh.appendRow([ma, Utilities.formatDate(new Date(), TZ, 'dd/MM/yyyy HH:mm'), "'" + sdt, sach_(dc), g[0], g[1], g[2], g[1] - g[2] + LAN_SHIP, LAN_SHIP || 'Theo xưởng', 'Chờ CK', sach_(ghi), '', req, '', sach_(s(p.nguon, 120))]);
+    if (!sh.getRange(1, 15).getValue()) sh.getRange(1, 14, 1, 2).setValues([['Bản lưu gửi xưởng', 'Nguồn']]).setFontWeight('bold');
     cache.put(kd, String(nd + 1), 21600); cache.put(ks, String(ns + 1), 3600);
     return { ok: true, code: ma, coc: g[2], gia: g[1] };
   } finally { lock.releaseLock(); }

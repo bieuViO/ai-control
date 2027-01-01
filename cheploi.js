@@ -49,6 +49,8 @@
     ".clchip{position:fixed;right:12px;bottom:76px;z-index:99991;display:none;max-width:72vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#0B3D91;color:#fff;border:0;border-radius:22px;padding:11px 15px;font:600 13px inherit;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer}.clchip.on{display:block}" +
     ".clrz{position:absolute;right:0;bottom:0;width:36px;height:36px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 55%,#98A2B3 55%,#98A2B3 62%,transparent 62%,transparent 72%,#98A2B3 72%,#98A2B3 79%,transparent 79%)}" +
     ".cl .itw{position:relative}.cl .itw .it{padding-right:52px}.cl .ite{position:absolute;right:8px;top:8px;border:0;background:#E7EEFB;border-radius:10px;width:36px;height:36px;font-size:16px;cursor:pointer}" +
+    /* nút ▶ mở lại video gốc, nằm dưới nút ✏️ */
+    ".cl .itw .it{min-height:96px}.cl a.itv{top:50px;display:flex;align-items:center;justify-content:center;text-decoration:none}" +
     /* tô xen kẽ 2 màu + vạch màu bên trái để không đọc nhầm hàng */
     ".cl .itw .it{border-left:5px solid #0B3D91;background:#fff;margin:10px 0}" +
     ".cl .itw:nth-of-type(even) .it{background:#EAF1FD;border-color:#BFD0EE;border-left-color:#1E7B4F}" +
@@ -61,7 +63,8 @@
     var meta = [d.ngay, d.thoi_luong, d.so_ky_tu ? Math.round(d.so_ky_tu / 100) / 10 + "k chữ" : ""].filter(Boolean).join(" · ");
     var v = esc(d.vid);
     return '<div class="itw"><button class="it" onclick="aicCL.open(\'' + v + '\')"><b>' + esc(d.ten || d.vid) + "</b><small>" + esc(meta) + "</small>" +
-      (d.trich ? "<i>" + esc(d.trich) + "</i>" : "") + '</button><button class="ite" title="Sửa" onclick="aicCL.open(\'' + v + '\',1)">✏️</button></div>';
+      (d.trich ? "<i>" + esc(d.trich) + "</i>" : "") + '</button><button class="ite" title="Sửa" onclick="aicCL.open(\'' + v + '\',1)">✏️</button>' +
+      (/^https?:\/\//.test(d.link || "") ? '<a class="ite itv" title="Xem lại video" href="' + esc(d.link) + '" target="_blank" rel="noopener">▶️</a>' : "") + "</div>";
   }
   /* bài vừa chép lại / vừa sửa lên đầu (theo cap_nhat; không có thì theo ngay) */
   function sortLs(ds) {

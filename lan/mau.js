@@ -19,6 +19,16 @@ var LAN_MAU = [   // h: màu hoa, s: số cành, b: bình kèm theo, d: hợp đ
   {k:'M17',hc:'goc/c9.jpg',bc:'goc/b61.jpg',n:'Kệ sách',c:'MẪU 17',h:'Hồng sen đậm',s:4,b:'Bình gốm trắng dáng côn gân sọc',d:'Kệ sách, phòng đọc',g:339000,o:85000},
   {k:'M18',hc:'goc/c12.jpg',bc:'goc/b30.jpg',n:'Bậu cửa sổ',c:'MẪU 18',h:'Trắng nhụy vàng',s:6,b:'Chậu trắng hình hàng rào',d:'Bậu cửa sổ, kệ dài',g:479000,o:123000},
   {k:'M19',hc:'goc/c19.jpg',bc:'goc/b29.jpg',n:'Cà phê vintage',c:'MẪU 19',h:'Đỏ đô',s:5,b:'Xô thiếc trắng quai da chữ Jolie Fleur',d:'Quán cà phê, cửa hàng',g:419000,o:120000},
-  {k:'M20',hc:'goc/c23.jpg',bc:'goc/b64.jpg',n:'Bàn trang điểm',c:'MẪU 20',h:'Tím đậm viền trắng, nhụy vàng',s:6,b:'Bình gốm trắng dáng eo thắt',d:'Bàn trang điểm, phòng ngủ',g:449000,o:84000}
+  {k:'M20',hc:'goc/c23.jpg',bc:'goc/b64.jpg',n:'Bàn trang điểm',c:'MẪU 20',h:'Tím đậm viền trắng, nhụy vàng',s:6,b:'Bình gốm trắng dáng eo thắt',d:'Bàn trang điểm, phòng ngủ',g:449000,o:84000},
+  {k:'M21',hc:'goc/c21.jpg',bc:'goc/b48.jpg',n:'Sảnh khách sạn',c:'MẪU 21',h:'Trắng, nhụy vàng',s:6,b:'Bình gốm trắng trụ gân sọc cao 22cm',d:'Sảnh, quầy lễ tân',g:499000,o:133000},
+  {k:'M22',hc:'goc/c10.jpg',bc:'goc/b56.jpg',bn:'bình donut lớn bên trái trong ảnh',n:'Nhật tối giản',c:'MẪU 22',h:'Hồng đỏ',s:4,b:'Bình gốm trắng tròn rỗng giữa cỡ lớn (donut)',d:'Kệ phòng khách, phòng trà',g:349000,o:94000},
+  {k:'M23',hc:'goc/c18.jpg',bc:'goc/b51.jpg',n:'Rustic tím xanh',c:'MẪU 23',h:'Tím xanh vân tím',s:3,b:'Bình gốm trắng vân sóng, cổ quấn dây đay',d:'Quán cà phê, bàn trà',g:269000,o:81000},
+  {k:'M24',hc:'goc/c5.jpg',bc:'goc/b52.jpg',n:'Đầu giường dịu dàng',c:'MẪU 24',h:'Hồng phấn',s:4,b:'Bình gốm trắng vân tổ ong',d:'Tủ đầu giường, phòng ngủ',g:339000,o:91000},
+  {k:'M25',hc:'goc/c19.jpg',bc:'goc/b60.jpg',n:'Bàn giám đốc',c:'MẪU 25',h:'Đỏ đô',s:4,b:'Bình gốm trắng dáng xoắn cao 21,5cm',d:'Bàn làm việc, phòng giám đốc',g:339000,o:86000},
+  {k:'M26',hc:'goc/c11.jpg',bc:'goc/b53.jpg',n:'Góc học tập',c:'MẪU 26',h:'Trắng tâm tím',s:3,b:'Bình gốm trắng gân sọc, cổ nhỏ',d:'Bàn học, bàn làm việc',g:279000,o:89000},
+  {k:'M27',hc:'goc/c20.jpg',bc:'goc/b54.jpg',n:'Spa an yên',c:'MẪU 27',h:'Cam đào viền tím xanh',s:4,b:'Bình gốm trắng dáng vòm gân sọc',d:'Spa, quầy lễ tân',g:339000,o:92000},
+  {k:'M28',hc:'goc/c23.jpg',bc:'goc/b55.jpg',n:'Console tím quý phái',c:'MẪU 28',h:'Tím đậm viền trắng, nhụy vàng',s:5,b:'Bình gốm trắng trụ thon gân mảnh cao 20cm',d:'Bàn console, phòng khách',g:429000,o:121000},
+  {k:'M29',hc:'goc/c8.jpg',bc:'goc/b62.jpg',n:'Bàn ăn gia đình',c:'MẪU 29',h:'Hồng tím vân',s:3,b:'Bình trắng dáng đồng hồ cát cao 17,8cm',d:'Bàn ăn, phòng bếp',g:279000,o:87000},
+  {k:'M30',hc:'goc/c12.jpg',bc:'goc/b50.jpg',n:'Quầy shop thời trang',c:'MẪU 30',h:'Trắng, nhụy vàng',s:5,b:'Bình trắng xếp ly buộc nơ dây thừng',d:'Quầy lễ tân, cửa hàng',g:439000,o:125000}
 ];
 var LAN_PHU_KIEN = "Không kèm xốp cắm (khách tự cắm tại nhà)";

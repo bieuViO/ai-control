@@ -33,7 +33,17 @@ var LAN_GIA = {                 // mã mẫu: [tên, giá bán, tiền cọc]. M
   M17: ['Mẫu 17 Kệ sách - 4 cành lan hồng sen đậm, bình gốm trắng dáng côn gân sọc', 339000, 85000],
   M18: ['Mẫu 18 Bậu cửa sổ - 6 cành lan trắng nhụy vàng, chậu trắng hình hàng rào', 479000, 123000],
   M19: ['Mẫu 19 Cà phê vintage - 5 cành lan đỏ đô, xô thiếc trắng quai da chữ jolie fleur', 419000, 120000],
-  M20: ['Mẫu 20 Bàn trang điểm - 6 cành lan tím đậm viền trắng, nhụy vàng, bình gốm trắng dáng eo thắt', 449000, 84000]
+  M20: ['Mẫu 20 Bàn trang điểm - 6 cành lan tím đậm viền trắng, nhụy vàng, bình gốm trắng dáng eo thắt', 449000, 84000],
+  M21: ['Mẫu 21 Sảnh khách sạn - 6 cành lan trắng, nhụy vàng, bình gốm trắng trụ gân sọc cao 22cm', 499000, 133000],
+  M22: ['Mẫu 22 Nhật tối giản - 4 cành lan hồng đỏ, bình gốm trắng tròn rỗng giữa cỡ lớn (donut)', 349000, 94000],
+  M23: ['Mẫu 23 Rustic tím xanh - 3 cành lan tím xanh vân tím, bình gốm trắng vân sóng, cổ quấn dây đay', 269000, 81000],
+  M24: ['Mẫu 24 Đầu giường dịu dàng - 4 cành lan hồng phấn, bình gốm trắng vân tổ ong', 339000, 91000],
+  M25: ['Mẫu 25 Bàn giám đốc - 4 cành lan đỏ đô, bình gốm trắng dáng xoắn cao 21,5cm', 339000, 86000],
+  M26: ['Mẫu 26 Góc học tập - 3 cành lan trắng tâm tím, bình gốm trắng gân sọc, cổ nhỏ', 279000, 89000],
+  M27: ['Mẫu 27 Spa an yên - 4 cành lan cam đào viền tím xanh, bình gốm trắng dáng vòm gân sọc', 339000, 92000],
+  M28: ['Mẫu 28 Console tím quý phái - 5 cành lan tím đậm viền trắng, nhụy vàng, bình gốm trắng trụ thon gân mảnh cao 20cm', 429000, 121000],
+  M29: ['Mẫu 29 Bàn ăn gia đình - 3 cành lan hồng tím vân, bình trắng dáng đồng hồ cát cao 17,8cm', 279000, 87000],
+  M30: ['Mẫu 30 Quầy shop thời trang - 5 cành lan trắng, nhụy vàng, bình trắng xếp ly buộc nơ dây thừng', 439000, 125000]
 };
 var LAN_SHIP = 30000;               // phí ship khách trả xưởng khi nhận hàng. 0 = theo xưởng báo
 var LAN_MOI_NGAY = 80, LAN_MOI_SDT = 4;   // chống spam: số đơn tối đa mỗi ngày, mỗi SĐT trong 1 giờ

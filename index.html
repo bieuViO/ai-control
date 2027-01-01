@@ -375,7 +375,7 @@ var TOOLS = [
     desc:"Đọc lại các bản chép lời cũ ngay trên điện thoại, tìm theo tựa đề hoặc nội dung, chỉnh cỡ chữ, copy. Chỉ dùng tham khảo cá nhân."},
    {id:"chep_loi", parent:"my_tool", short:"Chép lời video", name:"Chép lời video Facebook", sub:"Dán link, máy tính chép lời thành văn bản", icon:"file", ready:true, risk:"R1",
    desc:"Máy tính tải phần âm thanh của video Facebook rồi chép lời tiếng Việt (chạy bằng CPU, khoảng 3–8 phút cho video 4 phút). Văn bản hiện ở đây để copy, file .txt lưu trong thư mục ban_chep_loi trên máy. Máy tính phải đang bật và chạy chương trình nền. Chỉ dùng để tham khảo, khi in sách phải viết lại bằng lời của mình.",
-   fields:[ {k:"link", label:"Link video Facebook", type:"text", req:true, sub:"Dán link facebook.com/watch/?v=… hoặc facebook.com/share/v/… (mỗi lần 1 link)"} ]},
+   fields:[ {k:"link", label:"Link video Facebook", type:"text", req:true, sub:"Dán link facebook.com/watch/?v=… hoặc facebook.com/share/v/… (mỗi lần 1 link)"} , {k:"tieu_de", label:"Tiêu đề tự đặt (không bắt buộc)", type:"text", req:false, sub:"Để trống thì tự lấy tiêu đề của video"} ]},
   /* (30/11/2026) Tải video theo link: dán 1 hoặc nhiều link, máy tính lấy link tải rồi giao IDM tải về D:\\1.ClauDE\\Video. Agent: tool_tai_video.py */
   {id:"tai_video", parent:"my_tool", short:"Tải video", name:"Tải video bằng IDM", sub:"Dán link, máy tính tải video về thư mục Video", icon:"download", ready:true, risk:"R1",
    desc:"Máy tính lấy link tải trực tiếp (yt-dlp) rồi giao cho IDM tải vào thư mục D:\\1.ClauDE\\Video, tên file dạng fb_<mã video>. Video đã tải rồi sẽ được bỏ qua. Máy tính phải đang bật, chạy chương trình nền và đã cài IDM. Chỉ tải video công khai để học tập, phân tích; không đăng lại video của người khác.",
@@ -595,6 +595,7 @@ function summary(j){
   if(j.tool==="doc_file"||j.tool==="sua_file") return bn(p.path);
   if(j.tool==="copy_file") return (p.move?"Di chuyển ":"Copy ")+((p.srcs||[]).length||1)+" mục → "+bn(p.dst);
   if(j.tool==="tao_thu_muc") return p.name||"";
+  if(j.tool==="chep_loi" && p.tieu_de) return "Chép lời: "+String(p.tieu_de).slice(0,60);
   if(j.tool==="chep_loi") return "Chép lời: "+String(p.link||"").replace(/^https?:\/\/(www\.)?/,"").slice(0,48);
   if(j.tool==="tai_video") return "Tải video: "+((String(p.links||"").match(/https?:\/\/\S+/g)||[]).length)+" link";
   if(j.tool==="nhan_file") return ((p.files||[]).length)+" file → "+bn(p.dst);

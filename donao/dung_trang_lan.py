@@ -42,7 +42,7 @@ R = min(MAU, key=lambda m: m['g'])
 QA = [
  ('Mua chậu lan hồ điệp giả ở đâu, có giao toàn quốc không?', 'Shop PALTAL (21 QL13, Khu phố Hưng Long, Phường Chơn Thành, TP Đồng Nai) nhận đặt online ngay trên trang này và giao toàn quốc, phí ship 30.000đ. Zalo tư vấn: 0918 203 603.'),
  ('Giá chậu lan hồ điệp giả bao nhiêu?', f'Từ {tien(lo)} đến {tien(hi)} tùy số cành và loại bình, giá đã gồm cả cành lan và bình. Mẫu rẻ nhất là {R["c"].capitalize()}, {R["s"]} cành, {tien(lo)}. Bạn chỉ đặt cọc một phần, phần còn lại trả khi nhận hàng.'),
- ('Chậu lan hồ điệp giả gồm những gì?', 'Mỗi bộ gồm bình hoặc chậu và đủ số cành lan hồ điệp lụa như mô tả của mẫu đó. Bạn tự cắm tại nhà. Bộ không kèm mút xốp cắm hoa.'),
+ ('Chậu lan hồ điệp giả gồm những gì?', 'Mỗi bộ gồm bình hoặc chậu và đủ số cành lan hồ điệp lụa như mô tả của mẫu đó. Bạn tự cắm tại nhà.'),
  ('Tự cắm chậu lan hồ điệp giả như thế nào?', 'Có 4 bước. Một, đặt mút xốp vào lòng bình, chèn chặt để cành không lung lay. Hai, cắm cành cao nhất vào giữa, hoa quay ra trước. Ba, cắm các cành còn lại sang hai bên, thấp hơn một chút. Bốn, uốn nhẹ cọng cho hoa rủ tự nhiên rồi chỉnh từng cánh hoa.'),
  ('Nên chọn lan hồ điệp giả hay lan thật để trưng Tết?', 'Lan thật có vẻ đẹp tự nhiên nhưng cần chăm và sẽ tàn. Lan giả bằng lụa không cần tưới, không tàn, cất đi có thể trưng lại dịp sau, hợp nhà bận rộn, văn phòng và quán. Mẫu trưng Tết của shop là Mẫu 05 (túi phúc vàng) và Mẫu 13 (túi phúc đỏ).'),
  ('Lan hồ điệp lụa có cần tưới nước không?', 'Không. Hoa lụa không cần tưới, không héo. Khi bám bụi, dùng chổi mềm quét nhẹ và để hoa xa nắng gắt cho màu bền hơn.'),

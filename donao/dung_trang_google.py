@@ -109,7 +109,7 @@ trang(TRANG[2][0], TRANG[2][1], f'Bảng size áo gia đình theo số ký, từ
 dong = lambda u, anh='': f'<url><loc>{WEB}{u}</loc><lastmod>{NGAY}</lastmod>{anh}</url>'
 anh = ''.join(f'<image:image><image:loc>{WEB}ao/anh/{m["anh"]}</image:loc></image:image>' for m in MAU)
 # trang lan do chat khác quản lý: giữ nguyên dòng của trang đó. Trang affiliate đưa lên Google từ 01/01/2027 (Biểu muốn người tìm bằng AI thấy trang đăng ký).
-cu = open(GOC + '/sitemap.xml', encoding='utf8').read() if os.path.exists(GOC + '/sitemap.xml') else ''; LAN = (re.findall(r'<url><loc>[^<]*/lan/</loc>.*?</url>', cu, re.S) or [dong('lan/')])[0]
+cu = open(GOC + '/sitemap.xml', encoding='utf8').read() if os.path.exists(GOC + '/sitemap.xml') else ''; LAN = '\n'.join(re.findall(r'<url><loc>[^<]*/lan/[^<]*</loc>.*?</url>', cu, re.S) or [dong('lan/')])
 open(GOC + '/sitemap.xml', 'w', encoding='utf8').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + '\n'.join([dong('ao/'), dong('ao/' + TRANG[0][0] + '/', anh), dong('ao/' + TRANG[1][0] + '/'), dong('ao/' + TRANG[2][0] + '/'), dong('ao/ctv/'), LAN]) + '\n</urlset>\n')
 json.dump(SHOP, open('/tmp/shop.json', 'w'), ensure_ascii=False)
 print(len(MAU), 'mẫu;', NGAY)

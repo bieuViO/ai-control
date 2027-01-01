@@ -21,7 +21,7 @@ def mot(rx, moi, x, f=re.S):
 # 1. Danh mục tĩnh, có giá
 the = ''.join(
     f'<article class="card"><img src="img/m{i:02d}.jpg?v=2" alt="Chậu lan hồ điệp giả màu {e(m["h"].lower())}, {m["s"]} cành, {e(m["b"].lower())}" loading="lazy" width="446" height="492">'
-    f'<div class="in"><div class="code">{m["c"]}</div><h3>{e(m["n"])}</h3><p class="sub" style="margin:0">Màu {e(m["h"].lower())}, {m["s"]} cành, kèm {e(m["b"][0].lower()+m["b"][1:])}. Hợp đặt: {e(m["d"][0].lower()+m["d"][1:])}.</p>'
+    f'<div class="in"><div class="code">{m["c"]}</div><h3><a href="mau-{i:02d}/">{e(m["n"])}</a></h3><p class="sub" style="margin:0">Màu {e(m["h"].lower())}, {m["s"]} cành, kèm {e(m["b"][0].lower()+m["b"][1:])}. Hợp đặt: {e(m["d"][0].lower()+m["d"][1:])}.</p>'
     f'<div class="gia">{tien(m["g"])}</div><div class="sub">Đặt cọc {tien(m["o"])}, còn lại trả khi nhận hàng. Phí ship 30.000đ</div></div></article>'
     for i, m in enumerate(MAU, 1))
 a = s.index('<div class="grid" id="grid">'); b = s.rindex('</article>', a, s.index('</section>', a)) + len('</article>')
@@ -39,6 +39,8 @@ i = s.index('</section>', s.index('Chọn chậu lan theo chỗ bày')); s = s[:
 
 # 3. Hỏi đáp: chữ trên trang và dữ liệu có cấu trúc luôn giống nhau
 R = min(MAU, key=lambda m: m['g'])
+DT = {'@type': 'MerchantReturnPolicy', 'applicableCountry': 'VN', 'returnPolicyCategory': 'https://schema.org/MerchantReturnFiniteReturnWindow', 'merchantReturnDays': 3,
+      'returnMethod': 'https://schema.org/ReturnByMail', 'returnFees': 'https://schema.org/ReturnFeesCustomerResponsibility', 'refundType': 'https://schema.org/ExchangeRefund', 'merchantReturnLink': U + 'chinh-sach-doi-tra/'}
 QA = [
  ('Mua chậu lan hồ điệp giả ở đâu, có giao toàn quốc không?', 'Shop PALTAL (21 QL13, Khu phố Hưng Long, Phường Chơn Thành, TP Đồng Nai) nhận đặt online ngay trên trang này và giao toàn quốc, phí ship 30.000đ. Zalo tư vấn: 0918 203 603.'),
  ('Giá chậu lan hồ điệp giả bao nhiêu?', f'Từ {tien(lo)} đến {tien(hi)} tùy số cành và loại bình, giá đã gồm cả cành lan và bình. Mẫu rẻ nhất là {R["c"].capitalize()}, {R["s"]} cành, {tien(lo)}. Bạn chỉ đặt cọc một phần, phần còn lại trả khi nhận hàng.'),
@@ -46,6 +48,7 @@ QA = [
  ('Tự cắm chậu lan hồ điệp giả như thế nào?', 'Có 4 bước. Một, đặt mút xốp vào lòng bình, chèn chặt để cành không lung lay. Hai, cắm cành cao nhất vào giữa, hoa quay ra trước. Ba, cắm các cành còn lại sang hai bên, thấp hơn một chút. Bốn, uốn nhẹ cọng cho hoa rủ tự nhiên rồi chỉnh từng cánh hoa.'),
  ('Nên chọn lan hồ điệp giả hay lan thật để trưng Tết?', 'Lan thật có vẻ đẹp tự nhiên nhưng cần chăm và sẽ tàn. Lan giả bằng lụa không cần tưới, không tàn, cất đi có thể trưng lại dịp sau, hợp nhà bận rộn, văn phòng và quán. Mẫu trưng Tết của shop là Mẫu 05 (túi phúc vàng) và Mẫu 13 (túi phúc đỏ).'),
  ('Lan hồ điệp lụa có cần tưới nước không?', 'Không. Hoa lụa không cần tưới, không héo. Khi bám bụi, dùng chổi mềm quét nhẹ và để hoa xa nắng gắt cho màu bền hơn.'),
+ ('Hàng hư hoặc không ưng thì đổi trả thế nào?', 'Hàng hư, thiếu cành hoặc sai mẫu: báo trong 3 ngày kèm ảnh, shop gửi bù hoặc đổi mới miễn phí. Hàng đúng mẫu nhưng không thích: được đổi sang mẫu khác trong 3 ngày nếu còn nguyên, bạn chịu phí ship hai chiều và phần chênh lệch, không hoàn tiền. Tiền cọc không hoàn lại nếu bạn đổi ý.'),
  ('Đặt chậu lan như thế nào?', 'Chọn mẫu, bấm Đặt cọc mẫu này, nhập số điện thoại và địa chỉ, quét mã QR chuyển cọc rồi bấm Đã chuyển khoản. Xưởng hoa giao tận nơi, bạn kiểm tra hàng rồi trả phần còn lại.'),
 ]
 hd = ''.join(f'<div><h3 style="margin:0;font-size:17px">{e(q)}</h3><p style="margin:4px 0 0;color:#4A3547">{e(t)}</p></div>' for q, t in QA)
@@ -63,7 +66,7 @@ for x in D['@graph']:
         x['numberOfItems'] = len(MAU)
         x['itemListElement'] = [{'@type': 'ListItem', 'position': i, 'item': {'@type': 'Product', 'name': f'Chậu lan hồ điệp giả {m["c"].capitalize()} – {m["n"]}', 'sku': m['k'], 'image': f'{U}img/m{i:02d}.jpg',
             'description': f'Bộ tự cắm gồm {m["s"]} cành lan hồ điệp lụa màu {m["h"].lower()} và {m["b"][0].lower()+m["b"][1:]}. Hợp đặt: {m["d"][0].lower()+m["d"][1:]}.', 'brand': {'@type': 'Brand', 'name': 'Shop PALTAL'},
-            'offers': {'@type': 'Offer', 'price': m['g'], 'priceCurrency': 'VND', 'availability': 'https://schema.org/InStock', 'url': U + '#mau'}}} for i, m in enumerate(MAU, 1)]
+            'offers': {'@type': 'Offer', 'price': m['g'], 'priceCurrency': 'VND', 'availability': 'https://schema.org/InStock', 'url': f'{U}mau-{i:02d}/', 'hasMerchantReturnPolicy': DT}}} for i, m in enumerate(MAU, 1)]
 s = s[:m0.start(1)] + json.dumps(D, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + s[m0.end(1):]
 
 # 5. Giá thấp nhất trong tiêu đề và mô tả
@@ -72,6 +75,56 @@ dau = re.sub(r'([Tt])ừ \d+k', lambda m: m[1] + 'ừ ' + k, dau); dau = re.sub(
 s = dau + '<script type="application/ld+json">' + sau
 p.write_text(s, encoding='utf8')
 
+# 6. Trang riêng từng mẫu và trang chính sách (dùng cho Google Merchant Center)
+CSS = re.search(r'<style>.*?</style>', s, re.S)[0].replace('</style>', '.ct{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:36px;padding:12px 0 24px}.ct>img{width:100%;border-radius:20px;display:block}.ct h1{font-size:32px;line-height:1.2;margin:6px 0 10px}.cs{max-width:760px}.cs h2{font-size:24px;margin:28px 0 8px}.cs p,.cs li{color:#3A2838}.duong{font-size:14px;color:#5A4558;padding:0 0 12px}.duong a,.cs a,.link{text-decoration:underline}</style>')
+FONT = '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">'
+CHAN = ('<footer><div class="wrap" style="max-width:720px"><p style="margin:0 0 16px">Cần tư vấn màu hoa, kiểu bình? Nhắn Zalo 0918 203 603.</p><a class="btn" style="background:#fff;color:#5B1F44" href="https://zalo.me/0918203603" target="_blank" rel="noopener">Nhắn Zalo ngay</a>'
+        '<p style="margin:24px 0 0;font-size:14px">Hộ kinh doanh Shop PALTAL<br>21 QL13, Khu phố Hưng Long, Phường Chơn Thành, TP Đồng Nai<br>Điện thoại 0918 203 603<br><a class="link" href="../">Tất cả mẫu lan</a> · <a class="link" href="../chinh-sach-doi-tra/">Chính sách đổi trả và giao hàng</a></p></div></footer>')
+def trang(thu_muc, tieu_de, mo_ta, anh, than, ld):
+    url = f'{U}{thu_muc}/'; d = G/'lan'/thu_muc; d.mkdir(exist_ok=True)
+    (d/'index.html').write_text(f"""<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Dựng tự động bằng donao/dung_trang_lan.py, đừng sửa tay -->
+<title>{e(tieu_de)}</title><meta name="description" content="{e(mo_ta)}"><meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="{url}">
+<meta property="og:type" content="website"><meta property="og:locale" content="vi_VN"><meta property="og:url" content="{url}"><meta property="og:title" content="{e(tieu_de)}"><meta property="og:description" content="{e(mo_ta)}"><meta property="og:image" content="{anh}">
+<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')}</script>
+{FONT}
+{CSS}</head><body><div class="wrap"><header><a class="serif" style="font-size:22px" href="../">Lan Hồ Điệp Giả</a><a class="btn ghost" href="../#mau">Xem tất cả mẫu</a></header>
+{than}
+</div>{CHAN}</body></html>
+""", encoding='utf8')
+thuong = lambda t: t[0].lower() + t[1:]
+for i, m in enumerate(MAU, 1):
+    ten = f'Bộ lan hồ điệp giả {m["s"]} cành {thuong(m["h"])}'; anh = f'{U}img/m{i:02d}.jpg'; url = f'{U}mau-{i:02d}/'
+    mt = f'Bộ tự cắm gồm {m["s"]} cành lan hồ điệp lụa màu {thuong(m["h"])} và {thuong(m["b"])}. Hợp đặt: {thuong(m["d"])}. Bạn tự cắm tại nhà, không cần tưới.'
+    gan = sorted((x for x in range(len(MAU)) if x != i-1), key=lambda x: (MAU[x]['h'] != m['h'], abs(MAU[x]['g'] - m['g'])))[:3]
+    goi_y = ''.join(f'<article class="card"><a href="../mau-{x+1:02d}/"><img src="../img/m{x+1:02d}.jpg?v=2" alt="{e(MAU[x]["c"].capitalize())}, {MAU[x]["s"]} cành {e(thuong(MAU[x]["h"]))}" loading="lazy" width="446" height="492"><div class="in"><div class="code">{MAU[x]["c"]}</div><h3>{e(MAU[x]["n"])}</h3><div class="sub">{MAU[x]["s"]} cành · {tien(MAU[x]["g"])}</div></div></a></article>' for x in gan)
+    than = f"""<nav class="duong"><a href="../">Lan hồ điệp giả</a> › {m["c"].capitalize()}</nav>
+<div class="ct"><img src="../img/m{i:02d}.jpg?v=2" alt="{e(ten)}, {e(thuong(m["b"]))}" width="892" height="984"><div>
+<div class="code">{m["c"]} · {e(m["n"])}</div><h1>{e(ten)}</h1><div class="gia">{tien(m["g"])}</div><p class="sub" style="margin:4px 0 14px">Giá gồm cành lan và bình. Phí ship toàn quốc 30.000đ.</p>
+<p>{e(mt)}</p>
+<dl class="tt"><dt>Màu hoa</dt><dd>{e(m["h"])}</dd><dt>Số cành</dt><dd>{m["s"]} cành</dd><dt>Kèm theo</dt><dd>{e(m["b"])}</dd><dt>Hợp đặt</dt><dd>{e(m["d"])}</dd><dt>Chất liệu hoa</dt><dd>Lụa</dd><dt>Đặt cọc</dt><dd>{tien(m["o"])}</dd><dt>Trả khi nhận</dt><dd>{tien(m["g"] - m["o"] + 30000)} (đã gồm ship)</dd></dl>
+<p style="margin:18px 0 10px"><a class="btn w" href="../?mau={m["k"]}">Đặt cọc mẫu này</a></p>
+<p class="sub">Ảnh phối cảnh minh họa, hàng thực tế có thể chênh nhẹ về dáng cành và sắc hoa. Hàng hư, thiếu cành, sai mẫu được gửi bù hoặc đổi mới miễn phí. Tiền cọc không hoàn lại nếu bạn đổi ý. <a class="link" href="../chinh-sach-doi-tra/">Chính sách đổi trả</a></p></div></div>
+<section style="padding:24px 0 0"><h2 style="font-size:26px;margin:0 0 16px">Mẫu gần giống</h2><div class="grid">{goi_y}</div></section>"""
+    ld = {'@context': 'https://schema.org', '@type': 'Product', 'name': f'{ten}, {m["c"].capitalize()}', 'sku': m['k'], 'image': anh, 'description': mt, 'color': m['h'], 'material': 'Lụa', 'brand': {'@type': 'Brand', 'name': 'Shop PALTAL'},
+          'offers': {'@type': 'Offer', 'url': url, 'price': m['g'], 'priceCurrency': 'VND', 'availability': 'https://schema.org/InStock', 'itemCondition': 'https://schema.org/NewCondition', 'seller': {'@type': 'Organization', 'name': 'Shop PALTAL'}, 'hasMerchantReturnPolicy': DT,
+                     'shippingDetails': {'@type': 'OfferShippingDetails', 'shippingRate': {'@type': 'MonetaryAmount', 'value': 30000, 'currency': 'VND'}, 'shippingDestination': {'@type': 'DefinedRegion', 'addressCountry': 'VN'}}}}
+    trang(f'mau-{i:02d}', f'{ten}, {m["c"].capitalize()} – {tien(m["g"])}', f'{mt} Giá {tien(m["g"])}, giao toàn quốc.', anh, than, ld)
+cs = """<nav class="duong"><a href="../">Lan hồ điệp giả</a> › Chính sách đổi trả và giao hàng</nav>
+<article class="cs"><h1 style="font-size:34px;margin:0 0 8px">Chính sách đổi trả và giao hàng</h1><p class="sub">Áp dụng cho các bộ lan hồ điệp giả của Hộ kinh doanh Shop PALTAL, từ ngày 02/01/2027.</p>
+<h2>1. Hàng hư, thiếu cành hoặc sai mẫu</h2><p>Bạn báo shop trong <b>3 ngày</b> kể từ khi nhận hàng, kèm ảnh hoặc video. Shop gửi bù hoặc đổi mới <b>miễn phí</b>, bạn không trả thêm phí ship. Nếu không còn hàng để đổi, shop hoàn lại toàn bộ số tiền bạn đã trả.</p>
+<h2>2. Bạn đổi ý sau khi đặt cọc</h2><p><b>Tiền cọc không hoàn lại</b>, kể cả khi hàng chưa gửi đi hoặc đã gửi đi. Bạn xem kỹ mẫu, số cành và giá trước khi chuyển cọc giúp shop.</p>
+<h2>3. Hàng đúng mẫu nhưng bạn không thích</h2><p>Bạn được <b>đổi sang mẫu khác</b> trong 3 ngày nếu hàng còn nguyên, chưa cắm và chưa uốn cành. Bạn chịu phí ship hai chiều và phần chênh lệch giá. Trường hợp này shop không hoàn tiền.</p>
+<h2>4. Cách yêu cầu đổi hàng</h2><p>Nhắn <a href="https://zalo.me/0918203603" rel="noopener">Zalo 0918 203 603</a>, kèm mã đơn và ảnh sản phẩm. Shop sẽ hướng dẫn địa chỉ gửi hàng.</p>
+<h2>5. Giao hàng và thanh toán</h2><ul><li>Giao toàn quốc, phí ship 30.000đ mỗi đơn.</li><li>Bạn chuyển khoản tiền cọc khi đặt. Phần còn lại và phí ship trả cho người giao khi nhận hàng.</li><li>Bạn được kiểm tra hàng trước khi trả phần còn lại.</li></ul>
+<h2>6. Liên hệ</h2><p>Hộ kinh doanh Shop PALTAL, 21 QL13, Khu phố Hưng Long, Phường Chơn Thành, TP Đồng Nai. Điện thoại 0918 203 603.</p></article>"""
+trang('chinh-sach-doi-tra', 'Chính sách đổi trả và giao hàng – Lan Hồ Điệp Giả, Shop PALTAL', 'Hàng hư, thiếu, sai mẫu đổi mới miễn phí trong 3 ngày. Giao toàn quốc phí ship 30.000đ. Quy định về tiền cọc và đổi mẫu.', U + 'img/m10.jpg', cs, {'@context': 'https://schema.org', '@type': 'WebPage', 'name': 'Chính sách đổi trả và giao hàng', 'url': U + 'chinh-sach-doi-tra/'})
+
+nay = datetime.date.today().isoformat()
 q = G/'sitemap.xml'; x = q.read_text(encoding='utf8')
-x = mot(r'(?<=/lan/</loc><lastmod>)[\d-]+', datetime.date.today().isoformat(), x); q.write_text(x, encoding='utf8')
+x = re.sub(r'<url><loc>[^<]*/lan/[^<]+</loc>.*?</url>\n?', '', x, flags=re.S)
+x = mot(r'(?<=/lan/</loc><lastmod>)[\d-]+', nay, x)
+them = ''.join(f'<url><loc>{U}mau-{i:02d}/</loc><lastmod>{nay}</lastmod><image:image><image:loc>{U}img/m{i:02d}.jpg</image:loc></image:image></url>\n' for i in range(1, len(MAU)+1)) + f'<url><loc>{U}chinh-sach-doi-tra/</loc><lastmod>{nay}</lastmod></url>\n'
+x = x.replace('</urlset>', them + '</urlset>'); q.write_text(x, encoding='utf8')
 print('Xong:', len(MAU), 'mẫu,', tien(lo), '-', tien(hi))

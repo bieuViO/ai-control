@@ -52,6 +52,22 @@
     ".abh-st button{min-height:44px;border:1px solid var(--line);background:#fff;color:var(--blue);border-radius:999px;padding:0 14px;font-size:13px;font-weight:600}",
     ".abh-st button.on{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:700}",
     ".abh-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}",
+    /* Bình luận Fanpage: bài viết + bình luận + ô trả lời */
+    ".abh-post{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:12px;background:#fff}",
+    ".abh-post .ph{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}.abh-post .ph b{font-size:14px;color:var(--blue)}.abh-post .ph small{font-size:12px;color:var(--mute)}",
+    ".abh-post .pt{margin-top:8px;font-size:14px;line-height:1.5;white-space:pre-line;word-break:break-word}",
+    ".abh-post .pt.gon{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}",
+    ".abh-post img{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:10px;margin-top:10px;background:#EEF2F8}",
+    ".abh-lk{border:0;background:none;padding:10px 0;min-height:44px;color:var(--blue-2);font:700 13.5px inherit;font-family:inherit;text-decoration:none;display:inline-flex;align-items:center}",
+    ".abh-post .pf{display:flex;gap:0 18px;flex-wrap:wrap}",
+    ".abh-bl{display:flex;flex-direction:column;gap:8px;margin-top:8px}",
+    ".abh-bb{max-width:88%;align-self:flex-start;background:#F1F4F9;border-radius:14px 14px 14px 4px;padding:9px 12px;font-size:14px;line-height:1.45;white-space:pre-line;word-break:break-word}",
+    ".abh-bb b{display:block;font-size:12.5px;color:#344054}.abh-bb small{display:block;font-size:11.5px;color:#5B6475;margin-top:3px}",
+    ".abh-bb.pg{align-self:flex-end;background:var(--blue-soft);border-radius:14px 14px 4px 14px}.abh-bb.pg b{color:var(--blue)}",
+    ".note.ok{background:var(--ok-bg);color:#0E6B4C}",
+    "#abhRep{font-family:inherit;font-size:15px;line-height:1.45}",
+    ".abh-bb.on{outline:2px solid #FBBF24}",
+    ".abh-mau{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.abh-mau button{min-height:44px;border:1px solid var(--line);background:#fff;color:var(--blue);border-radius:999px;padding:0 14px;font-size:13px;font-weight:600;font-family:inherit}",
     ".abh-id{font:12px/1.4 ui-monospace,Consolas,monospace;background:#fff;border:1px dashed var(--line);border-radius:8px;padding:6px 8px;word-break:break-all;margin-top:6px;user-select:text;-webkit-user-select:text}",
     ".node .abh-badge{position:absolute;top:-4%;left:-4%;min-width:calc(var(--u)*4.6);height:calc(var(--u)*4.6);border-radius:999px;background:#FBBF24;color:#3b2a00;font-weight:800;font-size:max(10px,calc(var(--u)*2.6));display:grid;place-items:center;border:calc(var(--u)*.45) solid #fff;padding:0 3px}",
     ".node.abh-hot{box-shadow:0 0 0 calc(var(--u)*.8) var(--cyan),0 0 0 calc(var(--u)*1.8) rgba(0,163,224,.22),0 calc(var(--u)*1.2) calc(var(--u)*3.4) rgba(11,61,145,.42)}"
@@ -65,7 +81,7 @@ var ABH = {
   file: "", data: null, hot: -1, seq: 0, lead: null, conv: {}
 };
 var ABH_URL = "https://docs.google.com/spreadsheets/d/" + ABH.SHEET_ID + "/edit";
-var ABH_ST = ["Mới", "Đã gọi", "Đã báo giá", "Đã ký", "Không mua"];
+var ABH_ST = ["Mới", "Đã trả lời", "Đã gọi", "Đã báo giá", "Đã ký", "Không mua"];
 
 function abhNorm(s) { return String(s == null ? "" : s).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase().replace(/\s+/g, " ").trim(); }
 function abhNum(v) { var n = String(v == null ? "" : v).replace(/[^\d-]/g, ""); return n ? +n : 0; }
@@ -153,6 +169,10 @@ function openSales(reload) {
     abhBindFoot(); return;
   }
   var my = ++ABH.seq;
+  abhQuet(!!reload).then(function (co) {            // có quét bình luận mới trên Fanpage thì đọc lại danh sách khách
+    if (!co || my !== ABH.seq || ABH.lead) return;
+    return abhLoad().then(function () { if (my === ABH.seq && !ABH.lead && el("sheet").classList.contains("open") && el("abhReload")) abhRender(); });
+  }).catch(function () {});
   if (ABH.data && !reload) abhRender(); else openSheet(abhHead() + '<div class="note info">Đang tải số liệu từ Sheet AI Bán Hàng…</div>' + abhFoot());
   abhBindFoot();
   abhLoad().then(function () {
@@ -286,9 +306,10 @@ function abhOpenLead(row) {
   ABH.lead = l;
   var cur = l.tt || "Mới", sdt = abhPhone(l.sdt), dl = [["Loại hình", l.loai], ["Doanh thu năm", l.dt], ["Nhu cầu", l.nhu], ["Sản phẩm", l.sp], ["MST", l.mst], ["SĐT", l.sdt ? l.sdt + (l.dongy ? " · đồng ý gọi lại: " + l.dongy : "") : ""], ["Kênh", l.kenh], ["Thời gian", l.t]].filter(function (x) { return String(x[1] || "").trim(); });
   var h = '<div class="sh-h"><span class="ic">' + svg("users") + '</span><div><b>' + esc(l.ten || "Khách " + (l.kenh || "Fanpage")) + '</b><div class="sub">' + esc([l.muc ? "Khách " + l.muc : "", "dòng " + l.row + " tab Leads"].filter(Boolean).join(" · ")) + '</div></div></div>' +
+    (abhLaBL(l) ? abhBLKhung(l) : '') +
     '<dl class="abh-dl">' + dl.map(function (x) { return '<dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join("") + '</dl>' +
     (sdt ? '<div class="abh-row2" style="margin-top:10px"><a class="btn" style="margin-top:0" href="tel:' + sdt + '">Gọi ' + esc(l.sdt) + '</a><a class="btn sec" style="margin-top:0" href="https://zalo.me/' + sdt + '" target="_blank" rel="noopener">Zalo</a></div>' : '') +
-    '<h3 class="sec">Bot đã nói chuyện với khách</h3><pre class="res" id="abhConv">' + (l.psid ? "Đang tải…" : "Không có mã hội thoại.") + '</pre>' +
+    (abhLaBL(l) ? '' : '<h3 class="sec">Bot đã nói chuyện với khách</h3><pre class="res" id="abhConv">' + (l.psid ? "Đang tải…" : "Không có mã hội thoại.") + '</pre>') +
     '<h3 class="sec">Làm tiếp bằng tool có sẵn</h3>' +
     '<button type="button" class="gm" id="abhBG"><span class="ic">' + svg("quote") + '</span><span><b>Tạo báo giá</b><small>Điền sẵn MST + dịch vụ, máy tính dựng file PDF</small></span><i>›</i></button>' +
     '<button type="button" class="gm" id="abhHD"><span class="ic">' + svg("contract") + '</span><span><b>Tạo hợp đồng</b><small>hopdong.vnpt.vn, dừng trước nút Lưu</small></span><i>›</i></button>' +
@@ -319,7 +340,8 @@ function abhOpenLead(row) {
     abhUpdate("Leads", l.row, l.key, ch).then(function () { toast("Đã lưu vào Sheet"); openSales(true); })
       .catch(function (e) { b.disabled = false; b.textContent = "Lưu"; toast("Không lưu được: " + e.message); });
   };
-  if (l.psid) {
+  if (abhLaBL(l)) abhBLTai(l);
+  else if (l.psid) {
     var show = function (t) { var c = el("abhConv"); if (c && ABH.lead === l) c.textContent = t || "Chưa có nội dung hội thoại."; };
     if (ABH.conv[l.psid] != null) show(ABH.conv[l.psid]);
     else abhApi("sheet.read", { file: ABH.file, tab: "HoiThoai", q: l.psid, limit: 5, offset: 0, order: "asc" }).then(function (r) {
@@ -327,6 +349,91 @@ function abhOpenLead(row) {
       ABH.conv[l.psid] = hit ? String(hit.cells[2] || "") : ""; show(ABH.conv[l.psid]);
     }).catch(function (e) { show("Không tải được hội thoại: " + e.message); });
   }
+}
+
+/* ---------- khách từ BÌNH LUẬN Fanpage: xem bài viết, bình luận và trả lời ngay trong app ----------
+   Backend BinhLuan.gs: bl.xem (đọc) · bl.tra (đăng công khai bằng tên Fanpage) · bl.quet (tìm bình luận mới). Leads cột C = mã bình luận. */
+function abhLaBL(l) { return /^binh luan/.test(abhNorm(l.kenh)) && /^\d+_\d+$/.test(l.psid); }
+function abhGio(t) {
+  var d = new Date(t); if (!t || isNaN(d)) return "";
+  var z = function (n) { return (n < 10 ? "0" : "") + n; };
+  return z(d.getHours()) + ":" + z(d.getMinutes()) + " " + z(d.getDate()) + "/" + z(d.getMonth() + 1) + "/" + d.getFullYear();
+}
+function abhLinkOk(u) { return /^https:\/\//i.test(String(u || "")) ? String(u) : ""; }
+function abhMau(l) {
+  var ten = l.ten ? " " + l.ten : " anh/chị";
+  return [
+    ["Chào, mời nhắn tin", "Dạ VNPT Chơn Thành chào" + ten + " ạ. Cảm ơn mình đã quan tâm. Mình nhắn tin cho Fanpage hoặc gọi/Zalo 0918 203 603 (Mr Biểu) để được tư vấn cụ thể nhé!"],
+    ["Hỏi nhu cầu", "Dạ chào" + ten + " ạ. Mình đang cần cho cửa hàng, công ty hay cá nhân để VNPT Chơn Thành tư vấn đúng gói phù hợp ạ?"],
+    ["Đã nhắn riêng", "Dạ VNPT Chơn Thành đã nhắn tin riêng cho" + ten + ", mình kiểm tra hộp thư giúp em nhé. Cần gấp mình gọi 0918 203 603 ạ!"]
+  ];
+}
+function abhBLKhung(l) {
+  return '<div id="abhPost"><div class="note info" style="margin-top:12px">Đang tải bài viết và bình luận từ Facebook…</div></div>' +
+    '<h3 class="sec">Trả lời khách</h3>' +
+    '<div class="abh-mau">' + abhMau(l).map(function (m, i) { return '<button type="button" data-mau="' + i + '">' + esc(m[0]) + '</button>'; }).join("") + '</div>' +
+    '<textarea id="abhRep" maxlength="2000" aria-label="Nội dung trả lời" placeholder="Gõ câu trả lời, hoặc bấm câu mẫu ở trên rồi sửa"></textarea>' +
+    '<button class="btn" type="button" id="abhSend">Gửi trả lời</button>' +
+    '<div class="sub">Câu trả lời hiện công khai dưới bình luận của khách, bằng tên Fanpage.</div><div id="abhSendMsg" role="status"></div>';
+}
+function abhBLVe(l, d) {
+  var box = el("abhPost"); if (!box || ABH.lead !== l) return;
+  var anh = abhLinkOk(d.anh), link = abhLinkOk(l.note) || abhLinkOk(d.link), dai = d.bai.length > 260 || d.bai.split("\n").length > 5;
+  box.innerHTML = '<div class="abh-post"><div class="ph"><b>VNPT CHƠN THÀNH</b><small>' + esc(abhGio(d.t)) + '</small></div>' +
+    '<div class="pt' + (dai ? ' gon' : '') + '" id="abhPT">' + esc(d.bai || "(Bài không có chữ)") + '</div>' + (anh ? '<img alt="Ảnh của bài viết" loading="lazy" referrerpolicy="no-referrer" src="' + esc(anh) + '">' : '') +
+    '<div class="pf">' + (dai ? '<button type="button" class="abh-lk" id="abhMo">Xem cả bài</button>' : '') + (link ? '<a class="abh-lk" href="' + esc(link) + '" target="_blank" rel="noopener">Mở trên Facebook</a>' : '') +
+    '<button type="button" class="abh-lk" id="abhBLRe">Tải lại bình luận</button></div></div>' +
+    '<h3 class="sec">Bình luận (' + d.bl.length + ')</h3><div class="abh-bl">' + (d.bl.map(function (x) {
+      return '<div class="abh-bb' + (x.page ? ' pg' : '') + (x.id === l.psid ? ' on' : '') + '"><b>' + esc(x.page ? "Fanpage" : (x.ten || "Khách")) + '</b>' + esc(x.nd || "(ảnh / nhãn dán)") + '<small>' + esc(abhGio(x.t)) + '</small></div>';
+    }).join("") || '<div class="sub">Bình luận này không còn trên bài (khách đã xóa hoặc đã ẩn).</div>') + '</div>';
+  var im = box.querySelector("img"); if (im) im.onerror = function () { im.remove(); };
+  if (el("abhMo")) el("abhMo").onclick = function () { var g = el("abhPT").classList.toggle("gon"); el("abhMo").textContent = g ? "Xem cả bài" : "Thu gọn"; };
+  el("abhBLRe").onclick = function () { el("abhBLRe").textContent = "Đang tải…"; abhBLDoc(l, 1); };
+}
+function abhBLDoc(l, moi) {
+  return abhApi("bl.xem", { cmt: l.psid, moi: moi ? 1 : 0 }).then(function (d) { abhBLVe(l, d); }).catch(function (e) {
+    var box = el("abhPost"); if (!box || ABH.lead !== l) return;
+    var link = abhLinkOk(l.note);
+    box.innerHTML = '<div class="note err" style="margin-top:12px">Không tải được bài: ' + esc(e.message) + '</div><div class="pf"><button type="button" class="abh-lk" id="abhBLRe">Thử lại</button> ' +
+      (link ? '<a class="abh-lk" href="' + esc(link) + '" target="_blank" rel="noopener">Mở trên Facebook</a>' : '') + '</div>';
+    el("abhBLRe").onclick = function () { abhBLDoc(l, 1); };
+  });
+}
+function abhBLTai(l) {
+  var ta = el("abhRep"), b = el("abhSend"), ms = el("abhSendMsg"), mau = abhMau(l), rid = "", ridNd = "";
+  Array.prototype.forEach.call(el("sheet").querySelectorAll("[data-mau]"), function (x) {
+    x.onclick = function () {
+      var t = mau[+x.getAttribute("data-mau")][1];
+      if (ta.value.trim() && !mau.some(function (m) { return m[1] === ta.value; }) && !confirm("Thay nội dung đang gõ bằng câu mẫu?")) return;
+      ta.value = t; ta.focus();
+    };
+  });
+  b.onclick = function () {
+    var nd = ta.value.trim(); if (!nd) { toast("Anh gõ câu trả lời trước"); ta.focus(); return; }
+    if (!confirm("Đăng công khai câu trả lời này lên Fanpage?\n\n" + nd)) return;
+    if (!rid || ridNd !== nd) { rid = "r" + Date.now() + Math.random().toString(36).slice(2, 8); ridNd = nd; }   // cùng 1 câu bấm lại → backend chặn gửi trùng
+    b.disabled = true; b.textContent = "Đang gửi…"; ms.innerHTML = "";
+    abhApi("bl.tra", { row: l.row, cmt: l.psid, nd: nd, rid: rid }).then(function (r) {
+      l.tt = r.tt || l.tt; if (ABH.data) ABH.hot = ABH.data.leads.filter(abhIsHotNew).length; abhPaintBadge();
+      if (ABH.lead !== l || !el("abhSend")) { toast("Đã trả lời khách"); return; }
+      rid = ""; ta.value = ""; b.disabled = false; b.textContent = "Gửi trả lời";
+      ms.innerHTML = '<div class="note ok" style="margin-top:10px">Đã trả lời khách trên Fanpage.</div>';
+      Array.prototype.forEach.call(el("abhSt").querySelectorAll("button"), function (x) { if (x.getAttribute("data-s") === l.tt) x.click(); });
+      return abhBLDoc(l, 1);
+    }).catch(function (e) {
+      if (ABH.lead !== l || !el("abhSend")) { toast("Chưa gửi được: " + e.message); return; }
+      b.disabled = false; b.textContent = "Gửi trả lời";
+      ms.innerHTML = '<div class="note err" style="margin-top:10px">Chưa gửi được: ' + esc(e.message) + '</div>';
+    });
+  };
+  abhBLDoc(l, 0);
+}
+/* Nhờ máy chủ tìm bình luận mới. Tự động: app hỏi tối đa 1 lần/giờ; bấm Tải lại: máy chủ cho 2 phút/lần. Trả true nếu vừa quét. */
+function abhQuet(tay) {
+  var last = +lsGet("abh_quet") || 0;
+  if (!tay && Date.now() - last < 3600000) return Promise.resolve(false);
+  lsSet("abh_quet", String(Date.now()));
+  return abhApi("bl.quet", { tay: tay ? 1 : 0 }).then(function (r) { return !!r.quet; }).catch(function () { return false; });
 }
 
 /* ---------- số vàng trên nút = khách NÓNG chưa gọi ---------- */
@@ -342,9 +449,12 @@ function abhPaintBadge() {
 }
 function abhBadgeRefresh() {
   if (!connected() || document.hidden) return;
-  abhFindFile().then(function () { return abhRead("Leads", 200, "desc"); }).then(function (rows) {
-    ABH.hot = rows.map(abhLeadOf).filter(abhIsHotNew).length; abhPaintBadge();
-  }).catch(function () {});
+  var dem = function () {
+    return abhFindFile().then(function () { return abhRead("Leads", 200, "desc"); }).then(function (rows) {
+      ABH.hot = rows.map(abhLeadOf).filter(abhIsHotNew).length; abhPaintBadge();
+    });
+  };
+  dem().catch(function () {}).then(function () { return abhQuet(false); }).then(function (co) { if (co) return dem(); }).catch(function () {});
 }
 function abhBadgeSoon() { setTimeout(abhBadgeRefresh, 800); }
 /* Vẽ lại sơ đồ (vd. Đặt lại sơ đồ) thì gắn lại số vàng */

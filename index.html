@@ -1012,6 +1012,7 @@ function renderJobSheet(first){
   var stale=false; try{ var tt=new Date(String(j.cap_nhat||j.thoi_gian).replace(" ","T")).getTime(); stale=(st==="running"||st==="queued"||st==="confirmed") && tt && (Date.now()-tt>180000); }catch(e){}
   if(stale) h+='<div class="note">Lệnh này đã hơn 3 phút chưa có cập nhật từ máy tính. Có thể máy đang kẹt hoặc đã tắt.</div>';
   if((st==="error"||st==="cancelled"||stale) && j.params && typeof j.params==="object") h+='<button class="btn" id="btnRetry">Chạy lại</button>';
+  if(j.tool==="chep_loi" && st==="queued" && window.aicGM) h+=aicGM.btn(j);   // máy tính tắt → Gemini (cheploi_gm.js)
   if(j.tool==="chep_loi" && (st==="queued"||st==="running")) h+='<button class="btn danger" id="btnStopCL">Hủy việc này</button>';
   h+='<button class="btn sec" id="btnClose2">Đóng</button>';
   var sh=el("sheet");
@@ -1750,5 +1751,6 @@ document.addEventListener("visibilitychange",function(){ if(!document.hidden){ p
 <script src="brain.js"></script>
 <script src="nghe.js"></script>
 <script src="cheploi.js"></script>
+<script src="cheploi_gm.js"></script>
 </body>
 </html>
